@@ -10,15 +10,15 @@ from your laptop with the one SSH command described under [Monitoring](monitorin
 
 ## Starting the page
 
-From your laptop, in a terminal you leave open (`bhaskera-dashboard ray --info` prints the port; it is 20000 plus your user id modulo 10000):
+From your laptop, in a terminal you leave open. `bhaskera-dashboard ray --info` prints the exact command for you, with your port in it (your port starts from 20000 plus your user id; if something else on the login node already uses it, the next free port is taken, remembered, and shown in the command):
 
 ```bash
 $ ssh -p 4422 -L 8265:localhost:<port> <user>@paramrudra.cdacb.in \
-    "bash -lc 'module load bhaskera/1.0.0 && cd /scratch/<project>/<username>/bhaskera-runs && bhaskera-dashboard ray'"
+    "bash -lc 'module load bhaskera/1.0.2 && cd /scratch/<project>/<username>/bhaskera-runs && bhaskera-dashboard ray'"
 ```
 
-Then open `http://localhost:8265`. The command lands on whichever login node you are given; to start the page on a node of your choice, such as login01 (which has internet), see [Land on a login node you choose](monitoring.md#land-on-a-login-node-you-choose-login01-has-internet). The page finds `submit.sh` in the folder you start it from (your run folder). If you start it from another folder, it uses `~/bhaskera-runs`, which it makes from the shared kit the first time.
-Jobs are charged to your login name. `module load` is needed because a login shell started by `ssh host "command"` does not load it for you.
+Then open `http://localhost:8265`. The command takes you to a login node that has internet (the page needs it to download models), so it does not matter which node the login address would have handed out; to choose the node yourself, see [Land on a login node you choose](monitoring.md#land-on-a-login-node-you-choose-login01-has-internet). The page finds `submit.sh` in the folder you start it from (your run folder). If you start it from another folder, it uses `~/bhaskera-runs`, which it makes from the shared kit the first time.
+Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one; see [Troubleshooting](troubleshooting.md#slurm-account-not-found) to choose another). `module load` is needed because a login shell started by `ssh host "command"` does not load it for you.
 
 ## The pages
 
@@ -31,7 +31,9 @@ Clicking the ExaAI logo returns to Home.
 | **Train** | Create a recipe (text or multimodal model, prepare your own data, or a custom recipe), train from a recipe, resume a stopped run, your recent runs, and your registered data with its versions |
 | **Serve** | Chat with a trained model, running chat servers, and every saved model |
 | **Evaluate** | Benchmark one or several models, test your own questions, and compare models side by side |
-| **Monitor** | MLflow, the Ray Dashboard while a job runs, cluster limits and node health |
+| **Monitor** | MLflow (with the GPU charts under it), the Ray Dashboard while a job runs, cluster limits and node health |
+
+The **Tools** choice in the Start dialog (and a card on the Train, Serve and Evaluate pages) holds four small helpers: recommend a setup for a model, export a trained model as a normal Hugging Face folder, clean a data file, and judge a model with a stronger one. They are described under [Tools](#tools-recommend-export-clean-and-judge).
 
 The **New run** button at the top right opens the same dialogs as the cards. **Downloads** in the header fetches a model or a dataset from Hugging Face into a folder you choose, and holds the Hugging Face sign-in (see [Downloads and Dataset Versions](downloads.md)). **Docs** lists the guides, including the **Guide** that explains the words used on the page.
 Your name at the top right opens the account menu, with the Guide and **Log out**. Log out asks first, then stops the page; jobs you already started keep running.
@@ -40,24 +42,23 @@ Your name at the top right opens the account menu, with the Guide and **Log out*
 
 - **Jobs**: state, partition, nodes and GPUs, progress and time left, and the live numbers from the job log (loss,
   evaluation loss and accuracy, MFU, tokens per second, step time, and the GPU energy used so far). The GPU load of each node is one click away. Buttons
-  open the Ray Dashboard, the GPU charts, the log, and the run in MLflow.
+  open the Ray Dashboard (with its charts), the log, and the run in MLflow.
 - **Runs**: your recent MLflow runs that ExaAI made, including finished and failed ones. The table shows the latest 10; **Show 10 more**, **Show all** and **Show fewer** change that.
   **Remove** on a row takes a finished, failed or stalled run off the list, and **Clear failed and stalled** does that for all of them at once; both ask first. Removing only marks the run deleted in MLflow, so it can be brought back with `mlflow runs restore --run-id <id>`. Only your own ExaAI runs can be removed, and never one that is still running. Runs that other tools wrote into the same MLflow store are not listed. A run that stopped writing is marked *stalled*.
   Runs that were benchmarked show the result, and runs that recorded GPU power show the GPU energy they used (see [Monitoring](monitoring.md#gpu-energy-used)).
 - **Cluster limits and node health** (on Monitor): your job slots in each partition, and any node a job found faulty.
   New jobs keep away from those nodes for three days.
 
-## MLflow, the Ray Dashboard and Grafana
+## MLflow and the Ray Dashboard
 
-The ExaAI dashboard is the one address for three tools that each answer a different question. All three are reached through the same tunnel (see [Monitoring](monitoring.md#ray-dashboard-charts-and-mlflow-in-one-place)); you never open a second one.
+Both are on the Home page and on Monitor. The ExaAI dashboard is the one address for them; they are reached through the same tunnel (see [Monitoring](monitoring.md#ray-dashboard-charts-and-mlflow-in-one-place)), so you never open a second one.
 
 | Tool | Answers | Where on the dashboard | Needs |
 |---|---|---|---|
-| **MLflow** | How did the run go? Loss and evaluation curves, throughput, GPU energy, every run compared, the model registry | **MLflow** on Monitor, and **MLflow run** on each job | Nothing extra: every run is recorded in `~/mlflow-runs` and the dashboard starts MLflow itself |
-| **Ray Dashboard** | Is every node of the job healthy right now? CPU, memory and GPU load per node, workers and their logs | **Ray Dashboard** on Monitor and on each running job | A running job; one link per job |
-| **Grafana** | How did the GPUs and nodes behave over time? GPU, CPU and memory charts for every node | **GPU charts** on Monitor and on each running job | Prometheus and Grafana installed next to ExaAI (the install step `WITH_CHARTS`); without them the node list still works and only the charts are missing |
+| **MLflow** | How did the run go? Loss and evaluation curves, throughput, GPU energy, every run compared, the model registry | **MLflow** on Home and Monitor, and **MLflow run** on each job. The card has a second link under it, *GPU charts (Grafana)*, for the running job | Nothing extra: every run is recorded in `~/mlflow-runs` and the dashboard starts MLflow itself |
+| **Ray Dashboard** | Is every node of the job healthy right now, and how did the GPUs behave over time? CPU, memory and GPU load per node, workers and their logs, and, on its **Metrics** tab, the GPU, CPU and memory charts (these are Grafana, shown inside the Ray Dashboard) | **Ray Dashboard** on Home and Monitor, and on each running job | A running job; one link per job. The charts need Prometheus and Grafana installed next to ExaAI (the install step `WITH_CHARTS`); without them the node list still works and only the charts are missing |
 
-MLflow keeps its runs after a job ends; the Ray Dashboard and Grafana exist only while their job runs. Use MLflow to compare finished runs, and the Ray Dashboard and Grafana to find a slow or failing node in a running one.
+The GPU charts are Grafana, which shows the metrics Ray collects from the running job; MLflow does not contain it. The MLflow card on Home carries the link only so that the charts sit next to the runs (the link is greyed out when no job is running, and it is not offered when the page is used through a web portal). MLflow keeps its runs after a job ends; the Ray Dashboard and the charts exist only while their job runs. Use MLflow to compare finished runs, and the Ray Dashboard to find a slow or failing node in a running one.
 
 ## Starting things
 
@@ -66,16 +67,30 @@ Every card and menu entry opens one of these dialogs:
 | | You choose | What runs |
 |---|---|---|
 | Create a recipe | the model, the data, a method, how long | writes `recipes/<name>.yaml` (nothing runs) |
-| Train | a recipe, the number of nodes, optionally the hours | `./submit.sh <recipe> <nodes> <hours>` |
+| Train | a recipe, the number of nodes, optionally the hours, and whether to restart automatically if a node fails (on by default) | `./submit.sh <recipe> <nodes> <hours>` |
 | Resume | a run that failed or was killed, and the step to continue from | `./submit.sh resume --run <run id>` |
 | Chat | a trained run, or a registered model | `./submit.sh serve --run <run id>` |
 | Benchmark | one or more trained runs, the tests | `./submit.sh eval --run <run id> --tasks ...` |
 | Register | a trained run, a name, an optional alias and hand-off note | `python -m bhaskera.launcher.register add ...` (no Slurm job: it takes a second) |
+| Tools | recommend, export, clean or judge (see below) | answers at once (recommend), a CPU job (export, clean) or a one-node GPU job (judge) |
 
 **Check first** runs the partition limits and the recipe check and submits nothing. **Start** in the dialog submits (training and resuming ask once more before they use GPU hours). The page runs the
 same `submit.sh` you would run by hand, so every check still applies, and none can be skipped from the page. A recipe that
 still has `<project>/<username>` placeholders is listed but cannot be started. A recipe that uses HSDP or Pipeline is refused, with the reason, when its
 shard size or stages do not divide the GPUs of the nodes you chose.
+
+When you press **Start**, the page answers at once and the dialog closes: `submit.sh` finishes in the background (on a busy login node it can take a minute), a message tells you the job number when it is done, and if the job is refused the reason appears when you open the dialog again.
+
+## Tools: recommend, export, clean and judge
+
+Start, then **Tools**. Pick one of four:
+
+- **Recommend a setup.** Type a model folder or a name such as `Qwen3-14B`, and optionally how many tokens of data you have. You get the method, how to split the model over the GPUs, the number of nodes and a recipe to start from, with a time estimate. It answers in a few seconds and starts nothing.
+- **Export a merged model.** Pick a trained run and a folder name. A small CPU job adds the adapter into the base model and writes `exports/<name>` in your run folder: an ordinary Hugging Face model folder that other tools can load.
+- **Clean a data file.** Type the path of a data file or folder (JSONL, JSON, CSV, TSV, Parquet, Arrow or plain text, also `.gz`), pick its layout, and choose whether to hide personal data (e-mail addresses, phone numbers, card, Aadhaar and social security numbers, IP addresses, passwords and keys). A small CPU job writes `data/clean/<name>.jsonl`.
+- **Judge or code-test a model.** Pick a trained run, then either compare it with the base model, score each answer from 1 to 10, or run code tests. For the first two, pick a stronger judge model. This is a one-node GPU job; see [Export, Recommend and Serve](export-and-serve.md#evaluate-with-a-judge-model-and-with-code-tests) for what it does and how many questions to ask.
+
+**Check first** works for export, clean and judge as for every other job.
 
 ## Create a recipe
 
@@ -163,6 +178,10 @@ Everything the page does is also a plain command, so you can use either, or both
 | Watch a job | the job card and **Logs** | `squeue -u $USER` and `tail -f logs/<name>_<job>.out` |
 | Make a recipe | **New run**, Create recipe | write `recipes/<name>.yaml` (see [Recipes](recipes.md)) |
 | Save a trained model under a name | **Register** | `python -m bhaskera.launcher.register add --run <run id> --name <model> --alias champion` (see [Model Registry](registry.md)) |
+| Recommend a setup for a model | **Tools**, Recommend | `./submit.sh recommend <model folder or name>` |
+| Export a merged model | **Tools**, Export | `./submit.sh tool export merge --run <run id> --out <folder>` |
+| Clean a data file | **Tools**, Clean | `./submit.sh tool data_tools clean <input> <output.jsonl> --mask-pii` |
+| Judge a model, or run code tests | **Tools**, Judge | `./submit.sh judge --run <run id> --judge-model <folder> --mode pairwise` |
 | Continue a run that stopped | **Resume** on the run | `./submit.sh resume --run <run id>` (see [Resuming a Job](resume.md)) |
 | Stop a job | **Cancel job** on its card (two clicks); **Close server** for a chat server | `scancel <job>` |
 | Look at runs and curves | the **Runs** table, **MLflow** | `bhaskera-dashboard start` |
@@ -218,3 +237,8 @@ refused is stopped with a clear message. On an account that several people share
 !!! note "Shared accounts"
     The page lists the jobs of the Unix account you are logged in with. On an account that several people share, you see
     everyone's jobs, and anyone on it can start jobs from the page.
+
+
+## Sweep: try several values and compare
+
+Start menu, **Sweep**: pick a base recipe, name the sweep, and list the options to vary with the values to try (`training.lr`: `5e-5, 1e-4, 2e-4`; `lora.r`: `8, 16`). *Every combination* makes one training job per combination (3 x 2 = 6); *a random sample* draws that many (values can be ranges: `loguniform 1e-5 1e-3`). **Check first** writes the trial recipes into `sweeps/<name>/` and lists them, submitting nothing; a mistyped option is refused. **Queue the trials** submits one job each, as many as the partition's job limit allows (press it again later for the rest). The trials are runs named `<name>-01`, `-02` … that share the tag `group = <name>`, so they sit side by side under Training runs and in MLflow, and `python -m bhaskera.launcher.sweep report <name>` ranks them. The page starts at most 12 jobs an hour; use the terminal for larger sweeps.

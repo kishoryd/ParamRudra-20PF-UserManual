@@ -10,7 +10,7 @@ There are two ways to use ExaAI on PARAM Rudra. Most users should load the modul
 
 ```bash
 $ module avail bhaskera
-$ module load bhaskera/1.0.0
+$ module load bhaskera/1.0.2
 ```
 
 The module provides:
@@ -18,7 +18,7 @@ The module provides:
 | Item | Where |
 |---|---|
 | Commands `bhaskera-tokenize`, `bhaskera-train`, `bhaskera-dashboard` and the Python environment | on `PATH` |
-| Job scripts (`submit.sh`, `train.sbatch`, `tokenize.sbatch`, `eval.sbatch`, `serve.sbatch`), tested recipes and the PARAM Rudra cluster profile | `$BHASKERA_KIT` |
+| Job scripts (`submit.sh`, `train.sbatch`, `tokenize.sbatch`, `eval.sbatch`, `serve.sbatch`, `judge.sbatch`, `tool.sbatch`), tested recipes and the PARAM Rudra cluster profile | `$BHASKERA_KIT` |
 | ExaAI source | `$BHASKERA_DIR` |
 
 Copy the job scripts and recipes into your own folder on `/scratch`:
@@ -27,7 +27,7 @@ Copy the job scripts and recipes into your own folder on `/scratch`:
 $ mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
 $ cd /scratch/<project>/<username>/bhaskera-runs
 $ ls
-clusters  eval.sbatch  recipes  serve.sbatch  submit.sh  tokenize.sbatch  train.sbatch
+clusters  eval.sbatch  judge.sbatch  recipes  serve.sbatch  submit.sh  tokenize.sbatch  tool.sbatch  train.sbatch
 ```
 
 Continue with the [End-to-end Example](workflow.md).

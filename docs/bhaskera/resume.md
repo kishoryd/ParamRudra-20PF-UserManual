@@ -76,3 +76,10 @@ a relative folder means a different place from anywhere else. An absolute path a
 | *Out of memory* in the failure summary | Batch too large for the GPU | Lower `batch_size` in the recipe, then resume |
 | The loss jumps and stays high | Learning rate too high, or bad data | Resume from before the jump with a lower `lr` |
 | Nothing was saved | `save_every_steps: 0` and the job ended mid-epoch | Set it, submit again |
+
+
+## Restart after a node fault, by itself
+
+A training job that stops because of a **node** (a GPU error or a missing GPU, the node's network, a node failure reported by Slurm) is submitted again by itself: the new job has the same options, keeps away from the nodes named, and continues from the newest checkpoint, so at most the steps since the last checkpoint are lost. The log of the failed job says `=== restarted as job <id> ... ===`. Causes a restart would not fix (out of memory, a full disk, a wrong recipe, the time limit) are not restarted.
+
+It restarts at most twice in a row (`BHASKERA_MAX_RESTARTS`), and not again when a restarted job saved no new checkpoint (a fault that comes back at once is not a node fault). `BHASKERA_AUTO_RESTART=0` turns it off. If the cluster refuses the new job (for example a limit on submitted jobs), the failed job is put back in the queue instead; if that is refused too, the log says so and you resume by hand as above.

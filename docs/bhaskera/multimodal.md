@@ -31,6 +31,25 @@ One JSON object per line. `content` is a list of parts, also for plain text:
 `{"type": "video", "video": path}` and `{"type": "audio", "audio": path}` work the same way. Images, video and audio stay
 on disk; only their paths and token counts are cached, and they are decoded while training.
 
+
+### Other data layouts
+
+Datasets rarely come as chat messages. Set `data.format` to the layout you have; each row is turned into the form above before tokenising:
+
+| `data.format` | A row looks like |
+|---|---|
+| `chatml` (default) | `{"messages": [{"role": "user", "content": [{"type": "image", "image": path}, {"type": "text", ...}]}, ...]}` |
+| `llava` | `{"image": path, "conversations": [{"from": "human", "value": "<image>\nWhat is this?"}, {"from": "gpt", "value": "A cat."}]}` (LLaVA / ShareGPT style) |
+| `caption` | `{"image": path, "caption": "a green dragon"}` (works for `video` and `audio` too) |
+| `vqa` | `{"image": path, "question": "How many?", "answer": "Two"}` (optional `context`) |
+| `transcription` | `{"audio": path, "text": "what was said"}` (speech to text) |
+| `openai` | `{"messages": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": path}}, {"type": "text", ...}]}, ...]}` |
+
+- A media column is `image`, `video` or `audio` (one path) or `images`, `videos`, `audios` (a list; in a CSV or TSV cell, JSON text). Relative paths are resolved against `data.media_root`.
+- In `llava`, a `<image>`, `<video>` or `<audio>` marker in the first human turn says where the file goes; without a marker the files come first.
+- `data.format_options` renames columns (`image_field`, `video_field`, `audio_field`, `question_field`, `answer_field`, `caption_field`, `text_field`, `conversations_field`, `messages_field`) and sets the question for captioning and transcription (`prompt`, default "Describe this image." / "Transcribe the audio.") and a `system` message.
+- Every layout can be stored as JSONL, JSON, CSV, TSV, Parquet or Arrow. Embedded base64 media (`data:` URLs) are not supported: keep the files on disk. **Prepare data** on the dashboard offers these layouts when the model reads images, video or audio.
+
 ## Chat with images, video and audio
 
 Once a multimodal run has finished with its adapter stored, **Chat** on the dashboard starts a server that reads files too, and the chat window

@@ -44,7 +44,7 @@ Two ways to use it: the **command line** (this guide's focus: `./submit.sh`, a f
 
 | | |
 |---|---|
-| **Version** | 1.0.0 (Python 3.11, PyTorch 2.6 with CUDA 12.4, transformers 4.57) |
+| **Version** | 1.0.2 (Python 3.11, PyTorch 2.6 with CUDA 12.4, transformers 4.57) |
 | **Tested models** | Qwen3-14B, Llama-3.3-70B, Mistral-Large-123B (dense); Qwen3-30B-A3B, Qwen3-235B-A22B (MoE) |
 | **Parallelism** | QLoRA + DDP (4-bit), DDP, Pipeline, FSDP, HSDP |
 | **Multimodal** | Images, video and audio with Qwen3-VL and Qwen2.5-Omni (DDP, FSDP, HSDP) |
@@ -53,7 +53,7 @@ Two ways to use it: the **command line** (this guide's focus: `./submit.sh`, a f
 ## Quick Start
 
 ```bash
-$ module load bhaskera/1.0.0
+$ module load bhaskera/1.0.2
 $ mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/     # your run folder: any folder you choose
 $ cd /scratch/<project>/<username>/bhaskera-runs
 
@@ -82,7 +82,8 @@ $ tail -f logs/qwen3-14b-qlora_<jobid>.out | grep --line-buffered -E '\[step|eva
 | [Multimodal](multimodal.md) | Fine-tuning with images, video and audio |
 | [Model Registry](registry.md) | Naming and versioning trained models, aliases such as champion, using them by name |
 | [Resuming a Job](resume.md) | Checkpoints, continuing after a failure, going back after a loss spike |
-| [Parallelism Strategies](parallelism.md) | QLoRA, DDP, Pipeline, FSDP and HSDP: which to use |
+| [Parallelism Strategies](parallelism.md) | QLoRA, DDP, Pipeline, FSDP and HSDP, and expert and context parallelism: which to use |
+| [Export, Recommend and Serve](export-and-serve.md) | Advice on a setup, a merged Hugging Face model, chat on Ray Serve, vLLM or SGLang, and judging a model |
 | [Benchmarks](benchmarks.md) | Measured speed, MFU, memory and accuracy for every model, strategy and node count |
 | [ExaAI Dashboard](homepage.md) | The web page: your jobs, runs, data and models, and the same actions with buttons |
 | [Troubleshooting](troubleshooting.md) | Common errors, limitations, command reference |

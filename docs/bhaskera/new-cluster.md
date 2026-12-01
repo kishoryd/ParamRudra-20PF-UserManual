@@ -32,7 +32,7 @@ You will write these down once, in the cluster profile.
 
 | Decision | How to find it |
 |---|---|
-| Where to install, for example `/apps/bhaskera/1.0.0` | A path that users and compute nodes can read. The environment is built there and cannot be moved afterwards |
+| Where to install, for example `/apps/bhaskera/1.0.2` | A path that users and compute nodes can read. The environment is built there and cannot be moved afterwards |
 | GPUs per node | `scontrol show node <gpu node> | grep Gres` |
 | Memory of one GPU, in GB | `nvidia-smi --query-gpu=memory.total --format=csv` |
 | CPUs and memory to ask for on each node | `scontrol show node <gpu node>`. Many sites give GPU jobs a small memory default, so name a number |
@@ -45,11 +45,14 @@ Run this once, on a login node, as the person who owns the install folder. Use a
 
 ```bash
 $ git clone https://github.com/kishoryd/Bhaskera.git && cd Bhaskera
-$ REF=main PREFIX=/apps/bhaskera/1.0.0 bash slurm/install-bhaskera.sh
+$ REF=v1.0.2 PREFIX=/apps/bhaskera/1.0.2 bash slurm/install-bhaskera.sh
 ```
 
-`REF` is the version to install (a tag, branch or commit). The script's default is the tag `v1.0.0`, which was made before the newest features; use `REF=main`, or a newer tag, to get the page described in this guide.
-`PREFIX` is the install folder. `WITH_CHARTS=0` skips Prometheus and Grafana (the time-series charts of the Ray Dashboard; the dashboard still lists nodes and GPUs without them), and `WITH_EVAL=0` skips the benchmark package.
+`REF` is the version to install (a tag, branch or commit); the script's default is the newest tag. `PREFIX` is the install folder. `WITH_CHARTS=0` skips Prometheus and Grafana (the time-series charts of the Ray Dashboard; the dashboard still lists nodes and GPUs without them), `WITH_EVAL=0` skips the benchmark package, and `WITH_ENGINES=1` also installs vLLM and SGLang as chat engines (each in its own environment, a few GB).
+
+Once the first install works, later versions are one command: `bash scripts/deploy_central.sh <version>`, run as the account that owns the install folder. It downloads the release tag, builds the new version next to the old ones, copies its modulefile, leaves the default version alone, and checks that the new module loads. Going back is `module load bhaskera/<old version>`.
+
+Two lines of the cluster profile matter for the engines and the dashboard: `download_hosts` names the login nodes that have internet (the dashboard moves to one of them, and downloads run there), and `cuda_home` names a CUDA toolkit with `nvcc` (SGLang compiles its kernels with it).
 
 The script makes, under `PREFIX`:
 
@@ -107,7 +110,7 @@ debug 1 8 64 ib0 400G       # partition, hours, GPUs per node, CPUs, interface, 
 
 ```bash
 $ mkdir -p <a MODULEPATH folder>/bhaskera
-$ cp slurm/modulefiles/bhaskera/1.0.0.lua <a MODULEPATH folder>/bhaskera/1.0.0.lua
+$ cp slurm/modulefiles/bhaskera/1.0.2.lua <a MODULEPATH folder>/bhaskera/1.0.2.lua
 ```
 
 Change `root` to your `PREFIX`, `BHASKERA_CLUSTER_PROFILE` to your profile, `BHASKERA_LOGIN_HOST` and `BHASKERA_LOGIN_PORT` to the address people use to log in over SSH (the dashboard prints the tunnel command for their laptop from them), and the manual link in `help`. If your cluster keeps software in a hierarchy, put the file where your other applications are.
@@ -147,7 +150,7 @@ The ExaAI dashboard lists anything in `models/` and `data/` next to the install 
 Do this from a normal user account, not the one that installed. Each step names what should happen.
 
 ```bash
-$ module load bhaskera/1.0.0                         # or the exports above
+$ module load bhaskera/1.0.2                         # or the exports above
 $ python -c "import torch, flash_attn, bitsandbytes, bhaskera; print('OK', torch.__version__, torch.version.cuda)"
 OK 2.6.0+cu124 12.4
 $ mkdir -p ~/bhaskera-runs && cp -r $BHASKERA_KIT/. ~/bhaskera-runs/ && cd ~/bhaskera-runs   # or any folder you choose

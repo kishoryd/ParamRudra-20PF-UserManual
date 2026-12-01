@@ -30,7 +30,7 @@ The run has nine steps, all started from a login node. Steps 1 to 4 train the mo
 ### Run folder
 
 ```bash
-$ module load bhaskera/1.0.0
+$ module load bhaskera/1.0.2
 $ mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
 $ cd /scratch/<project>/<username>/bhaskera-runs
 ```
@@ -258,7 +258,7 @@ Steps 5 to 9 need the **run id** of the finished training run: the 32-character 
 Open the dashboard on a login node. Run this on your laptop and leave it open (the command comes from `bhaskera-dashboard ray --info`; add `--node login01` to land on a login node of your choice, and see [Monitoring](monitoring.md#ray-dashboard-charts-and-mlflow-in-one-place)):
 
 ```bash
-$ ssh -p 4422 -L 8265:localhost:<port> <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray'"
+$ ssh -p 4422 -L 8265:localhost:<port> <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.2 && bhaskera-dashboard ray'"
 ```
 
 Then open `http://localhost:8265`.

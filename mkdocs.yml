@@ -125,6 +125,7 @@ nav:
       - Monitoring: bhaskera/monitoring.md
       - Resuming a Job: bhaskera/resume.md
       - Model Registry: bhaskera/registry.md
+      - Export, Recommend and Serve: bhaskera/export-and-serve.md
       - Installation: bhaskera/installation.md
       - Setting Up on Another Cluster: bhaskera/new-cluster.md
       - Troubleshooting: bhaskera/troubleshooting.md

@@ -72,7 +72,7 @@ Every run is recorded with MLflow under `~/mlflow-runs`, so runs can be charted 
 The Ray Dashboard command below starts MLflow for you. To run MLflow on its own, start it on a **login node**:
 
 ```bash
-$ module load bhaskera/1.0.0
+$ module load bhaskera/1.0.2
 $ bhaskera-dashboard start --port 5055      # the port is remembered for next time
 $ bhaskera-dashboard status
 $ bhaskera-dashboard tunnel                 # prints the SSH command for your laptop
@@ -135,13 +135,13 @@ node a job runs on, or wait for it to start: `bhaskera-dashboard ray` finds your
 them, and puts everything behind one address.
 
 ```bash
-$ module load bhaskera/1.0.0
+$ module load bhaskera/1.0.2
 $ bhaskera-dashboard ray                  # or: bhaskera-dashboard ray --job <jobid>
 
 From your laptop, this one command logs in and keeps everything open
 (the command is always the same; it finds your jobs and their nodes by itself):
 
-    ssh -p 4422 -L 8265:localhost:20029 <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray'"
+    ssh -p 4422 -L 8265:localhost:20029 <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.2 && bhaskera-dashboard ray'"
 
 Then open http://localhost:8265 in a browser: your running jobs, with their Ray Dashboards,
 charts and MLflow, are linked from that page.
@@ -151,14 +151,14 @@ The port in the command (20029 here) is your own: `bhaskera-dashboard ray --info
 
 ### Land on a login node you choose (login01 has internet)
 
-The command above starts the page on whichever login node you are given. That is fine for everything except downloads from Hugging Face, which need internet, and on PARAM Rudra only login01, login02, login03 and login05 have it. (The page already sends a download to a node that has internet when it runs on one that does not, so this is only needed if you want to be on login01 yourself.) To start the page on a given node, add `--node`:
+The printed command already takes you to a login node that has internet, because downloads from Hugging Face need it and on PARAM Rudra only login01, login02, login03 and login05 have it. Which of them depends on your user id, so people spread over the nodes and you always get the same one. (If you start the page yourself on a node without internet, for example inside `screen`, it moves you to one that has it; `--stay` keeps you where you are.) To choose the node yourself, add `--node`:
 
 ```bash
 $ bhaskera-dashboard ray --info --node login01
-    ssh -p 4422 -t -t -L 8265:localhost:18265 <user>@paramrudra.cdacb.in "ssh -t -t -L 18265:localhost:20029 login01 \"bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray'\""
+    ssh -p 4422 -t -t -L 8265:localhost:18265 <user>@paramrudra.cdacb.in "ssh -t -t -L 18265:localhost:20029 login01 \"bash -lc 'module load bhaskera/1.0.2 && bhaskera-dashboard ray'\""
 ```
 
-Run the printed line on your laptop, as it is printed, and open <http://localhost:8265>. Only one copy of the page can run per user on a node: if it says the port is in use, stop the old one (`Ctrl-C` in its terminal).
+Run the printed line on your laptop, as it is printed, and open <http://localhost:8265>. Only one copy of the page can run per user on a node: if it says the port is in use, an older copy of yours is still running, so stop it (`Ctrl-C` in its terminal). Ports that someone else is using are skipped automatically; see [Troubleshooting](troubleshooting.md#port-already-in-use).
 
 !!! note "If the connection hangs: \"timed out during banner exchange\""
     The login nodes slow down when many connections arrive in a short time (several `ssh` and `scp` commands in a row, for example). Wait a minute and try again, and open one connection at a time. Nothing is wrong with your account.
@@ -169,8 +169,7 @@ Run the printed line on your laptop, as it is printed, and open <http://localhos
 Run that command on your laptop, leave it open, and open <http://localhost:8265>. That page lists your running
 jobs, and for each one a link to its **Ray Dashboard** and its **Grafana charts**, and a link to **MLflow**.
 Run the command before or after you submit a job. Jobs that start later appear on the page by themselves, and
-a job that ends is removed. The number after `-L` on the login-node side is reserved for your user name, so it
-differs from user to user and stays the same for you.
+a job that ends is removed. The number after `-L` on the login-node side is your own port: it starts from your user id, so it differs from user to user, and it stays the same for you unless it was busy once, in which case the next free one is taken and remembered.
 
 To avoid typing the command, run `bhaskera-dashboard ssh-config` on the login node and paste the block it
 prints into `~/.ssh/config` on your laptop (once). From then on:

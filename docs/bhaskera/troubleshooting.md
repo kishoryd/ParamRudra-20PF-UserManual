@@ -17,6 +17,8 @@ icon: material/lifebuoy
 | `invalid device ordinal` | A GPU on one node failed to start | Resubmit with that node excluded |
 | `DistBackendError` or an NCCL timeout | Network fault or a hung process | Resubmit; if it repeats on one node, exclude it |
 | `oom_kill` events in a tokenize job | The tokenize job ran with a small default memory | Use the provided `tokenize.sbatch` (`--exclusive --mem=180G`) |
+| `Invalid account or account/partition combination specified` from `submit.sh` | The Slurm account ExaAI used is not one of yours | See [Slurm account not found](#slurm-account-not-found) |
+| `Address already in use` when starting the dashboard | Another program on the login node uses the port | See [Port already in use](#port-already-in-use) |
 
 ### Excluding a faulty node
 
@@ -38,6 +40,37 @@ $ ./submit.sh recipes/<recipe>.yaml 8 12
     The `SBATCH_EXCLUDE` environment variable is not applied on PARAM Rudra; use `BHASKERA_EXCLUDE`
     (or `--exclude=` when calling `sbatch` yourself).
 
+## Slurm account not found
+
+Slurm charges every job to an account. On some clusters it is your login name, on others a project name, and you may belong to several. ExaAI looks it up for you: your login name if it is one of your accounts, otherwise your default account. If you see `Invalid account or account/partition combination specified`, the message that follows lists the accounts you have. Pick one and submit again:
+
+```bash
+export SLURM_ACCOUNT=<account>
+./submit.sh recipes/<recipe>.yaml 8 12
+```
+
+To see which account ExaAI would use, run `python -m bhaskera.launcher.account` (it prints the account and says why). If Slurm lists no account for you at all, ask the cluster administrators to add you to a project.
+
+## Port already in use
+
+Many people share one login node, so the dashboard picks ports that are yours. Each user gets a port worked out from their user id, and if something else already uses it the next free port is taken and remembered in `~/.bhaskera/ports.json`. The command printed for your laptop always uses the port that was chosen, and says so when it had to move.
+
+If you still see "address already in use", an earlier `bhaskera-dashboard` of yours is probably still running on that login node. Press Ctrl-C in its window, or stop the MLflow page with `bhaskera-dashboard stop`. Do not kill processes you did not start: they belong to someone else.
+
+## The tunnel command looks different in screen or tmux
+
+The command your laptop needs includes the address you log in with (for example `paramrudra.cdacb.in`) and its SSH port. The module tells ExaAI both. A shell that never loaded the module, which is what you get in a `screen` or `tmux` session that was started in another window, does not know them and used to print the name of the login node instead, which a laptop usually cannot reach.
+
+ExaAI now saves the address the first time it learns it, so the command is the same in every shell afterwards. A shell that still does not know it says so. Load the module in that shell (`module load bhaskera`), or give the address once:
+
+```bash
+bhaskera-dashboard --login-node paramrudra.cdacb.in --login-port 4422
+```
+
+## Landing on a login node without internet
+
+Some login nodes have no internet (on PARAM Rudra, only login01, login02, login03 and login05 have it). The dashboard needs internet to download models and datasets. The command printed for your laptop therefore goes to one of the login nodes that have it (the ones listed as `download_hosts` in the cluster profile; which one depends on your user id, so people spread out and you always get the same). If you start `bhaskera-dashboard ray` on a node without internet, it moves you to one that has it and tells you. `--stay` keeps you where you are.
+
 ## Known Limitations
 
 - **QLoRA, DDP and FSDP recipes write a checkpoint only when the run ends**, so a run longer than the
@@ -45,15 +78,17 @@ $ ./submit.sh recipes/<recipe>.yaml 8 12
   [Choosing Nodes and Hours](recipes.md#choosing-nodes-and-hours)). Pipeline recipes checkpoint every 500
   steps. All of them continue from the latest checkpoint when resubmitted, but the data starts again from
   the beginning of the training set.
-- **MoE models are slow outside the Pipeline strategy** (0.2–1.7% MFU), because the standard expert code
-  processes experts one at a time. Use the Pipeline recipes for MoE models.
--
+- **MoE models are slow outside the Pipeline strategy and expert parallelism** (0.2–1.7% MFU), because the standard expert code
+  processes experts one at a time. Use the Pipeline recipes for MoE models, or `expert_parallel` with DDP and LoRA
+  (see [Parallelism](parallelism.md#expert-parallelism-mixture-of-experts-ddp)).
+- **Context parallelism is experimental** and slower per token than plain DDP; it is for sequences that do not fit otherwise.
+- **vLLM and SGLang serve text only.** A model that reads images, video or audio is served with Ray Serve.
 
 ## Quick Reference
 
 | Task | Command |
 |---|---|
-| Load ExaAI | `module load bhaskera/1.0.0` (own installation: `source $BHASKERA_DIR/.venv/bin/activate`) |
+| Load ExaAI | `module load bhaskera/1.0.2` (own installation: `source $BHASKERA_DIR/.venv/bin/activate`) |
 | Get the job scripts and recipes | `mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/` |
 | Download a model (login node) | `huggingface-cli download <org>/<model> --local-dir /scratch/<project>/<username>/models/<model>` |
 | Tokenise | `./submit.sh tokenize recipes/tokenize-chatml.yaml` |
@@ -62,10 +97,12 @@ $ ./submit.sh recipes/<recipe>.yaml 8 12
 | Check a recipe without submitting | `python -m bhaskera.launcher.preflight --config recipes/<recipe>.yaml --num-gpus 16` |
 | MLflow dashboard | `bhaskera-dashboard start --port 5055` / `status` / `tunnel` / `stop` |
 | ExaAI Dashboard: jobs, start, chat | `bhaskera-dashboard ray` (see [ExaAI Dashboard](homepage.md)) |
-| Chat with a trained run | `./submit.sh serve --run <run id>` |
+| Chat with a trained run | `./submit.sh serve --run <run id>` (`--engine auto` picks Ray Serve, vLLM or SGLang) |
 | Benchmark a trained run | `./submit.sh eval --run <run id> --tasks arc_easy,hellaswag --limit 200` |
 | Continue a run that stopped | `./submit.sh resume --run <run id>` (add `--step N` to go back) |
 | Save a trained model in the registry | `python -m bhaskera.launcher.register add --run <run id> --name <model> --alias champion` (see [Model Registry](registry.md)) |
+| Judge a model, or run code tests | `./submit.sh judge --run <run id> --judge-model <folder> --mode pairwise` (see [Export, Recommend and Serve](export-and-serve.md)) |
+| Export a merged model | `./submit.sh tool export merge --run <run id> --out <folder>` |
 | Hyperparameter sweep | `python -m bhaskera.launcher.sweep plan\|submit\|report sweep.yaml` |
 | Check and clean a data file | `python -m bhaskera.launcher.data_tools inspect\|dedupe\|filter\|split` |
 
@@ -77,4 +114,4 @@ The page's links to MLflow and to each job's Ray Dashboard use addresses like `m
   SSH command, `-L [::1]:8265:localhost:<port>`, or use Chrome or Firefox, which resolve `*.localhost` themselves.
 - If MLflow itself is not running on the login node, start it with `bhaskera-dashboard start`.
 - The ExaAI dashboard's **Models** and **Runs** sections do not need MLflow's page: they read the same files directly.
-On PARAM Rudra the module is found on every login node except login04, whose `MODULEPATH` lacks `/home/apps/AIStack` (a setup difference on that node, not an ExaAI fault). Use another login node, or add the path yourself: `module use /home/apps/AIStack`, then load it. If it is unknown elsewhere, the module cache may be out of date: `module --ignore_cache load bhaskera/1.0.0`.
+On PARAM Rudra the module is found on every login node except login04, whose `MODULEPATH` lacks `/home/apps/AIStack` (a setup difference on that node, not an ExaAI fault). Use another login node, or add the path yourself: `module use /home/apps/AIStack`, then load it. If it is unknown elsewhere, the module cache may be out of date: `module --ignore_cache load bhaskera/1.0.2`. This also happens for a few minutes after a new version is installed, until the system refreshes its module list.
