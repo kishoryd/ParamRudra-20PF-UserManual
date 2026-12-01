@@ -46,7 +46,7 @@ Log in, load ExaAI and make your **run folder**: the one place where your recipe
 
 ```bash
 $ ssh -p 4422 <user>@paramrudra.cdacb.in
-$ module load bhaskera/1.0.2
+$ module load bhaskera/1.0.0
 $ mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
 $ cd /scratch/<project>/<username>/bhaskera-runs
 ```

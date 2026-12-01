@@ -72,7 +72,7 @@ Every run is recorded with MLflow under `~/mlflow-runs`, so runs can be charted 
 The Ray Dashboard command below starts MLflow for you. To run MLflow on its own, start it on a **login node**:
 
 ```bash
-$ module load bhaskera/1.0.2
+$ module load bhaskera/1.0.0
 $ bhaskera-dashboard start --port 5055      # the port is remembered for next time
 $ bhaskera-dashboard status
 $ bhaskera-dashboard tunnel                 # prints the SSH command for your laptop
@@ -135,13 +135,13 @@ node a job runs on, or wait for it to start: `bhaskera-dashboard ray` finds your
 them, and puts everything behind one address.
 
 ```bash
-$ module load bhaskera/1.0.2
+$ module load bhaskera/1.0.0
 $ bhaskera-dashboard ray                  # or: bhaskera-dashboard ray --job <jobid>
 
 From your laptop, this one command logs in and keeps everything open
 (the command is always the same; it finds your jobs and their nodes by itself):
 
-    ssh -p 4422 -L 8265:localhost:20029 <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.2 && bhaskera-dashboard ray'"
+    ssh -p 4422 -L 8265:localhost:20029 <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray'"
 
 Then open http://localhost:8265 in a browser: your running jobs, with their Ray Dashboards,
 charts and MLflow, are linked from that page.
@@ -155,7 +155,7 @@ The printed command already takes you to a login node that has internet, because
 
 ```bash
 $ bhaskera-dashboard ray --info --node login01
-    ssh -p 4422 -t -t -L 8265:localhost:18265 <user>@paramrudra.cdacb.in "ssh -t -t -L 18265:localhost:20029 login01 \"bash -lc 'module load bhaskera/1.0.2 && bhaskera-dashboard ray'\""
+    ssh -p 4422 -t -t -L 8265:localhost:18265 <user>@paramrudra.cdacb.in "ssh -t -t -L 18265:localhost:20029 login01 \"bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray'\""
 ```
 
 Run the printed line on your laptop, as it is printed, and open <http://localhost:8265>. Only one copy of the page can run per user on a node: if it says the port is in use, an older copy of yours is still running, so stop it (`Ctrl-C` in its terminal). Ports that someone else is using are skipped automatically; see [Troubleshooting](troubleshooting.md#port-already-in-use).

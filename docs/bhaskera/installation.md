@@ -10,8 +10,10 @@ There are two ways to use ExaAI on PARAM Rudra. Most users should load the modul
 
 ```bash
 $ module avail bhaskera
-$ module load bhaskera/1.0.2
+$ module load bhaskera/1.0.0
 ```
+
+There is only one shared version, named `bhaskera/1.0.0`. The maintainers update it in place when a new release is ready (the code, the job scripts and the recipes change; the name does not), so you never have to change what you type. `module load bhaskera` with no version gives the same thing.
 
 The module provides:
 

@@ -44,7 +44,7 @@ Two ways to use it: the **command line** (this guide's focus: `./submit.sh`, a f
 
 | | |
 |---|---|
-| **Version** | 1.0.2 (Python 3.11, PyTorch 2.6 with CUDA 12.4, transformers 4.57) |
+| **Version** | Release 1.0.2 (Python 3.11, PyTorch 2.6 with CUDA 12.4, transformers 4.57). On PARAM Rudra there is one shared install, `bhaskera/1.0.0`, and it is kept up to date in place, so the name does not change when the release does |
 | **Tested models** | Qwen3-14B, Llama-3.3-70B, Mistral-Large-123B (dense); Qwen3-30B-A3B, Qwen3-235B-A22B (MoE) |
 | **Parallelism** | QLoRA + DDP (4-bit), DDP, Pipeline, FSDP, HSDP |
 | **Multimodal** | Images, video and audio with Qwen3-VL and Qwen2.5-Omni (DDP, FSDP, HSDP) |
@@ -53,7 +53,7 @@ Two ways to use it: the **command line** (this guide's focus: `./submit.sh`, a f
 ## Quick Start
 
 ```bash
-$ module load bhaskera/1.0.2
+$ module load bhaskera/1.0.0
 $ mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/     # your run folder: any folder you choose
 $ cd /scratch/<project>/<username>/bhaskera-runs
 
