@@ -941,6 +941,36 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 19V7H4v12zm0-16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-7 14v-2h5v2zm-3.42-4L5.57 9H8.4l3.3 3.3c.39.39.39 1.03 0 1.42L8.42 17H5.59z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Command Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../homepage/" class="md-nav__link">
         
   
@@ -1187,6 +1217,28 @@
     <span class="md-ellipsis">
       
         Chat with images, video and audio
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluate-on-held-out-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evaluate on held-out examples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-classifiers-vit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image classifiers (ViT)
       
     </span>
   </a>
@@ -2704,6 +2756,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#evaluate-on-held-out-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evaluate on held-out examples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-classifiers-vit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image classifiers (ViT)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#run" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2781,18 +2855,23 @@ and cluster setup as text models. The output is text.</p>
 <tbody>
 <tr>
 <td>Image</td>
-<td>Qwen3-VL (2B to 32B)</td>
-<td>Qwen3-VL-2B and 8B</td>
+<td>Qwen3-VL (2B to 32B, and the 30B-A3B mixture of experts)</td>
+<td>Qwen3-VL-2B, 8B, 32B and 30B-A3B</td>
 </tr>
 <tr>
 <td>Video</td>
 <td>Qwen3-VL (same model)</td>
-<td>Qwen3-VL-2B</td>
+<td>Qwen3-VL-2B and 8B</td>
 </tr>
 <tr>
 <td>Audio</td>
 <td>Qwen2.5-Omni (thinker)</td>
-<td>Qwen2.5-Omni-3B</td>
+<td>Qwen2.5-Omni-3B and 7B</td>
+</tr>
+<tr>
+<td>Image classes</td>
+<td>Image classifiers: ViT, DeiT, BEiT, DINOv2 (see <a href="#image-classifiers-vit">Image classifiers</a>)</td>
+<td>ViT-Base, ViT-Large, ViT-Huge, DINOv2-giant</td>
 </tr>
 </tbody>
 </table>
@@ -2854,11 +2933,104 @@ on disk; only their paths and token counts are cached, and they are decoded whil
 <p>Once a multimodal run has finished with its adapter stored, <strong>Chat</strong> on the dashboard starts a server that reads files too, and the chat window
 gets an <strong>Attach</strong> button. Over the API, a message's <code>content</code> can be a list of parts (<code>text</code>, <code>image</code>, <code>video</code>, <code>audio</code>, with the files as base64).
 Files are checked by their own content and size before the model sees them.</p>
+<p>Both Ray Serve (the default) and vLLM serve these models: <code>./submit.sh serve --run &lt;run id&gt; --engine vllm</code> passes the files to vLLM as
+<code>image_url</code>, <code>video_url</code> and <code>audio_url</code> parts. Qwen3-VL needs vLLM 0.11 or newer; audio needs vLLM's audio extras (<code>slurm/install-vllm.sh</code>
+installs them). Measured on one node (2 x A100): Qwen3-VL-8B answered 8 picture questions at once in 0.6 s on vLLM and 6.8 s on Ray Serve;
+Qwen2.5-Omni-3B and 7B transcribed speech correctly on both. SGLang serves text only here.</p>
+<h2 id="evaluate-on-held-out-examples">Evaluate on held-out examples<a class="headerlink" href="#evaluate-on-held-out-examples" title="Permanent link">&para;</a></h2>
+<p>The text benchmarks do not cover pictures, video or sound. <code>evaluate media</code> answers held-out rows (in any layout the trainer reads) with the
+base model and the tuned model, and scores them next to each other:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>media<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id<span class="w"> </span>or<span class="w"> </span>registered<span class="w"> </span>name&gt;<span class="w"> </span>--data<span class="w"> </span>val.jsonl<span class="w"> </span><span class="o">[</span>--format<span class="w"> </span>vqa<span class="o">]</span><span class="w"> </span><span class="o">[</span>--limit<span class="w"> </span><span class="m">200</span><span class="o">]</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Meaning</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exact_match</code></td>
+<td>the same answer after lower-casing and removing punctuation and articles</td>
+<td>short answers</td>
+</tr>
+<tr>
+<td><code>relaxed</code></td>
+<td>as exact match, but numbers within 5 % count as right</td>
+<td>chart questions</td>
+</tr>
+<tr>
+<td><code>anls</code></td>
+<td>1 - edit distance / length, 0 below 0.5</td>
+<td>document questions</td>
+</tr>
+<tr>
+<td><code>token_f1</code></td>
+<td>overlap of the words</td>
+<td>captions, longer answers</td>
+</tr>
+<tr>
+<td><code>wer</code></td>
+<td>word error rate (lower is better), for transcription rows</td>
+<td>speech</td>
+</tr>
+</tbody>
+</table>
+<p>The table says whether each change is larger than its noise, as for the text benchmarks. The result and every answer are saved, and with
+<code>--run</code> stored with the training run in MLflow (<code>mmeval_*</code> metrics). Measured: base Qwen3-VL-8B on 200 held-out chart, document and picture
+questions (ChartQA, DocVQA, TextVQA, AI2D, VQAv2, InfographicVQA) scored 0.64 exact match, 0.69 relaxed, 0.71 ANLS.</p>
+<h2 id="image-classifiers-vit">Image classifiers (ViT)<a class="headerlink" href="#image-classifiers-vit" title="Permanent link">&para;</a></h2>
+<p><code>model.kind: image_classifier</code> (or <code>vit</code>) fine-tunes a Hugging Face image classifier on labelled pictures: ViT, DeiT, BEiT, DINOv2 and others
+that load with <code>AutoModelForImageClassification</code>. The head is replaced to fit your classes.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">/path/to/vit-base-patch16-224</span><span class="p p-Indicator">,</span><span class="nt"> kind</span><span class="p">:</span><span class="w"> </span><span class="nv">image_classifier</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">data</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">train_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/train.jsonl</span><span class="w">     </span><span class="c1"># {"image": "pics/001.jpg", "label": "cat"} per line, or a folder with one sub-folder per class</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">val_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/val.jsonl</span><span class="w">         </span><span class="c1"># optional: accuracy on held-out pictures</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nt">training</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="nv">64</span><span class="p p-Indicator">,</span><span class="nt"> lr</span><span class="p">:</span><span class="w"> </span><span class="nv">1.0e-4</span><span class="p p-Indicator">,</span><span class="nt"> max_steps</span><span class="p">:</span><span class="w"> </span><span class="nv">600</span><span class="p p-Indicator">,</span><span class="nt"> warmup_steps</span><span class="p">:</span><span class="w"> </span><span class="nv">30</span><span class="p p-Indicator">,</span><span class="nt"> eval_steps</span><span class="p">:</span><span class="w"> </span><span class="nv">200</span><span class="p p-Indicator">,</span><span class="nt"> distributed</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="nv">ddp</span><span class="p p-Indicator">}}</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nt">lora</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="nv">false</span><span class="p p-Indicator">}</span><span class="w">                 </span><span class="c1"># true: LoRA on the attention, the new head trained in full</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nt">checkpoint</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">,</span><span class="nt"> save_dir</span><span class="p">:</span><span class="w"> </span><span class="nv">./checkpoints/vit-food</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<p>DDP, FSDP2 and HSDP (<code>fsdp.sharding_strategy: HYBRID_SHARD</code>) work as for language models. The pictures are shuffled once with the run's seed
+(class-per-folder data lists one class after another), each GPU opens its own pictures in the background, and the step line shows images per
+second, patch tokens per second, MFU and memory. The trained model is saved as a Hugging Face folder in <code>&lt;save_dir&gt;/final</code> with its classes.</p>
+<p>Measured on Food-101 (101 classes, 75,750 training pictures), 2 nodes (4 x A100):</p>
+<table>
+<thead>
+<tr>
+<th>Model, method</th>
+<th>Steps</th>
+<th>Held-out accuracy</th>
+<th>Pictures/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ViT-Base, full fine-tune, DDP</td>
+<td>600</td>
+<td>89.6 % (91.0 % when the saved model is reloaded and asked again)</td>
+<td>933</td>
+</tr>
+<tr>
+<td>ViT-Base, LoRA, DDP</td>
+<td>300</td>
+<td>87.4 %</td>
+<td>886</td>
+</tr>
+<tr>
+<td>ViT-Large, full fine-tune, FSDP2</td>
+<td>200</td>
+<td>88.4 %</td>
+<td>729</td>
+</tr>
+</tbody>
+</table>
 <h2 id="run">Run<a class="headerlink" href="#run" title="Permanent link">&para;</a></h2>
 <p>Start from the multimodal starters in <code>configs/multimodal/</code> of your run folder (a run folder made before this was added needs <code>cp -r $BHASKERA_KIT/configs .</code>): one for DDP, FSDP2 and HSDP, and a
 tokenizer config for vision (<code>tokenize_vision.yaml</code>, image and video) and one for audio (<code>tokenize_audio.yaml</code>).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.tokenize<span class="w"> </span>--config<span class="w"> </span>configs/multimodal/tokenize_vision.yaml<span class="w"> </span>--split<span class="w"> </span>both
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>configs/multimodal/fsdp.yaml<span class="w"> </span>&lt;nodes&gt;<span class="w"> </span>&lt;hours&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.tokenize<span class="w"> </span>--config<span class="w"> </span>configs/multimodal/tokenize_vision.yaml<span class="w"> </span>--split<span class="w"> </span>both
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>configs/multimodal/fsdp.yaml<span class="w"> </span>&lt;nodes&gt;<span class="w"> </span>&lt;hours&gt;
 </code></pre></div>
 <p>Put the two printed cache paths into the training config first. Important settings: <code>data.modalities</code> (any of <code>text</code>,
 <code>image</code>, <code>video</code>, <code>audio</code>), <code>data.image_max_pixels</code> (about 1 million pixels is at most 1024 visual tokens per image) and

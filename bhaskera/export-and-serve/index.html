@@ -941,6 +941,36 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 19V7H4v12zm0-16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-7 14v-2h5v2zm-3.42-4L5.57 9H8.4l3.3 3.3c.39.39.39 1.03 0 1.42L8.42 17H5.59z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Command Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../homepage/" class="md-nav__link">
         
   
@@ -2756,6 +2786,7 @@
 <li><strong><code>adapter</code></strong> writes the LoRA tensors of a sharded checkpoint as a standard PEFT adapter.</li>
 </ul>
 <h2 id="serving-ray-serve-vllm-or-sglang-on-one-node-or-several">Serving: Ray Serve, vLLM or SGLang, on one node or several<a class="headerlink" href="#serving-ray-serve-vllm-or-sglang-on-one-node-or-several" title="Permanent link">&para;</a></h2>
+<p>Models that read pictures, video or audio are served by Ray Serve (the default) and by vLLM (0.11 or newer for Qwen3-VL); SGLang serves text only here. See <a href="../multimodal/#chat-with-images-video-and-audio">Multimodal</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w">                                     </span><span class="c1"># Ray Serve (the default)</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--engine<span class="w"> </span>vllm<span class="w"> </span><span class="o">[</span>--tensor-parallel<span class="w"> </span><span class="m">2</span><span class="o">]</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--engine<span class="w"> </span>sglang

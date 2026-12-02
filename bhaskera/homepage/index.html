@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://cdacindia.github.io/ParamRudra-20PF-UserManual/bhaskera/homepage/">
       
       
-        <link rel="prev" href="../start-here/">
+        <link rel="prev" href="../cli/">
       
       
         <link rel="next" href="../workflow/">
@@ -938,6 +938,36 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 19V7H4v12zm0-16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-7 14v-2h5v2zm-3.42-4L5.57 9H8.4l3.3 3.3c.39.39.39 1.03 0 1.42L8.42 17H5.59z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Command Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1012,6 +1042,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Starting the page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#private-to-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Private to you
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2800,6 +2847,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Starting the page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#private-to-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Private to you
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3033,6 +3097,11 @@ from your laptop with the one SSH command described under <a href="../monitoring
 <p>Keep using the same command. If an old dashboard of yours still holds the port, it is stopped; if another program holds it, the dashboard says so and prints the command that fits. The page answers within seconds; MLflow starts in the background and its link appears when it is ready. A few <code>channel … open failed: Connection refused</code> lines right after a start are the browser asking before the page listens, and stop by themselves.</p>
 <p>Then open <code>http://localhost:8265</code>. The command takes you to a login node that has internet (the page needs it to download models), so it does not matter which node the login address would have handed out; to choose the node yourself, see <a href="../monitoring/#land-on-a-login-node-you-choose-login01-has-internet">Land on a login node you choose</a>. The page finds <code>submit.sh</code> in the folder you start it from (your run folder). If you start it from another folder, it uses <code>~/bhaskera-runs</code>, which it makes from the shared kit the first time.
 Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one; see <a href="../troubleshooting/#slurm-account-not-found">Troubleshooting</a> to choose another). <code>module load</code> is needed because a login shell started by <code>ssh host "command"</code> does not load it for you.</p>
+<h3 id="private-to-you">Private to you<a class="headerlink" href="#private-to-you" title="Permanent link">&para;</a></h3>
+<p>The page answers only you: another user of the same login node gets "This page is private to the user who started it". The page's MLflow,
+the Ray Dashboards of your jobs and your chat servers are reached through socket files in <code>~/.bhaskera/sockets</code>, a folder only you can open,
+and the laptop command's middle hop is a socket file too, so no other user of a login node can open them. (<code>bhaskera-dashboard start</code>, MLflow on its own,
+still listens on a port; use <code>bhaskera-dashboard ray</code> on shared login nodes.)</p>
 <h2 id="the-pages">The pages<a class="headerlink" href="#the-pages" title="Permanent link">&para;</a></h2>
 <p>The menus across the top follow the order of the work. Point at a name to see its menu, or click it to open its page. The ExaAI logo returns to Home (your running jobs and a few numbers).</p>
 <table>
@@ -3061,7 +3130,7 @@ Jobs are charged to your Slurm account, which ExaAI looks up for you (your login
 </tr>
 <tr>
 <td><strong>Monitor</strong></td>
-<td>MLflow, the Ray Dashboard while a job runs, your jobs and runs, cluster limits and node health</td>
+<td>Every part of MLflow and of the running job's Ray Dashboard, one entry each; your jobs and runs; cluster limits and node health</td>
 </tr>
 <tr>
 <td><strong>Docs</strong></td>
@@ -3084,6 +3153,46 @@ Jobs are charged to your Slurm account, which ExaAI looks up for you (your login
 </ul>
 <h2 id="mlflow-and-the-ray-dashboard">MLflow and the Ray Dashboard<a class="headerlink" href="#mlflow-and-the-ray-dashboard" title="Permanent link">&para;</a></h2>
 <p>Both are on the Home page and on Monitor. The ExaAI dashboard is the one address for them; they are reached through the same tunnel (see <a href="../monitoring/#ray-dashboard-charts-and-mlflow-in-one-place">Monitoring</a>), so you never open a second one.</p>
+<p>The <strong>Monitor</strong> menu and the <strong>Monitor</strong> page list each part of them as its own entry, so the page you want is one click away:</p>
+<table>
+<thead>
+<tr>
+<th>MLflow</th>
+<th>Ray Dashboard (of the running training job)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Experiments and runs</strong>: every run with its settings and results</td>
+<td><strong>Overview</strong>: nodes, GPUs and recent work of the job</td>
+</tr>
+<tr>
+<td><strong>Model registry</strong>: registered models, versions and aliases</td>
+<td><strong>Jobs</strong>: the training driver and its progress</td>
+</tr>
+<tr>
+<td><strong>Compare recent runs</strong>: the last five runs side by side</td>
+<td><strong>Nodes</strong>: GPU, CPU, memory and disk of each node</td>
+</tr>
+<tr>
+<td><strong>Loss curves</strong> of the latest run</td>
+<td><strong>Workers</strong>: one per GPU, with its logs and stack</td>
+</tr>
+<tr>
+<td><strong>GPU and memory</strong> of the latest run (system metrics)</td>
+<td><strong>Metrics</strong>: GPU, memory and network over time</td>
+</tr>
+<tr>
+<td><strong>Run files</strong> of the latest run: recipe, logs and the saved adapter</td>
+<td><strong>Logs</strong>: every log file of every node</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Serve</strong>: chat servers started with Ray Serve; <strong>GPU charts</strong> (Grafana); <strong>Cluster limits and node health</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The Ray entries name the job they belong to and are greyed out while no training job runs. Job cards keep their three buttons (Ray Dashboard, Logs, MLflow run).</p>
 <table>
 <thead>
 <tr>
@@ -3406,7 +3515,7 @@ everyone's jobs, and anyone on it can start jobs from the page.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../start-here/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Start Here (First Run)">
+          <a href="../cli/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Command Reference">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3416,7 +3525,7 @@ everyone's jobs, and anyone on it can start jobs from the page.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Start Here (First Run)
+                Command Reference
               </div>
             </div>
           </a>
