@@ -4,7 +4,7 @@ icon: material/lifebuoy
 
 # Troubleshooting
 
-## Troubleshooting
+## Common errors
 
 | Symptom (in the job log) | Cause | What to do |
 |---|---|---|
@@ -19,6 +19,10 @@ icon: material/lifebuoy
 | `oom_kill` events in a tokenize job | The tokenize job ran with a small default memory | Use the provided `tokenize.sbatch` (`--exclusive --mem=180G`) |
 | `Invalid account or account/partition combination specified` from `submit.sh` | The Slurm account ExaAI used is not one of yours | See [Slurm account not found](#slurm-account-not-found) |
 | `Address already in use` when starting the dashboard | Another program on the login node uses the port | See [Port already in use](#port-already-in-use) |
+| vLLM fails with `limit_mm_per_prompt` or does not know `Qwen3VL...` | vLLM older than 0.11 | Use the shared vLLM (0.11) or reinstall with `install-vllm.sh` |
+| Qwen2.5-Omni on vLLM gives empty answers or "the engine cut the answer off" | vLLM installed without its audio extras | Reinstall with `install-vllm.sh`, which adds `vllm[audio]` |
+| A DDP image-classifier job stops with "parameters that were not used in producing loss" | An older ExaAI; a classifier part the loss never uses (DINOv2's `mask_token`) | Update: those parameters are now frozen |
+| Context parallelism runs out of memory at 64k tokens | An older ExaAI computed the loss over all logits at once | Update: the loss is now made in 4,096-token pieces |
 
 ### Excluding a faulty node
 
@@ -81,11 +85,10 @@ Some login nodes have no internet (on PARAM Rudra, only login01, login02, login0
 
 ## Known Limitations
 
-- **QLoRA, DDP and FSDP recipes write a checkpoint only when the run ends**, so a run longer than the
-  time limit has to be split with `max_steps` (see
-  [Choosing Nodes and Hours](recipes.md#choosing-nodes-and-hours)). Pipeline recipes checkpoint every 500
-  steps. All of them continue from the latest checkpoint when resubmitted, but the data starts again from
-  the beginning of the training set.
+- **A real hardware fault cannot be produced on demand**, so the automatic restart was tested by killing a training process and with
+  faults raised inside the job; the restart chain, the node exclusion and the resume from the last checkpoint are what was checked.
+- **Image classifiers have no Chat or Register on the dashboard**: they are not chat models. Their accuracy is in the job log and MLflow, and
+  the saved model is an ordinary Hugging Face folder in the checkpoint folder.
 - **MoE models are slow outside the Pipeline strategy and expert parallelism** (0.2–1.7% MFU), because the standard expert code
   processes experts one at a time. Use the Pipeline recipes for MoE models, or `expert_parallel` with DDP and LoRA
   (see [Parallelism](parallelism.md#expert-parallelism-mixture-of-experts-ddp)).
@@ -98,7 +101,7 @@ Some login nodes have no internet (on PARAM Rudra, only login01, login02, login0
 |---|---|
 | Load ExaAI | `module load bhaskera/1.0.0` (own installation: `source $BHASKERA_DIR/.venv/bin/activate`) |
 | Get the job scripts and recipes | `mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/` |
-| Download a model (login node) | `huggingface-cli download <org>/<model> --local-dir /scratch/<project>/<username>/models/<model>` |
+| Download a model (login node) | `python -m bhaskera.downloads get --kind model --repo <org>/<model> --target /scratch/<project>/<username>/models/<model>`, or **Registry**, *Download a model* |
 | Tokenise | `./submit.sh tokenize recipes/tokenize-chatml.yaml` |
 | Train (recipe, nodes, hours) | `./submit.sh recipes/<recipe>.yaml 8 12` |
 | Follow the log | `tail -f logs/<recipe>_<jobid>.out \| grep -E '\[step\|eval\|exit code'` |
@@ -111,15 +114,19 @@ Some login nodes have no internet (on PARAM Rudra, only login01, login02, login0
 | Save a trained model in the registry | `python -m bhaskera.launcher.register add --run <run id> --name <model> --alias champion` (see [Model Registry](registry.md)) |
 | Judge a model, or run code tests | `./submit.sh judge --run <run id> --judge-model <folder> --mode pairwise` (see [Export, Recommend and Serve](export-and-serve.md)) |
 | Export a merged model | `./submit.sh tool export merge --run <run id> --out <folder>` |
-| Hyperparameter sweep | `python -m bhaskera.launcher.sweep plan\|submit\|report sweep.yaml` |
-| Check and clean a data file | `python -m bhaskera.launcher.data_tools inspect\|dedupe\|filter\|split` |
+| Hyperparameter sweep | `bhaskera-sweep plan\|submit\|report sweep.yaml` |
+| Check and clean a data file | `bhaskera-data inspect\|clean\|convert\|dedupe\|filter\|split` |
+| Evaluate on pictures, video or audio | `bhaskera-evaluate media --run <run id> --data val.jsonl` |
+| Every option of every command | [Command Reference](cli.md) |
 
 ## The MLflow link says the site cannot be reached
 
 The page's links to MLflow and to each job's Ray Dashboard use addresses like `mlflow.localhost:8265`, which go through the same SSH tunnel as the page itself.
 
 - If the page opens but `mlflow.localhost` is refused, the browser may be trying the IPv6 address (`::1`) while your tunnel listens on IPv4 only. Add a second forward to the
-  SSH command, `-L [::1]:8265:localhost:<port>`, or use Chrome or Firefox, which resolve `*.localhost` themselves.
-- If MLflow itself is not running on the login node, start it with `bhaskera-dashboard start`.
+  SSH command, `-L [::1]:8265:<home>/.bhaskera/sockets/hop-<port>.sock` (the same socket path as the first `-L`), or use Chrome or Firefox, which resolve `*.localhost` themselves.
+- If the MLflow entries are greyed out, MLflow is still starting (the page starts it in the background); wait a few seconds. Restart the page if it does not come.
 - The ExaAI dashboard's **Models** and **Runs** sections do not need MLflow's page: they read the same files directly.
+## "module bhaskera is unknown"
+
 On PARAM Rudra the module is found on every login node except login04, whose `MODULEPATH` lacks `/home/apps/AIStack` (a setup difference on that node, not an ExaAI fault). Use another login node, or add the path yourself: `module use /home/apps/AIStack`, then load it. If it is unknown elsewhere, the module cache may be out of date: `module --ignore_cache load bhaskera/1.0.0`. This also happens for a few minutes after a new version is installed, until the system refreshes its module list.

@@ -84,7 +84,7 @@ It gives the same loss and gradients as one process holding every expert (checke
 
 On two nodes (four GPUs, groups of two) the same run reached about 1,600 tokens per second. Checkpoints, evaluation and resuming work with it. The benchmark tables in this guide used Pipeline for the mixture-of-experts models; expert parallelism was not part of them, so compare the two on your own model.
 
-## Context parallelism (long sequences, DDP) — experimental
+## Context parallelism (long sequences, DDP), experimental
 
 ```yaml
 model:
@@ -106,4 +106,8 @@ Measured on Qwen3-14B, LoRA, sequences of 8,192 tokens, two A100s on one node, 1
 | plain DDP | 54.6 GB | 5.9 s | 6.22 |
 | `context_parallel: 2` | 40.9 GB | 12.3 s (two GPUs share one sequence) | 6.25 |
 
-So it saves about a quarter of the memory here and costs about four times the speed per token. Use it only for sequences that do not fit without it (32,000 tokens and longer); where they fit, plain DDP is faster. Sequences that long, and evaluation with it, have not been tested yet.
+So it saves about a quarter of the memory here and costs about four times the speed per token. Use it only for sequences that do not fit without it; where they fit, plain DDP is faster.
+
+The loss is worked out in pieces of 4,096 tokens, so the table of scores over the whole vocabulary is never held for the full sequence at once.
+With that, Qwen3-14B LoRA at **32,768 tokens** with `context_parallel: 2` trained 10 steps at 42.7 GB per GPU (it needed 67.7 GB before
+the change). Results at 64,000 tokens, and evaluation with context parallelism, are still to come.

@@ -18,6 +18,7 @@ A recipe is a ready ExaAI configuration for one model, using the fastest strateg
 | `Qwen/Qwen3-235B-A22B-Instruct-2507` (MoE) | — | — | `qwen3-235b-a22b-pipeline` | `qwen3-235b-a22b-hsdp` | `qwen3-235b-a22b-fsdp` |
 
 Each file is `recipes/<name>.yaml`, shown in full under [Full Recipes](#full-recipes). The fastest one for each model is in [Benchmarks](benchmarks.md); in short, QLoRA + DDP for the dense 14 B to 123 B models and Pipeline for the MoE models.
+Every recipe runs 10 steps as shipped (`max_steps: 10`), so a first job finishes in minutes; raise it for a real run.
 Node counts: any for DDP, QLoRA and FSDP2. Pipeline needs 2 GPUs per node to add up to a whole number of stages (4 stages: a multiple of 2 nodes, 8 stages: a multiple of 4, 16 stages: a multiple of 8). HSDP needs a whole number of shard groups (a group of 4 GPUs: a multiple of 2 nodes, a group of 16: a multiple of 8).
 
 Other recipes:
@@ -278,14 +279,13 @@ logging:
 
 ## Choosing Nodes and Hours
 
-**Checkpoints.** A checkpoint holds the trained LoRA weights and the optimizer state. With **QLoRA + DDP**,
-**DDP** and **FSDP** recipes it is written when the run ends, either at `max_steps` or at the end of an epoch
-(`checkpoint.save_interval` counts epochs). With **Pipeline** recipes it is written every `save_interval`
-steps (500 in the recipes). Resubmitting a job with the same `checkpoint.save_dir` continues from the latest
-checkpoint, and the learning-rate schedule continues with it.
+**Checkpoints.** Every recipe saves a checkpoint every 500 steps (`checkpoint.save_every_steps`) and when the run ends, and keeps the
+newest two (`keep_last_n`). A LoRA checkpoint holds the adapter and its optimizer state (about 1 GB for a 14B model).
 
-So a QLoRA, DDP or FSDP run that is longer than the partition's time limit has to be split by hand: set
-`max_steps` so that each job ends before the limit, and resubmit with a larger `max_steps` to continue.
+**Runs longer than the time limit.** Set `max_steps` for the whole run and give the job the partition's longest time. When the job hits the limit
+(or fails), continue it with `./submit.sh resume --run <run id>` (or **Resume** on the dashboard): it starts from the last checkpoint with the same
+recipe, nodes and hours, the optimizer and learning-rate schedule where they were, and skips the training data already used. A job stopped by a node
+fault restarts itself (at most twice). See [Resuming a Job](resume.md).
 
 Time for **one epoch of a 1.24-billion-token dataset** (scale it by your own token count):
 
@@ -312,6 +312,12 @@ for text and for multimodal models, and a tokenizer config for each model type:
 | HSDP | `configs/text/hsdp.yaml` | `configs/multimodal/hsdp.yaml` |
 | Pipeline | `configs/text/pipeline.yaml` | not available |
 | Tokenise first | `configs/text/tokenize.yaml` | `tokenize_vision.yaml` (image, video), `tokenize_audio.yaml` |
+| Video, audio | | `configs/multimodal/video.yaml`, `configs/multimodal/audio.yaml` |
+
+Image classifiers (ViT, DeiT, DINOv2) need no tokenising and no starter file: the recipe in [Image classifiers](multimodal.md#image-classifiers-vit)
+is complete. Expert parallelism (mixture-of-experts models) and context parallelism (very long sequences) are one line each on a DDP recipe: see
+[Parallelism](parallelism.md).
 
 `configs/config.yaml` lists every option with its default. A key that does nothing, such as a typo, is reported with the
-closest real name when the config is loaded.
+closest real name when the config is loaded. Every key, with its default and what it does, is in the
+[Command Reference](cli.md#recipe-settings).

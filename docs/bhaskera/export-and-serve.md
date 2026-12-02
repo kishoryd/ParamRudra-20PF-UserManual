@@ -23,7 +23,7 @@ python -m bhaskera.launcher.export full  --checkpoint <save_dir> --config <recip
 python -m bhaskera.launcher.export adapter --checkpoint <save_dir> --config <recipe> --out <adapter folder>
 ```
 
-A big model takes a while, so you can run the merge as a small CPU job instead of on the login node. The dashboard does this for you under Start, then Tools, then *Export a merged model*; from the terminal:
+A big model takes a while, so you can run the merge as a small CPU job instead of on the login node. The dashboard does this for you under **Registry**, *Export a merged model* (or **Merge model** in a run's Actions menu); from the terminal:
 
 ```bash
 ./submit.sh tool export merge --run <run id or name@alias> --out /scratch/<project>/<username>/models/my-model-merged
@@ -51,11 +51,11 @@ Models that read pictures, video or audio are served by Ray Serve (the default) 
 | Engine | What it is | Choose it for | Cost |
 |---|---|---|---|
 | **ray** (default) | Ray Serve: one copy of the model per GPU, each question to a free copy | A model that fits one node, short conversations, a few users, and everything the chat window offers (images, video, audio, tuned / base / both). Spreads its copies over all GPUs of all nodes | Each copy answers one question at a time |
-| **vllm** | Continuous batching, paged attention | Text with many users, long conversations, and the only way here (with SGLang) to serve a model that does not fit one node: tensor parallel inside a node, pipeline parallel across nodes | Text only. Own install (`install-vllm.sh`) |
+| **vllm** | Continuous batching, paged attention | Many users, long conversations, pictures, video and audio (Qwen3-VL needs vLLM 0.11 or newer, Qwen2.5-Omni needs the audio extras that `install-vllm.sh` adds), and the only way here (with SGLang) to serve a model that does not fit one node: tensor parallel inside a node, pipeline parallel across nodes | Own install (`install-vllm.sh`) |
 | **sglang** | Like vLLM, plus a prefix cache | Many requests that start with the same long text (a system prompt, a document, multi-turn chats), and multi-node serving | Text only. Own install (`install-sglang.sh`), which also needs a CUDA toolkit with `nvcc` (`cuda_home` in the cluster profile) |
 | **transformers** | One plain copy | Debugging | One answer at a time |
 
-**`--engine auto`** (or `recommend --serve`) picks from the model and the longest conversation you need: a model with images, video or audio gets Ray Serve; a model whose weights do not fit the GPUs of one node gets vLLM over as many nodes as needed (SGLang if requests share a long beginning); a long conversation (32,000 tokens or more, or a key/value cache over 8 % of a GPU) or eight or more users at once gets vLLM (SGLang for a shared beginning); anything else gets Ray Serve. It prints why, and if the engine it wants is not installed it says so and uses the next best. If the engine it needs is not installed and no other can do the job, it stops before submitting instead of failing later. The memory figures are estimates (weights 2 bytes per parameter, key/value cache from the model's own layers and heads).
+**`--engine auto`** (or `recommend --serve`) picks from the model and the longest conversation you need: a model with images, video or audio gets Ray Serve (choose `--engine vllm` yourself for many users); a model whose weights do not fit the GPUs of one node gets vLLM over as many nodes as needed (SGLang if requests share a long beginning); a long conversation (32,000 tokens or more, or a key/value cache over 8 % of a GPU) or eight or more users at once gets vLLM (SGLang for a shared beginning); anything else gets Ray Serve. It prints why, and if the engine it wants is not installed it says so and uses the next best. If the engine it needs is not installed and no other can do the job, it stops before submitting instead of failing later. The memory figures are estimates (weights 2 bytes per parameter, key/value cache from the model's own layers and heads).
 
 What was measured on PARAM Rudra, Qwen3-14B, two GPUs on one node, vLLM against two Ray Serve copies:
 
@@ -65,7 +65,7 @@ What was measured on PARAM Rudra, Qwen3-14B, two GPUs on one node, vLLM against 
 | one user, a 17,000-token conversation | 5.2 s | 9.0 s |
 | 16 users, 17,000-token conversations | 54 s | 73 s |
 
-So the rule "eight or more users go to vLLM" is well supported, while a long conversation on its own matters much less for a single user. Qwen2.5-72B ran on vLLM split over 2 nodes (tensor parallel 2, pipeline parallel 2), and SGLang ran on 1 and on 4 nodes. SGLang needs the number of attention heads of the model to divide the number of GPUs: the job refuses a combination that does not fit (a 16-head model cannot use 10 GPUs) before it starts.
+So the rule "eight or more users go to vLLM" is well supported, while a long conversation on its own matters much less for a single user. Qwen2.5-72B ran on vLLM split over 2 nodes (tensor parallel 2, pipeline parallel 2), and on SGLang over 2 nodes it answered a single question in 4.4 s and 16 at once in 2.1 s, all 16 correct; SGLang also ran on 1 and on 4 nodes. Qwen3-VL-8B on vLLM 0.11 answered questions about pictures and video, and Qwen2.5-Omni about audio. SGLang needs the number of attention heads of the model to divide the number of GPUs: the job refuses a combination that does not fit (a 16-head model cannot use 10 GPUs) before it starts.
 
 A LoRA adapter that was trained for a different base model is refused before any engine starts, with both sizes in the message. Without that check vLLM answers with nonsense and SGLang crashes on the first question.
 
@@ -75,7 +75,7 @@ vLLM and SGLang are installed once, on a login node with internet, each in its o
 
 ## Evaluate with a judge model, and with code tests
 
-The easy way is the dashboard (Start, then Tools, then *Judge or code-test a model*), or one command:
+The easy way is the dashboard (**Evaluate**, *Judge a model*), or one command:
 
 ```bash
 ./submit.sh judge --run <run id or name@alias> --judge-model /scratch/<project>/<username>/models/Qwen3-14B --mode pairwise

@@ -111,8 +111,8 @@ Measured in December 2026 with the current code, 10 training steps per run on 2 
 !!! info "How these numbers were measured"
     - **Qwen3-VL and Qwen2.5-Omni** train a LoRA adapter (rank 16) on the language model with the encoders frozen, the starter configs in
       `configs/multimodal/`, sequence length 2,048 and 2 rows per GPU. Pictures are capped at 1 megapixel; video at 2 frames per second and 16 frames.
-    - **Image classifiers** (ViT, DINOv2) are full fine-tunes on Food-101 pictures at 224 × 224, with 128 (ViT-B), 64 (ViT-L) or 32 (ViT-H, DINOv2)
-      pictures per GPU.
+    - **Image classifiers** (ViT, DINOv2) are full fine-tunes on Food-101 pictures at 224 × 224, with a fixed number of pictures per GPU for each model;
+      pictures per second are measured, not worked out from the batch size.
     - Tokens per second and step time are the median of steps 4 to 10; startup is excluded. MFU counts the language model and the encoder.
     - The 32, 64 and 128 node runs for every model except Qwen3-VL-8B are queued; this page is updated when they finish.
 
@@ -133,7 +133,7 @@ Tokens per second over all GPUs (median of steps 4 to 10), with step time, MFU a
 | Image classes | ViT-Base (86M) | 438.3k tok/s · 0.58 s · 7 % · – | 537.4k tok/s · 0.47 s · 9 % · – | 592.3k tok/s · 0.43 s · 10 % · – | HSDP |
 | Image classes | ViT-Large (304M) | 377.0k tok/s · 0.33 s · 22 % · – | 194.6k tok/s · 0.65 s · 11 % · – | 179.0k tok/s · 0.70 s · 10 % · – | DDP |
 | Image classes | ViT-Huge (632M) | 131.6k tok/s · 0.62 s · 16 % · – | 87.6k tok/s · 0.94 s · 11 % · – | 68.2k tok/s · 1.21 s · 8 % · – | DDP |
-| Image classes | DINOv2-giant (1.1B) | – | 233.9k tok/s · 1.87 s · 51 % · – | 209.8k tok/s · 2.09 s · 46 % · – | FSDP2 |
+| Image classes | DINOv2-giant (1.1B) | 390.8k tok/s · 1.12 s · 85 % · 22 GiB | 233.9k tok/s · 1.87 s · 51 % · – | 209.8k tok/s · 2.09 s · 46 % · – | DDP |
 
 ### Scaling (best strategy, 10 steps)
 
@@ -149,17 +149,17 @@ Rows (or pictures) per second over all GPUs, and in brackets the step time. Each
 | Video | Qwen3-VL-8B | DDP | 11/s (1.89 s) | 17/s (1.88 s) | 11/s (5.91 s) * | – | – | – |
 | Audio | Qwen2.5-Omni-3B | DDP | 27/s (0.75 s) | 43/s (0.74 s) | 85/s (0.75 s) | – | – | – |
 | Audio | Qwen2.5-Omni-7B | DDP | 25/s (0.81 s) | 40/s (0.81 s) | 75/s (0.85 s) | – | – | – |
-| Image classes | ViT-Base (86M) | DDP | 2,207/s (0.58 s) | 3,531/s (0.58 s) | 12,412/s (0.33 s) | – | – | – |
-| Image classes | ViT-Large (304M) | DDP | 1,939/s (0.33 s) | 2,926/s (0.35 s) | 2,111/s (0.97 s) * | – | – | – |
-| Image classes | ViT-Huge (632M) | DDP | 516/s (0.62 s) | 788/s (0.65 s) | 517/s (1.98 s) * | – | – | – |
-| Image classes | DINOv2-giant (1.1B) | DDP | – | – | 522/s (1.96 s) | – | – | – |
+| Image classes | ViT-Base (86M) | DDP | 2,225/s (0.58 s) | 3,513/s (0.58 s) | 12,345/s (0.33 s) * | – | – | – |
+| Image classes | ViT-Large (304M) | DDP | 1,914/s (0.33 s) | 2,944/s (0.35 s) | 2,106/s (0.97 s) * | – | – | – |
+| Image classes | ViT-Huge (632M) | DDP | 512/s (0.62 s) | 786/s (0.65 s) | 518/s (1.98 s) * | – | – | – |
+| Image classes | DINOv2-giant (1.1B) | DDP | 1,521/s (1.12 s) | 1,465/s (1.86 s) * | 2,783/s (1.96 s) | – | – | – |
 
-\* the step time rose at this node count; not yet explained (data loading is suspected).
+\* the step time changed a lot at this node count (slower, or for ViT-Base at 16 nodes faster); not yet explained. Data loading is the main suspect.
 
 - **DDP is the fastest for every multimodal model that fits on one GPU**, as for text: 2 to 4 times FSDP2, because only the small adapter's gradients
   cross the network. FSDP2 and HSDP use less memory per GPU (Qwen3-VL-32B: 27 GiB instead of 78 GiB) and are the choice when DDP runs out of memory.
 - **Step time stays flat as nodes are added**, so the work done grows with the nodes: Qwen3-VL-8B goes from 11 to 280 pictures per second between
   5 and 128 nodes with the step time unchanged at 1.8 s (153,000 tokens per second at 128 nodes).
 - **The mixture-of-experts model (Qwen3-VL-30B-A3B) scales poorly** with every strategy here (MFU about 1 %); for it, use fewer nodes.
-- **DINOv2-giant does not run under DDP on 5 nodes in this table** because the first runs failed before a fix (a parameter the classifier never uses
-  stopped DDP); the reruns are queued.
+- **DINOv2-giant under DDP** needed a fix first (a part of the model the classifier never uses stopped DDP); the numbers above are from after it.
+  The 85 % MFU of its 5-node DDP run is higher than an A100 normally reaches, so treat that one figure with care until it is repeated.

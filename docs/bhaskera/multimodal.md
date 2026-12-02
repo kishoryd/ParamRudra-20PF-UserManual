@@ -14,6 +14,9 @@ and cluster setup as text models. The output is text.
 | Audio | Qwen2.5-Omni (thinker) | Qwen2.5-Omni-3B and 7B |
 | Image classes | Image classifiers: ViT, DeiT, BEiT, DINOv2 (see [Image classifiers](#image-classifiers-vit)) | ViT-Base, ViT-Large, ViT-Huge, DINOv2-giant |
 
+Speed, memory and scaling for every model above, each strategy on 5 nodes and up to 128 nodes, are in
+[Benchmarks](benchmarks.md#multimodal-models-pictures-video-audio-and-image-classes).
+
 Supported strategies: DDP, FSDP2 and HSDP. The Pipeline strategy, QLoRA and sequence packing are not available for these
 models; the run is refused before it starts, with the reason.
 

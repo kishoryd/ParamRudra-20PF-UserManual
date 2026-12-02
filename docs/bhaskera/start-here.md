@@ -51,10 +51,10 @@ $ mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. 
 $ cd /scratch/<project>/<username>/bhaskera-runs
 ```
 
-Everything below is run from this folder. Jobs are charged to your login name, so there is nothing to set. Use a folder on `/scratch`: checkpoints can be large, and home folders fill up quickly.
+Everything below is run from this folder. Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one); `export SLURM_ACCOUNT=<account>` chooses another. Use a folder on `/scratch`: checkpoints can be large, and home folders fill up quickly.
 
 !!! tip "Already on PARAM Rudra: models and data are waiting"
-    The administrators keep ready-to-use models in `/home/apps/bhaskera/models` (Qwen3-14B, Param-1-2.9B-Instruct, Param-1-7B, Param2-17B, and the multimodal Qwen3-VL and Qwen2.5-Omni) and tokenised data in `/home/apps/bhaskera/data` (`nemotron-chat_<model>_seq4096_train` and `_val` for three of the models, with a `README.txt`). You can point a recipe straight at them.
+    The administrators keep ready-to-use models in `/home/apps/bhaskera/models` (Qwen3-14B, Qwen3-30B-A3B, Qwen2.5-72B-Instruct, Param2-17B-A2.4B-Thinking, and the multimodal Qwen3-VL-2B, Qwen3-VL-8B and Qwen2.5-Omni-3B) and tokenised data in `/home/apps/bhaskera/data` (`nemotron-chat_<model>_seq4096_train` and `_val` for Qwen3-14B, Param-1-2.9B and Param2-17B, with a `README.txt`, and small picture, video and audio samples in `samples/`). The dashboard's **Registry** menu downloads more from Hugging Face. You can point a recipe straight at them.
 
 ## Case 1: I have no model and no dataset
 
@@ -167,7 +167,7 @@ submitted job <id>: alpaca-small on 1 nodes (2 GPUs), gpu-debug, 1 h
 The log shows lines like `[epoch 0][step 8] loss=2.54 ...`, and ends with `=== training exit code: 0 ===`. In this example the ten steps took about seven seconds of training (a 0.6 B model on 2 GPUs); loading the model takes most of the time.
 
 !!! note "No internet on the login node you landed on?"
-    On PARAM Rudra only some login nodes (login01, login02, login03, login05) can reach the internet. If you are on another one, downloads run on one that can, over SSH, and say so (`downloading on login01 ...`). If it cannot find one, it tells you what to do. See [Downloads and Dataset Versions](data.md#when-this-machine-has-no-internet).
+    On PARAM Rudra only some login nodes (login01, login02, login03, login05) can reach the internet. If you are on another one, downloads run on one that can, over SSH, and say so (`downloading on login01 ...`). If it cannot find one, it tells you what to do. See [Landing on a login node without internet](troubleshooting.md#landing-on-a-login-node-without-internet).
 
 You can also download by hand: `python -m bhaskera.downloads get --kind model --repo Qwen/Qwen3-0.6B --target <folder>` (`--kind dataset` for data), and look before downloading with `python -m bhaskera.downloads preview ...`.
 
@@ -200,7 +200,7 @@ $ nano recipes/my-tokenize.yaml          # model.name, data.format, train_path, 
 $ ./submit.sh tokenize recipes/my-tokenize.yaml
 ```
 
-Before tokenising, `python -m bhaskera.launcher.data_tools inspect <file.jsonl> --format chatml --seq-len 4096` finds empty answers, duplicates and rows that are too long (these helper tools read JSONL; other formats are read directly by the tokenise step). If you have a validation file (`val_path`), you get a second cache; if not, only the training data is tokenised and the log says so.
+Before tokenising, `python -m bhaskera.launcher.data_tools inspect <file.jsonl> --format chatml --seq-len 4096` finds empty answers, duplicates and rows that are too long, in any of the file types above; `data_tools clean` repairs a file and can hide personal data ([Cleaning data](data.md#cleaning-data-of-any-file-type)). If you have a validation file (`val_path`), you get a second cache; if not, only the training data is tokenised and the log says so.
 
 !!! warning "Tokenised data fits one model"
     The numbers depend on the model's tokenizer and on `seq_len`. A cache made for Qwen3-14B is right for Qwen3 models, not for Llama. Tokenise again for another family.
@@ -304,7 +304,9 @@ The result is saved in the `--out` file. Add `--mlflow` to keep it in MLflow too
 
 ## Where next
 
+- [Command Reference](cli.md): every command, option, recipe setting and environment variable.
 - [Recipes](recipes.md): ready recipes for each model, and how many nodes and hours to ask for.
+- [Multimodal](multimodal.md): pictures, video, audio and image classifiers.
 - [Data Format](data.md): file types, column layouts and plain text.
 - [Downloads and Dataset Versions](downloads.md): downloading, and naming and versioning your data.
 - [Monitoring](monitoring.md): reading the step log, MLflow, and the GPU energy a run used.

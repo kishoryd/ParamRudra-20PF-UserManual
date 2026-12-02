@@ -166,7 +166,7 @@ The dry run should end with `RESULT: OK`, or fail only on the placeholders in th
 
 Then try 2 nodes. A single node working does not prove the network settings: most multi-node problems show up only here.
 
-Users need to set nothing: jobs are charged to their login name, and the page makes `~/bhaskera-runs` for them on first start. If your Slurm accounts are not the login names, tell users to `export SLURM_ACCOUNT=<account>`. ExaAI checks the free space of a disk before it writes anything large (checkpoints, prepared data, downloads) and refuses a job on a disk with under 1 GB free, and the page warns on Home below 20 GB; a per-user quota is not visible to it. If home folders have small quotas, tell users to keep their run folder on the large file system (`mkdir -p <big && cp -r $BHASKERA_KIT/. <big/ folder>/bhaskera-runs`, then start the page from it): checkpoints are large.
+Users need to set nothing: ExaAI asks Slurm for each user's account (the login name if it is one of their accounts, otherwise their default account), and the page makes `~/bhaskera-runs` for them on first start. A user with several accounts can choose one with `export SLURM_ACCOUNT=<account>`. ExaAI checks the free space of a disk before it writes anything large (checkpoints, prepared data, downloads) and refuses a job on a disk with under 1 GB free, and the page warns on Home below 20 GB; a per-user quota is not visible to it. If home folders have small quotas, tell users to keep their run folder on the large file system (`mkdir -p <big folder>/bhaskera-runs && cp -r $BHASKERA_KIT/. <big folder>/bhaskera-runs/`, then start the page from it): checkpoints are large.
 
 ## Where it breaks on a new cluster
 
@@ -175,7 +175,7 @@ Users need to set nothing: jobs are charged to their login name, and the page ma
 | No CUDA toolkit in a job, with nothing said about it | The CUDA module has another name, and the failed load is ignored | Edit the module line in `$PREFIX/src/bhaskera-activate.sh` |
 | Multi-node job hangs or is slow at the first step | Wrong or missing `net_interface`, or a firewall between compute nodes | Check `ip -4 addr` on two nodes; set `net_interface`; test with `NCCL_DEBUG=INFO` |
 | `InvalidAuthToken`, or workers waiting for the first node | Ray or grpcio newer than the pinned set | Reinstall with the lock file (Step 1) |
-| Job cannot be submitted: "invalid account" | The Slurm account differs from the login name | `export SLURM_ACCOUNT=<account>` |
+| Job cannot be submitted: "invalid account" | The user has no Slurm account that ExaAI could find, or the chosen one is wrong | The message lists the user's accounts: `export SLURM_ACCOUNT=<account>`; with none listed, add the user to a project |
 | Job is rejected for memory | The site's default memory per node is small | Set `mem_per_node` in the profile |
 | The site does not allow `--exclusive` | `train.sbatch` asks for whole nodes | Remove the `--exclusive` line from `share/kit/train.sbatch` (and its copies in users' folders) |
 | The page shows no job slots, or no limits | `sacctmgr` is missing or accounting is off | The limit checks are skipped; jobs still start |

@@ -19,9 +19,10 @@ The module provides:
 
 | Item | Where |
 |---|---|
-| Commands `bhaskera-tokenize`, `bhaskera-train`, `bhaskera-dashboard` and the Python environment | on `PATH` |
-| Job scripts (`submit.sh`, `train.sbatch`, `tokenize.sbatch`, `eval.sbatch`, `serve.sbatch`, `judge.sbatch`, `tool.sbatch`), tested recipes and the PARAM Rudra cluster profile | `$BHASKERA_KIT` |
+| Every command (`bhaskera-dashboard`, `bhaskera-tokenize`, `bhaskera-data`, `bhaskera-evaluate`, `bhaskera-preflight` and the rest: see the [Command Reference](cli.md)) and the Python environment | on `PATH` |
+| Job scripts (`submit.sh`, `train.sbatch`, `tokenize.sbatch`, `eval.sbatch`, `serve.sbatch`, `judge.sbatch`, `tool.sbatch`), tested recipes, starter configs, the vLLM and SGLang install scripts and the PARAM Rudra cluster profile | `$BHASKERA_KIT` |
 | ExaAI source | `$BHASKERA_DIR` |
+| vLLM 0.11 for chat servers (`--engine vllm`), and Prometheus and Grafana for the GPU charts | next to the install; found by themselves |
 
 Copy the job scripts and recipes into your own folder on `/scratch`:
 
@@ -29,8 +30,12 @@ Copy the job scripts and recipes into your own folder on `/scratch`:
 $ mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
 $ cd /scratch/<project>/<username>/bhaskera-runs
 $ ls
-clusters  eval.sbatch  judge.sbatch  recipes  serve.sbatch  submit.sh  tokenize.sbatch  tool.sbatch  train.sbatch
+clusters  configs  eval.sbatch  install-sglang.sh  install-vllm.sh  judge.sbatch  make-quickstart.py  recipes  serve.sbatch  submit.sh  tokenize.sbatch  tool.sbatch  train.sbatch
 ```
+
+The dashboard makes `~/bhaskera-runs` from the kit by itself if you start it without a run folder. SGLang is not in the shared install: to use
+`--engine sglang`, install it once into your own folder on a login node with internet (`bash install-sglang.sh /scratch/<project>/<username>/sglang`,
+then `export BHASKERA_SGLANG_HOME=` that folder).
 
 Continue with the [End-to-end Example](workflow.md).
 
@@ -62,7 +67,7 @@ $ uv pip install -r slurm/requirements-paramrudra.lock
 Then tell the job scripts where ExaAI is, and copy the job scripts and recipes:
 
 ```bash
-$ export BHASKERA_DIR=/scratch/<project>/<username>/ExaAI      # add this line to ~/.bashrc
+$ export BHASKERA_DIR=/scratch/<project>/<username>/Bhaskera   # the clone; add this line to ~/.bashrc
 $ cp -r $BHASKERA_DIR/slurm /scratch/<project>/<username>/bhaskera-runs
 ```
 

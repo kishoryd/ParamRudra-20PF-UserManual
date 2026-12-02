@@ -30,7 +30,7 @@ $ python -m bhaskera.downloads get --kind dataset --repo tatsu-lab/alpaca --targ
 Run `get` again to continue an interrupted download. A model that asks you to accept a licence (Llama, for example) needs a Hugging Face key: `huggingface-cli login`, or **Sign in** on the dashboard.
 
 !!! info "A login node with no internet"
-    On PARAM Rudra only login01, login02, login03 and login05 reach the internet, and you cannot choose which node you land on. If yours cannot, `get`, `preview`, the dashboard and `./submit.sh` run the work on one that can, over SSH, and say so (`downloading on login01 ...`). The nodes come from `download_hosts` in the cluster profile (or `BHASKERA_DOWNLOAD_HOSTS`, comma-separated). The target folder must be on the shared file system. A key set only as `HF_TOKEN` in your shell is not passed on: sign in once so the key is kept in a file every node can read. To work on login01 yourself, see [Monitoring](monitoring.md#land-on-a-login-node-you-choose-login01-has-internet).
+    On PARAM Rudra only login01, login02, login03 and login05 reach the internet, and you cannot choose which node you land on. If yours cannot, `get`, `preview`, the dashboard and `./submit.sh` run the work on one that can, over SSH, and say so (`downloading on login01 ...`). The nodes come from `download_hosts` in the cluster profile (or `BHASKERA_DOWNLOAD_HOSTS`, comma-separated). The target folder must be on the shared file system. A key set only as `HF_TOKEN` in your shell is not passed on: sign in once so the key is kept in a file every node can read. To work on login01 yourself, see [Monitoring](monitoring.md#land-on-a-login-node-you-choose).
 
 ## From the dashboard
 

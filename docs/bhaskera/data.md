@@ -6,13 +6,16 @@ icon: material/database
 
 Tokenising reads your raw data in two steps of choice: the **file type** (how the rows are stored) and the **column layout** (`data.format`: what the columns mean). Plain text needs neither.
 
+This page is about text. Rows with pictures, video or audio (`llava`, `caption`, `vqa`, `transcription`, `openai` layouts) and labelled pictures for
+image classifiers (a JSONL of `{"image", "label"}` or a folder per class, not tokenised) are in [Multimodal](multimodal.md).
+
 ## 1. File type
 
 Give `train_path` (and `val_path`) as a file, a folder, or a pattern such as `/data/shards/*.csv`. **One path holds one file type** (JSON lines and JSON arrays may mix); add `.gz` to any of them.
 
 | File type | Notes |
 |---|---|
-| **JSONL** `.jsonl` `.ndjson` | The usual choice and the best for large data. The only type the `data_tools` helpers read. |
+| **JSONL** `.jsonl` `.ndjson` | The usual choice and the best for large data. |
 | **JSON** `.json` | One row per line, or one array `[{...}]`. Both are read a row at a time, so memory stays small. |
 | **CSV / TSV** `.csv` `.tsv` | Header row; every cell is text. A cell holding a list as JSON text (`messages`, `conversations`) is decoded. |
 | **Parquet** `.parquet`, **Arrow / Feather** `.arrow` `.feather` | Read as they are. |

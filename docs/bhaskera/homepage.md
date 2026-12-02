@@ -10,16 +10,17 @@ from your laptop with the one SSH command described under [Monitoring](monitorin
 
 ## Starting the page
 
-From your laptop, in a terminal you leave open. `bhaskera-dashboard ray --info` prints the exact command for you. It names your port twice: once in the tunnel and once as `--hub-port`, so the page always listens on the port the tunnel forwards to:
+From your laptop, in a terminal you leave open. `bhaskera-dashboard ray --info` prints the exact command for you. It fills in your home folder and your port (the port appears in the tunnel and as `--hub-port`, so the page always listens where the tunnel points):
 
 ```bash
-$ ssh -p 4422 -t -t -L 8265:localhost:<hop> <user>@paramrudra.cdacb.in \
-    "ssh -t -t -o ExitOnForwardFailure=yes -L <hop>:localhost:<port> login01 \"bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'\""
+$ ssh -p 4422 -t -t -L 8265:<home>/.bhaskera/sockets/hop-<port>.sock <user>@paramrudra.cdacb.in \
+    "mkdir -p -m 700 ~/.bhaskera/sockets && ssh -t -t -o ExitOnForwardFailure=yes -o StreamLocalBindUnlink=yes \
+     -L <home>/.bhaskera/sockets/hop-<port>.sock:localhost:<port> login02 \"bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'\""
 ```
 
 Keep using the same command. If an old dashboard of yours still holds the port, it is stopped; if another program holds it, the dashboard says so and prints the command that fits. The page answers within seconds; MLflow starts in the background and its link appears when it is ready. A few `channel … open failed: Connection refused` lines right after a start are the browser asking before the page listens, and stop by themselves.
 
-Then open `http://localhost:8265`. The command takes you to a login node that has internet (the page needs it to download models), so it does not matter which node the login address would have handed out; to choose the node yourself, see [Land on a login node you choose](monitoring.md#land-on-a-login-node-you-choose-login01-has-internet). The page finds `submit.sh` in the folder you start it from (your run folder). If you start it from another folder, it uses `~/bhaskera-runs`, which it makes from the shared kit the first time.
+Then open `http://localhost:8265`. The command takes you to a login node that has internet (the page needs it to download models), so it does not matter which node the login address would have handed out; to choose the node yourself, see [Land on a login node you choose](monitoring.md#land-on-a-login-node-you-choose). The page finds `submit.sh` in the folder you start it from (your run folder). If you start it from another folder, it uses `~/bhaskera-runs`, which it makes from the shared kit the first time.
 Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one; see [Troubleshooting](troubleshooting.md#slurm-account-not-found) to choose another). `module load` is needed because a login shell started by `ssh host "command"` does not load it for you.
 
 ### Private to you
