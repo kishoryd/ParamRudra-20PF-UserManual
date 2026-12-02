@@ -114,6 +114,7 @@ nav:
       - Overview: bhaskera/index.md
       - Why ExaAI: bhaskera/why.md
       - Start Here (First Run): bhaskera/start-here.md
+      - Command Reference: bhaskera/cli.md
       - ExaAI Dashboard: bhaskera/homepage.md
       - End-to-end Example: bhaskera/workflow.md
       - Data Format: bhaskera/data.md

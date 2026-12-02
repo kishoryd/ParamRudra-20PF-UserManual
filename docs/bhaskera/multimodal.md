@@ -9,9 +9,10 @@ and cluster setup as text models. The output is text.
 
 | Input | Model family | Tested with |
 |---|---|---|
-| Image | Qwen3-VL (2B to 32B) | Qwen3-VL-2B and 8B |
-| Video | Qwen3-VL (same model) | Qwen3-VL-2B |
-| Audio | Qwen2.5-Omni (thinker) | Qwen2.5-Omni-3B |
+| Image | Qwen3-VL (2B to 32B, and the 30B-A3B mixture of experts) | Qwen3-VL-2B, 8B, 32B and 30B-A3B |
+| Video | Qwen3-VL (same model) | Qwen3-VL-2B and 8B |
+| Audio | Qwen2.5-Omni (thinker) | Qwen2.5-Omni-3B and 7B |
+| Image classes | Image classifiers: ViT, DeiT, BEiT, DINOv2 (see [Image classifiers](#image-classifiers-vit)) | ViT-Base, ViT-Large, ViT-Huge, DINOv2-giant |
 
 Supported strategies: DDP, FSDP2 and HSDP. The Pipeline strategy, QLoRA and sequence packing are not available for these
 models; the run is refused before it starts, with the reason.
@@ -55,6 +56,59 @@ Datasets rarely come as chat messages. Set `data.format` to the layout you have;
 Once a multimodal run has finished with its adapter stored, **Chat** on the dashboard starts a server that reads files too, and the chat window
 gets an **Attach** button. Over the API, a message's `content` can be a list of parts (`text`, `image`, `video`, `audio`, with the files as base64).
 Files are checked by their own content and size before the model sees them.
+
+Both Ray Serve (the default) and vLLM serve these models: `./submit.sh serve --run <run id> --engine vllm` passes the files to vLLM as
+`image_url`, `video_url` and `audio_url` parts. Qwen3-VL needs vLLM 0.11 or newer; audio needs vLLM's audio extras (`slurm/install-vllm.sh`
+installs them). Measured on one node (2 x A100): Qwen3-VL-8B answered 8 picture questions at once in 0.6 s on vLLM and 6.8 s on Ray Serve;
+Qwen2.5-Omni-3B and 7B transcribed speech correctly on both. SGLang serves text only here.
+
+## Evaluate on held-out examples
+
+The text benchmarks do not cover pictures, video or sound. `evaluate media` answers held-out rows (in any layout the trainer reads) with the
+base model and the tuned model, and scores them next to each other:
+
+```bash
+$ python -m bhaskera.launcher.evaluate media --run <run id or registered name> --data val.jsonl [--format vqa] [--limit 200]
+```
+
+| Score | Meaning | Good for |
+|---|---|---|
+| `exact_match` | the same answer after lower-casing and removing punctuation and articles | short answers |
+| `relaxed` | as exact match, but numbers within 5 % count as right | chart questions |
+| `anls` | 1 - edit distance / length, 0 below 0.5 | document questions |
+| `token_f1` | overlap of the words | captions, longer answers |
+| `wer` | word error rate (lower is better), for transcription rows | speech |
+
+The table says whether each change is larger than its noise, as for the text benchmarks. The result and every answer are saved, and with
+`--run` stored with the training run in MLflow (`mmeval_*` metrics). Measured: base Qwen3-VL-8B on 200 held-out chart, document and picture
+questions (ChartQA, DocVQA, TextVQA, AI2D, VQAv2, InfographicVQA) scored 0.64 exact match, 0.69 relaxed, 0.71 ANLS.
+
+## Image classifiers (ViT)
+
+`model.kind: image_classifier` (or `vit`) fine-tunes a Hugging Face image classifier on labelled pictures: ViT, DeiT, BEiT, DINOv2 and others
+that load with `AutoModelForImageClassification`. The head is replaced to fit your classes.
+
+```yaml
+model: {name: /path/to/vit-base-patch16-224, kind: image_classifier}
+data:
+  train_path: /path/to/train.jsonl     # {"image": "pics/001.jpg", "label": "cat"} per line, or a folder with one sub-folder per class
+  val_path: /path/to/val.jsonl         # optional: accuracy on held-out pictures
+training: {batch_size: 64, lr: 1.0e-4, max_steps: 600, warmup_steps: 30, eval_steps: 200, distributed: {strategy: ddp}}
+lora: {enabled: false}                 # true: LoRA on the attention, the new head trained in full
+checkpoint: {enabled: true, save_dir: ./checkpoints/vit-food}
+```
+
+DDP, FSDP2 and HSDP (`fsdp.sharding_strategy: HYBRID_SHARD`) work as for language models. The pictures are shuffled once with the run's seed
+(class-per-folder data lists one class after another), each GPU opens its own pictures in the background, and the step line shows images per
+second, patch tokens per second, MFU and memory. The trained model is saved as a Hugging Face folder in `<save_dir>/final` with its classes.
+
+Measured on Food-101 (101 classes, 75,750 training pictures), 2 nodes (4 x A100):
+
+| Model, method | Steps | Held-out accuracy | Pictures/s |
+|---|---|---|---|
+| ViT-Base, full fine-tune, DDP | 600 | 89.6 % (91.0 % when the saved model is reloaded and asked again) | 933 |
+| ViT-Base, LoRA, DDP | 300 | 87.4 % | 886 |
+| ViT-Large, full fine-tune, FSDP2 | 200 | 88.4 % | 729 |
 
 ## Run
 

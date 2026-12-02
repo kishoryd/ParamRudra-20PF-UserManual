@@ -37,6 +37,8 @@ A 72B model (320 weights, 37 files) was merged in 7.5 minutes using about 2 GB o
 
 ## Serving: Ray Serve, vLLM or SGLang, on one node or several
 
+Models that read pictures, video or audio are served by Ray Serve (the default) and by vLLM (0.11 or newer for Qwen3-VL); SGLang serves text only here. See [Multimodal](multimodal.md#chat-with-images-video-and-audio).
+
 ```bash
 ./submit.sh serve --run <run id>                                     # Ray Serve (the default)
 ./submit.sh serve --run <run id> --engine vllm [--tensor-parallel 2]

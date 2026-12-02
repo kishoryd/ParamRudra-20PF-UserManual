@@ -22,6 +22,13 @@ Keep using the same command. If an old dashboard of yours still holds the port, 
 Then open `http://localhost:8265`. The command takes you to a login node that has internet (the page needs it to download models), so it does not matter which node the login address would have handed out; to choose the node yourself, see [Land on a login node you choose](monitoring.md#land-on-a-login-node-you-choose-login01-has-internet). The page finds `submit.sh` in the folder you start it from (your run folder). If you start it from another folder, it uses `~/bhaskera-runs`, which it makes from the shared kit the first time.
 Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one; see [Troubleshooting](troubleshooting.md#slurm-account-not-found) to choose another). `module load` is needed because a login shell started by `ssh host "command"` does not load it for you.
 
+### Private to you
+
+The page answers only you: another user of the same login node gets "This page is private to the user who started it". The page's MLflow,
+the Ray Dashboards of your jobs and your chat servers are reached through socket files in `~/.bhaskera/sockets`, a folder only you can open,
+and the laptop command's middle hop is a socket file too, so no other user of a login node can open them. (`bhaskera-dashboard start`, MLflow on its own,
+still listens on a port; use `bhaskera-dashboard ray` on shared login nodes.)
+
 ## The pages
 
 The menus across the top follow the order of the work. Point at a name to see its menu, or click it to open its page. The ExaAI logo returns to Home (your running jobs and a few numbers).
@@ -32,7 +39,7 @@ The menus across the top follow the order of the work. Point at a name to see it
 | **Serve** | Chat with a trained or saved model, and the chat servers that run |
 | **Evaluate** | Benchmark one or several models, judge a model with a stronger one, compare models |
 | **Registry** | Everything about models and data in one place: saved models and data versions with **Analyse**; download a model or a dataset from Hugging Face (several at once) and the Hugging Face sign-in (see [Downloads and Dataset Versions](downloads.md)); register or merge a model; prepare, register or clean data |
-| **Monitor** | MLflow, the Ray Dashboard while a job runs, your jobs and runs, cluster limits and node health |
+| **Monitor** | Every part of MLflow and of the running job's Ray Dashboard, one entry each; your jobs and runs; cluster limits and node health |
 | **Docs** | The guides |
 
 Your name at the top right opens the account menu with **Log out**. Log out asks first, then stops the page; jobs you already started keep running.
@@ -53,6 +60,20 @@ In every dialog, the help for a field is behind the small **i** beside its name:
 ## MLflow and the Ray Dashboard
 
 Both are on the Home page and on Monitor. The ExaAI dashboard is the one address for them; they are reached through the same tunnel (see [Monitoring](monitoring.md#ray-dashboard-charts-and-mlflow-in-one-place)), so you never open a second one.
+
+The **Monitor** menu and the **Monitor** page list each part of them as its own entry, so the page you want is one click away:
+
+| MLflow | Ray Dashboard (of the running training job) |
+|---|---|
+| **Experiments and runs**: every run with its settings and results | **Overview**: nodes, GPUs and recent work of the job |
+| **Model registry**: registered models, versions and aliases | **Jobs**: the training driver and its progress |
+| **Compare recent runs**: the last five runs side by side | **Nodes**: GPU, CPU, memory and disk of each node |
+| **Loss curves** of the latest run | **Workers**: one per GPU, with its logs and stack |
+| **GPU and memory** of the latest run (system metrics) | **Metrics**: GPU, memory and network over time |
+| **Run files** of the latest run: recipe, logs and the saved adapter | **Logs**: every log file of every node |
+| | **Serve**: chat servers started with Ray Serve; **GPU charts** (Grafana); **Cluster limits and node health** |
+
+The Ray entries name the job they belong to and are greyed out while no training job runs. Job cards keep their three buttons (Ray Dashboard, Logs, MLflow run).
 
 | Tool | Answers | Where on the dashboard | Needs |
 |---|---|---|---|
