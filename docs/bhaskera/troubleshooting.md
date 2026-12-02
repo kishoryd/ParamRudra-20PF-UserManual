@@ -90,7 +90,7 @@ Some login nodes have no internet (on PARAM Rudra, only login01, login02, login0
   processes experts one at a time. Use the Pipeline recipes for MoE models, or `expert_parallel` with DDP and LoRA
   (see [Parallelism](parallelism.md#expert-parallelism-mixture-of-experts-ddp)).
 - **Context parallelism is experimental** and slower per token than plain DDP; it is for sequences that do not fit otherwise.
-- **vLLM and SGLang serve text only.** A model that reads images, video or audio is served with Ray Serve.
+- **SGLang serves text only.** A model that reads images, video or audio is served with Ray Serve or vLLM (0.11 or newer for Qwen3-VL).
 
 ## Quick Reference
 

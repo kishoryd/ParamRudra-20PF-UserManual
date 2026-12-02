@@ -6,7 +6,7 @@ icon: material/console
 
 ExaAI is used from the terminal first; the [dashboard](homepage.md) runs the same commands. Load it with `module load bhaskera/1.0.0`
 (or `source <install>/bhaskera-activate.sh`) and work in your run folder (`~/bhaskera-runs`, a copy of the kit with `submit.sh`).
-Every option below is the command's own `--help`, collected from the installed version.
+This page lists every option ExaAI has: each command with every flag (the command's own `--help`, collected from the installed version), every `submit.sh` mode, every [recipe setting](#recipe-settings) and every [environment variable](#environment-variables).
 
 ## Common tasks
 
@@ -72,78 +72,6 @@ bhaskera-tokenize [-h] --config CONFIG [--dataset DATASET] [--storage-path STORA
 ```
 
 One-shot tokenization CLI. Tokenizes a dataset once and writes to disk. Subsequent runs with the same config return immediately (cache hit).
-
-| Option | Meaning |
-|---|---|
-| `--config CONFIG` | Path to ExaAI YAML config |
-| `--dataset DATASET` | Dataset name to tokenize (overrides config.data.name) |
-| `--storage-path STORAGE_PATH` | Root directory for tokenized parquet cache (overrides config.data.cache_dir) |
-| `--overwrite` | Force re-tokenization even if a valid cache exists |
-| `--num-workers NUM_WORKERS` | Number of Ray CPU workers (overrides config.data.num_workers) |
-| `--split {train,val,both,none}` | Which split(s) to tokenize. 'none' disables split handling. Only meaningful for the 'local' dataset. |
-| `--format FORMAT` | Format renderer name: chatml \| alpaca \| sharegpt \| prompt_completion \| dolly \| qa \| scored_response \| tool_calling \| reasoning \| <custom>. Overrides config.data.format. |
-| `--train-path TRAIN_PATH` | Path/dir/glob for train data (overrides config.data.train_path) |
-| `--val-path VAL_PATH` | Path/dir/glob for val data (overrides config.data.val_path) |
-
-#### bhaskera-tokenize train
-
-```
-bhaskera-tokenize [-h] --config CONFIG [--dataset DATASET] [--storage-path STORAGE_PATH] [--overwrite] [--num-workers NUM_WORKERS] [--split {train,val,both,none}] [--format FORMAT] [--train-path TRAIN_PATH] [--val-path VAL_PATH]
-```
-
-| Option | Meaning |
-|---|---|
-| `--config CONFIG` | Path to ExaAI YAML config |
-| `--dataset DATASET` | Dataset name to tokenize (overrides config.data.name) |
-| `--storage-path STORAGE_PATH` | Root directory for tokenized parquet cache (overrides config.data.cache_dir) |
-| `--overwrite` | Force re-tokenization even if a valid cache exists |
-| `--num-workers NUM_WORKERS` | Number of Ray CPU workers (overrides config.data.num_workers) |
-| `--split {train,val,both,none}` | Which split(s) to tokenize. 'none' disables split handling. Only meaningful for the 'local' dataset. |
-| `--format FORMAT` | Format renderer name: chatml \| alpaca \| sharegpt \| prompt_completion \| dolly \| qa \| scored_response \| tool_calling \| reasoning \| <custom>. Overrides config.data.format. |
-| `--train-path TRAIN_PATH` | Path/dir/glob for train data (overrides config.data.train_path) |
-| `--val-path VAL_PATH` | Path/dir/glob for val data (overrides config.data.val_path) |
-
-#### bhaskera-tokenize val
-
-```
-bhaskera-tokenize [-h] --config CONFIG [--dataset DATASET] [--storage-path STORAGE_PATH] [--overwrite] [--num-workers NUM_WORKERS] [--split {train,val,both,none}] [--format FORMAT] [--train-path TRAIN_PATH] [--val-path VAL_PATH]
-```
-
-| Option | Meaning |
-|---|---|
-| `--config CONFIG` | Path to ExaAI YAML config |
-| `--dataset DATASET` | Dataset name to tokenize (overrides config.data.name) |
-| `--storage-path STORAGE_PATH` | Root directory for tokenized parquet cache (overrides config.data.cache_dir) |
-| `--overwrite` | Force re-tokenization even if a valid cache exists |
-| `--num-workers NUM_WORKERS` | Number of Ray CPU workers (overrides config.data.num_workers) |
-| `--split {train,val,both,none}` | Which split(s) to tokenize. 'none' disables split handling. Only meaningful for the 'local' dataset. |
-| `--format FORMAT` | Format renderer name: chatml \| alpaca \| sharegpt \| prompt_completion \| dolly \| qa \| scored_response \| tool_calling \| reasoning \| <custom>. Overrides config.data.format. |
-| `--train-path TRAIN_PATH` | Path/dir/glob for train data (overrides config.data.train_path) |
-| `--val-path VAL_PATH` | Path/dir/glob for val data (overrides config.data.val_path) |
-
-#### bhaskera-tokenize both
-
-```
-bhaskera-tokenize [-h] --config CONFIG [--dataset DATASET] [--storage-path STORAGE_PATH] [--overwrite] [--num-workers NUM_WORKERS] [--split {train,val,both,none}] [--format FORMAT] [--train-path TRAIN_PATH] [--val-path VAL_PATH]
-```
-
-| Option | Meaning |
-|---|---|
-| `--config CONFIG` | Path to ExaAI YAML config |
-| `--dataset DATASET` | Dataset name to tokenize (overrides config.data.name) |
-| `--storage-path STORAGE_PATH` | Root directory for tokenized parquet cache (overrides config.data.cache_dir) |
-| `--overwrite` | Force re-tokenization even if a valid cache exists |
-| `--num-workers NUM_WORKERS` | Number of Ray CPU workers (overrides config.data.num_workers) |
-| `--split {train,val,both,none}` | Which split(s) to tokenize. 'none' disables split handling. Only meaningful for the 'local' dataset. |
-| `--format FORMAT` | Format renderer name: chatml \| alpaca \| sharegpt \| prompt_completion \| dolly \| qa \| scored_response \| tool_calling \| reasoning \| <custom>. Overrides config.data.format. |
-| `--train-path TRAIN_PATH` | Path/dir/glob for train data (overrides config.data.train_path) |
-| `--val-path VAL_PATH` | Path/dir/glob for val data (overrides config.data.val_path) |
-
-#### bhaskera-tokenize none
-
-```
-bhaskera-tokenize [-h] --config CONFIG [--dataset DATASET] [--storage-path STORAGE_PATH] [--overwrite] [--num-workers NUM_WORKERS] [--split {train,val,both,none}] [--format FORMAT] [--train-path TRAIN_PATH] [--val-path VAL_PATH]
-```
 
 | Option | Meaning |
 |---|---|
@@ -732,102 +660,6 @@ ExaAI LLM inference engine CLI
 | `--torch-compile` |  |
 | `--verbose, -v` |  |
 
-#### bhaskera-infer static
-
-```
-bhaskera-infer [-h] [--config CONFIG] [--model MODEL] [--device DEVICE] (--prompt PROMPT | --prompt-file FILE) [--max-new-tokens MAX_NEW_TOKENS] [--temperature TEMPERATURE] [--top-p TOP_P] [--top-k TOP_K] [--no-sample] [--kv-cache {static,turboquant,none}] [--key-bits KEY_BITS] [--value-bits VALUE_BITS] [--residual-window RESIDUAL_WINDOW] [--speculative] [--draft-model DRAFT_MODEL] [--num-draft-tokens NUM_DRAFT_TOKENS] [--show-thinking] [--system-prompt SYSTEM_PROMPT] [--output-file FILE] [--return-full] [--torch-compile] [--verbose]
-```
-
-| Option | Meaning |
-|---|---|
-| `--config CONFIG` | Path to ExaAI YAML config (default: None) |
-| `--model MODEL` | HuggingFace model id (overrides config) (default: None) |
-| `--device DEVICE` | Device: auto \| cuda \| cpu \| mps (default: auto) |
-| `--prompt PROMPT` | Single prompt string (default: None) |
-| `--prompt-file FILE` | File with one prompt per line (default: None) |
-| `--max-new-tokens MAX_NEW_TOKENS` |  |
-| `--temperature TEMPERATURE` |  |
-| `--top-p TOP_P` |  |
-| `--top-k TOP_K` |  |
-| `--no-sample` | Greedy decoding (overrides do_sample=true in config) (default: False) |
-| `--kv-cache {static,turboquant,none}` |  |
-| `--key-bits KEY_BITS` |  |
-| `--value-bits VALUE_BITS` |  |
-| `--residual-window RESIDUAL_WINDOW` |  |
-| `--speculative` |  |
-| `--draft-model DRAFT_MODEL` |  |
-| `--num-draft-tokens NUM_DRAFT_TOKENS` |  |
-| `--show-thinking` | Print <think> reasoning block (Param2 / thinking models) (default: False) |
-| `--system-prompt SYSTEM_PROMPT` | System prompt injected for chat-template models (default: You are a helpful assistant.) |
-| `--output-file FILE` | Write full raw output to file (one response per line) (default: None) |
-| `--return-full` | Include the prompt in the output (default: False) |
-| `--torch-compile` |  |
-| `--verbose, -v` |  |
-
-#### bhaskera-infer turboquant
-
-```
-bhaskera-infer [-h] [--config CONFIG] [--model MODEL] [--device DEVICE] (--prompt PROMPT | --prompt-file FILE) [--max-new-tokens MAX_NEW_TOKENS] [--temperature TEMPERATURE] [--top-p TOP_P] [--top-k TOP_K] [--no-sample] [--kv-cache {static,turboquant,none}] [--key-bits KEY_BITS] [--value-bits VALUE_BITS] [--residual-window RESIDUAL_WINDOW] [--speculative] [--draft-model DRAFT_MODEL] [--num-draft-tokens NUM_DRAFT_TOKENS] [--show-thinking] [--system-prompt SYSTEM_PROMPT] [--output-file FILE] [--return-full] [--torch-compile] [--verbose]
-```
-
-| Option | Meaning |
-|---|---|
-| `--config CONFIG` | Path to ExaAI YAML config (default: None) |
-| `--model MODEL` | HuggingFace model id (overrides config) (default: None) |
-| `--device DEVICE` | Device: auto \| cuda \| cpu \| mps (default: auto) |
-| `--prompt PROMPT` | Single prompt string (default: None) |
-| `--prompt-file FILE` | File with one prompt per line (default: None) |
-| `--max-new-tokens MAX_NEW_TOKENS` |  |
-| `--temperature TEMPERATURE` |  |
-| `--top-p TOP_P` |  |
-| `--top-k TOP_K` |  |
-| `--no-sample` | Greedy decoding (overrides do_sample=true in config) (default: False) |
-| `--kv-cache {static,turboquant,none}` |  |
-| `--key-bits KEY_BITS` |  |
-| `--value-bits VALUE_BITS` |  |
-| `--residual-window RESIDUAL_WINDOW` |  |
-| `--speculative` |  |
-| `--draft-model DRAFT_MODEL` |  |
-| `--num-draft-tokens NUM_DRAFT_TOKENS` |  |
-| `--show-thinking` | Print <think> reasoning block (Param2 / thinking models) (default: False) |
-| `--system-prompt SYSTEM_PROMPT` | System prompt injected for chat-template models (default: You are a helpful assistant.) |
-| `--output-file FILE` | Write full raw output to file (one response per line) (default: None) |
-| `--return-full` | Include the prompt in the output (default: False) |
-| `--torch-compile` |  |
-| `--verbose, -v` |  |
-
-#### bhaskera-infer none
-
-```
-bhaskera-infer [-h] [--config CONFIG] [--model MODEL] [--device DEVICE] (--prompt PROMPT | --prompt-file FILE) [--max-new-tokens MAX_NEW_TOKENS] [--temperature TEMPERATURE] [--top-p TOP_P] [--top-k TOP_K] [--no-sample] [--kv-cache {static,turboquant,none}] [--key-bits KEY_BITS] [--value-bits VALUE_BITS] [--residual-window RESIDUAL_WINDOW] [--speculative] [--draft-model DRAFT_MODEL] [--num-draft-tokens NUM_DRAFT_TOKENS] [--show-thinking] [--system-prompt SYSTEM_PROMPT] [--output-file FILE] [--return-full] [--torch-compile] [--verbose]
-```
-
-| Option | Meaning |
-|---|---|
-| `--config CONFIG` | Path to ExaAI YAML config (default: None) |
-| `--model MODEL` | HuggingFace model id (overrides config) (default: None) |
-| `--device DEVICE` | Device: auto \| cuda \| cpu \| mps (default: auto) |
-| `--prompt PROMPT` | Single prompt string (default: None) |
-| `--prompt-file FILE` | File with one prompt per line (default: None) |
-| `--max-new-tokens MAX_NEW_TOKENS` |  |
-| `--temperature TEMPERATURE` |  |
-| `--top-p TOP_P` |  |
-| `--top-k TOP_K` |  |
-| `--no-sample` | Greedy decoding (overrides do_sample=true in config) (default: False) |
-| `--kv-cache {static,turboquant,none}` |  |
-| `--key-bits KEY_BITS` |  |
-| `--value-bits VALUE_BITS` |  |
-| `--residual-window RESIDUAL_WINDOW` |  |
-| `--speculative` |  |
-| `--draft-model DRAFT_MODEL` |  |
-| `--num-draft-tokens NUM_DRAFT_TOKENS` |  |
-| `--show-thinking` | Print <think> reasoning block (Param2 / thinking models) (default: False) |
-| `--system-prompt SYSTEM_PROMPT` | System prompt injected for chat-template models (default: You are a helpful assistant.) |
-| `--output-file FILE` | Write full raw output to file (one response per line) (default: None) |
-| `--return-full` | Include the prompt in the output (default: False) |
-| `--torch-compile` |  |
-| `--verbose, -v` |  |
-
 ### python -m bhaskera.launcher.register
 
 Keep a trained model under a name, with versions, aliases and notes (MLflow registry).
@@ -972,136 +804,6 @@ bhaskera-serve [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] [--store STO
 ```
 
 Chat with a fine-tuned model.
-
-| Option | Meaning |
-|---|---|
-| `--run RUN` | MLflow run id of the training run (finds the base model and the adapter) |
-| `--model MODEL` | base model folder |
-| `--adapter ADAPTER` | adapter folder |
-| `--store STORE` |  |
-| `--port PORT` | default: 8000 + (Slurm job id mod 1000) |
-| `--dtype DTYPE` |  |
-| `--4bit` |  |
-| `--max-new-tokens-cap CAP` |  |
-| `--trust-remote-code` |  |
-| `--engine {ray,vllm,sglang,auto,transformers}` | ray (default): Ray Serve, one copy of the model per GPU, several answers at once, every feature; vllm or sglang: batching and paged attention, text only, and the way to serve a model that needs several nodes; auto: pick one from the model and --context-len (see serve_pick.py); transformers: one plain copy, one answer at a time |
-| `--replicas REPLICAS` | ray: copies of the model (default: one per GPU of the Ray cluster) |
-| `--tensor-parallel TP` | vllm, sglang: GPUs a copy of the model is split over (default: all GPUs of a node for sglang, 1 for vllm) |
-| `--nodes NODES` | nodes of the job (the model is split over them with vllm or sglang; ray spreads copies over them) |
-| `--max-model-len MAX_LEN` | vllm, sglang: longest conversation in tokens (default: the model's) |
-| `--context-len CONTEXT_LEN` | auto: the longest conversation you need, in tokens |
-| `--users USERS` | auto: questions at the same time |
-| `--shared-prefix` | auto: many requests start with the same long text |
-
-#### python -m bhaskera.launcher.serve ray
-
-```
-bhaskera-serve [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] [--store STORE] [--port PORT] [--dtype DTYPE] [--4bit] [--max-new-tokens-cap CAP] [--trust-remote-code] [--engine {ray,vllm,sglang,auto,transformers}] [--replicas REPLICAS] [--tensor-parallel TP] [--nodes NODES] [--max-model-len MAX_LEN] [--context-len CONTEXT_LEN] [--users USERS] [--shared-prefix]
-```
-
-| Option | Meaning |
-|---|---|
-| `--run RUN` | MLflow run id of the training run (finds the base model and the adapter) |
-| `--model MODEL` | base model folder |
-| `--adapter ADAPTER` | adapter folder |
-| `--store STORE` |  |
-| `--port PORT` | default: 8000 + (Slurm job id mod 1000) |
-| `--dtype DTYPE` |  |
-| `--4bit` |  |
-| `--max-new-tokens-cap CAP` |  |
-| `--trust-remote-code` |  |
-| `--engine {ray,vllm,sglang,auto,transformers}` | ray (default): Ray Serve, one copy of the model per GPU, several answers at once, every feature; vllm or sglang: batching and paged attention, text only, and the way to serve a model that needs several nodes; auto: pick one from the model and --context-len (see serve_pick.py); transformers: one plain copy, one answer at a time |
-| `--replicas REPLICAS` | ray: copies of the model (default: one per GPU of the Ray cluster) |
-| `--tensor-parallel TP` | vllm, sglang: GPUs a copy of the model is split over (default: all GPUs of a node for sglang, 1 for vllm) |
-| `--nodes NODES` | nodes of the job (the model is split over them with vllm or sglang; ray spreads copies over them) |
-| `--max-model-len MAX_LEN` | vllm, sglang: longest conversation in tokens (default: the model's) |
-| `--context-len CONTEXT_LEN` | auto: the longest conversation you need, in tokens |
-| `--users USERS` | auto: questions at the same time |
-| `--shared-prefix` | auto: many requests start with the same long text |
-
-#### python -m bhaskera.launcher.serve vllm
-
-```
-bhaskera-serve [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] [--store STORE] [--port PORT] [--dtype DTYPE] [--4bit] [--max-new-tokens-cap CAP] [--trust-remote-code] [--engine {ray,vllm,sglang,auto,transformers}] [--replicas REPLICAS] [--tensor-parallel TP] [--nodes NODES] [--max-model-len MAX_LEN] [--context-len CONTEXT_LEN] [--users USERS] [--shared-prefix]
-```
-
-| Option | Meaning |
-|---|---|
-| `--run RUN` | MLflow run id of the training run (finds the base model and the adapter) |
-| `--model MODEL` | base model folder |
-| `--adapter ADAPTER` | adapter folder |
-| `--store STORE` |  |
-| `--port PORT` | default: 8000 + (Slurm job id mod 1000) |
-| `--dtype DTYPE` |  |
-| `--4bit` |  |
-| `--max-new-tokens-cap CAP` |  |
-| `--trust-remote-code` |  |
-| `--engine {ray,vllm,sglang,auto,transformers}` | ray (default): Ray Serve, one copy of the model per GPU, several answers at once, every feature; vllm or sglang: batching and paged attention, text only, and the way to serve a model that needs several nodes; auto: pick one from the model and --context-len (see serve_pick.py); transformers: one plain copy, one answer at a time |
-| `--replicas REPLICAS` | ray: copies of the model (default: one per GPU of the Ray cluster) |
-| `--tensor-parallel TP` | vllm, sglang: GPUs a copy of the model is split over (default: all GPUs of a node for sglang, 1 for vllm) |
-| `--nodes NODES` | nodes of the job (the model is split over them with vllm or sglang; ray spreads copies over them) |
-| `--max-model-len MAX_LEN` | vllm, sglang: longest conversation in tokens (default: the model's) |
-| `--context-len CONTEXT_LEN` | auto: the longest conversation you need, in tokens |
-| `--users USERS` | auto: questions at the same time |
-| `--shared-prefix` | auto: many requests start with the same long text |
-
-#### python -m bhaskera.launcher.serve sglang
-
-```
-bhaskera-serve [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] [--store STORE] [--port PORT] [--dtype DTYPE] [--4bit] [--max-new-tokens-cap CAP] [--trust-remote-code] [--engine {ray,vllm,sglang,auto,transformers}] [--replicas REPLICAS] [--tensor-parallel TP] [--nodes NODES] [--max-model-len MAX_LEN] [--context-len CONTEXT_LEN] [--users USERS] [--shared-prefix]
-```
-
-| Option | Meaning |
-|---|---|
-| `--run RUN` | MLflow run id of the training run (finds the base model and the adapter) |
-| `--model MODEL` | base model folder |
-| `--adapter ADAPTER` | adapter folder |
-| `--store STORE` |  |
-| `--port PORT` | default: 8000 + (Slurm job id mod 1000) |
-| `--dtype DTYPE` |  |
-| `--4bit` |  |
-| `--max-new-tokens-cap CAP` |  |
-| `--trust-remote-code` |  |
-| `--engine {ray,vllm,sglang,auto,transformers}` | ray (default): Ray Serve, one copy of the model per GPU, several answers at once, every feature; vllm or sglang: batching and paged attention, text only, and the way to serve a model that needs several nodes; auto: pick one from the model and --context-len (see serve_pick.py); transformers: one plain copy, one answer at a time |
-| `--replicas REPLICAS` | ray: copies of the model (default: one per GPU of the Ray cluster) |
-| `--tensor-parallel TP` | vllm, sglang: GPUs a copy of the model is split over (default: all GPUs of a node for sglang, 1 for vllm) |
-| `--nodes NODES` | nodes of the job (the model is split over them with vllm or sglang; ray spreads copies over them) |
-| `--max-model-len MAX_LEN` | vllm, sglang: longest conversation in tokens (default: the model's) |
-| `--context-len CONTEXT_LEN` | auto: the longest conversation you need, in tokens |
-| `--users USERS` | auto: questions at the same time |
-| `--shared-prefix` | auto: many requests start with the same long text |
-
-#### python -m bhaskera.launcher.serve auto
-
-```
-bhaskera-serve [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] [--store STORE] [--port PORT] [--dtype DTYPE] [--4bit] [--max-new-tokens-cap CAP] [--trust-remote-code] [--engine {ray,vllm,sglang,auto,transformers}] [--replicas REPLICAS] [--tensor-parallel TP] [--nodes NODES] [--max-model-len MAX_LEN] [--context-len CONTEXT_LEN] [--users USERS] [--shared-prefix]
-```
-
-| Option | Meaning |
-|---|---|
-| `--run RUN` | MLflow run id of the training run (finds the base model and the adapter) |
-| `--model MODEL` | base model folder |
-| `--adapter ADAPTER` | adapter folder |
-| `--store STORE` |  |
-| `--port PORT` | default: 8000 + (Slurm job id mod 1000) |
-| `--dtype DTYPE` |  |
-| `--4bit` |  |
-| `--max-new-tokens-cap CAP` |  |
-| `--trust-remote-code` |  |
-| `--engine {ray,vllm,sglang,auto,transformers}` | ray (default): Ray Serve, one copy of the model per GPU, several answers at once, every feature; vllm or sglang: batching and paged attention, text only, and the way to serve a model that needs several nodes; auto: pick one from the model and --context-len (see serve_pick.py); transformers: one plain copy, one answer at a time |
-| `--replicas REPLICAS` | ray: copies of the model (default: one per GPU of the Ray cluster) |
-| `--tensor-parallel TP` | vllm, sglang: GPUs a copy of the model is split over (default: all GPUs of a node for sglang, 1 for vllm) |
-| `--nodes NODES` | nodes of the job (the model is split over them with vllm or sglang; ray spreads copies over them) |
-| `--max-model-len MAX_LEN` | vllm, sglang: longest conversation in tokens (default: the model's) |
-| `--context-len CONTEXT_LEN` | auto: the longest conversation you need, in tokens |
-| `--users USERS` | auto: questions at the same time |
-| `--shared-prefix` | auto: many requests start with the same long text |
-
-#### python -m bhaskera.launcher.serve transformers
-
-```
-bhaskera-serve [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] [--store STORE] [--port PORT] [--dtype DTYPE] [--4bit] [--max-new-tokens-cap CAP] [--trust-remote-code] [--engine {ray,vllm,sglang,auto,transformers}] [--replicas REPLICAS] [--tensor-parallel TP] [--nodes NODES] [--max-model-len MAX_LEN] [--context-len CONTEXT_LEN] [--users USERS] [--shared-prefix]
-```
 
 | Option | Meaning |
 |---|---|
@@ -1325,6 +1027,12 @@ bhaskera-nodecheck [-h] [--gpus GPUS] [--nodes NODES] [--save-map SAVE_MAP] [{ch
 
 Download Hugging Face models and datasets named in a recipe (login node).
 
+```
+python -m bhaskera.launcher.fetch <recipe.yaml>
+```
+
+Downloads the Hugging Face models and datasets a recipe names (`model.name: Qwen/Qwen3-1.7B`, `data.train_path: hf://owner/dataset[@revision]`) into your run folder and prints the path of a resolved copy of the recipe that points at the folders. `submit.sh` runs it for you. `BHASKERA_NO_FETCH=1` only plans: it exits with 10 when something would be downloaded.
+
 ### python -m bhaskera.downloads
 
 Download models and datasets, and keep dataset versions.
@@ -1378,4 +1086,306 @@ python -m bhaskera.downloads get [-h] --kind {model,dataset} --repo REPO [--revi
 | `--repo REPO` |  |
 | `--revision REVISION` |  |
 | `--target TARGET` |  |
+
+## Recipe settings
+
+Every setting a recipe (the YAML file you train from) can hold, in the order of the config file. Write a key under its section: `training.distributed.fsdp.cpu_offload: true` is
+
+```yaml
+training:
+  distributed:
+    fsdp:
+      cpu_offload: true
+```
+
+The same keys are under **All settings** in the dashboard's Create recipe dialog, and `bhaskera-preflight` warns about a key that does nothing (`BHASKERA_STRICT_CONFIG=1` makes that an error). The starter recipes are in `configs/` and the tested ones in `slurm/recipes/`.
+
+### model
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `name` | str | `tiiuae/falcon-7b` | Hugging Face model: a folder on disk, or a repo id that submit.sh downloads first |
+| `dtype` | str | `bfloat16` | weights' dtype: bfloat16 (default), float16 or float32 |
+| `attn_impl` | str | – | attention kernel: flash_attention_2, sdpa or eager (None: the model's default) |
+| `trust_remote_code` | bool | false | allow a model's own Python code from its folder (needed by some models) |
+| `use_liger_kernel` | bool | true | fused Liger kernels for RMSNorm, RoPE, SwiGLU and the loss (text models; needs a C compiler on the node) |
+| `quantization` | str | `none` | "qlora": load the frozen base in 4-bit NF4 (bitsandbytes), DDP only. See models/quantization.py. |
+| `kind` | str | `auto` | "causal_lm" \| "multimodal" \| "auto". auto picks multimodal when the model config declares an encoder (vision_config, audio_config: Qwen3-VL, Qwen2.5-Omni and similar). "image_text" is accepted as an alias of multimodal. |
+| `freeze_encoders` | list | `["all"]` | Multimodal models: encoders kept frozen (no gradients, no optimizer state): a list of vision / audio, or ["all"]. With LoRA an encoder is frozen anyway unless it is in lora.encoders. |
+
+### data
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `name` | str | `ultrachat` | dataset: local (your files, see train_path), ultrachat, openassistant, or a Hugging Face dataset id |
+| `seq_len` | int | `2048` | tokens per training row; longer rows are cut |
+| `num_workers` | int | `4` | Ray CPU workers that tokenise the data |
+| `tokenized_path` | str | – | a ready tokenised cache to train on (written by bhaskera-tokenize); skips tokenising |
+| `cache_dir` | str | – | where tokenised caches are written (one folder per data + tokenizer + settings) |
+| `overwrite_cache` | bool | false | tokenise again even when a matching cache exists |
+| `tokenize_batch_size` | int | `128` | rows tokenised per batch by each worker |
+| `tokenize_compression` | str | `snappy` | snappy \| zstd \| none |
+| `prefetch_batches` | int | `2` | training batches prepared ahead of the GPU |
+| `local_shuffle_buffer_multiplier` | int | `10` | shuffle buffer per worker, in batches (batch_size x this, at least 1000 rows) |
+| `pack_sequences` | bool | false | the cache is already packed (fixed length, no padding): an all-ones attention mask is made when it has none |
+| `runtime_packing` | bool | false | Runtime packing of a padded cache (data/packing.py): several examples per seq_len row, boundaries via position_ids. Distinct from pack_sequences above, which only synthesizes masks for caches that are already packed. |
+| `packing_window_rows` | int | `2048` | rows packed together per Ray Data batch |
+| `modalities` | list | `["text"]` | Which kinds of input a row can carry: any of text, image, video, audio (default [text]). |
+| `media_root` | str | – | prefix for relative image / video / audio paths |
+| `image_root` | str | – | older name of media_root (used when media_root is unset) |
+| `loss_on` | str | `assistant` | "assistant" (default): loss on assistant turns only; "all": every text token (media placeholders are never trained on). |
+| `video_fps` | float | – | frames sampled per second (processor default if None) |
+| `video_max_frames` | int | – | most frames taken from one clip (processor default if None) |
+| `video_max_pixels` | int | – | pixel budget for a whole clip (frames x H x W) |
+| `audio_max_seconds` | float | – | clips are cut to this length |
+| `image_min_pixels` | int | – | per-image resolution bounds (processor default if None) |
+| `image_max_pixels` | int | – | largest picture size in pixels; bigger pictures are scaled down (processor default if None) |
+| `image_workers` | int | `4` | threads loading media per GPU worker (all modalities) |
+| `image_prefetch_batches` | int | `2` | batches of pixels prepared ahead of the GPU |
+| `format` | str | – | Name of a registered format renderer (chatml, alpaca, sharegpt, or whatever you @register_format yourself). When set, TokenizerActor renders each row to a single string before tokenising. |
+| `format_options` | dict | `{}` | Free-form dict passed to the renderer. Hashed into the cache key, so changing it triggers a re-tokenize automatically. |
+| `path` | str | – | Local data sources (used by the "local" dataset and the tokenize CLI). Each may be a single file, a directory, or a glob pattern. single-source shorthand (used as train) |
+| `train_path` | str | – | training data: a file, a folder or a glob (hf://owner/dataset downloads one) |
+| `val_path` | str | – | validation data, same forms as train_path; used for eval loss |
+| `class_names` | list | `[]` | Image classifiers (model.kind: image_classifier): the class names, in label-id order. Read from the training file by the launcher when not given; listing them fixes the order (and so the label ids) across runs. |
+| `val_tokenized_path` | str | – | Optional pre-tokenized validation set, populated by bhaskera-tokenize when run with --split both. Loaded by the trainer alongside tokenized_path. (Wire this into your training loop where it makes sense — see launcher/train.py.) |
+| `column_map` | dict | `{}` | For tokenized_path datasets that didn't come from bhaskera-tokenize (e.g. a teammate's own packing script). |
+
+### lora
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `enabled` | bool | false | train a LoRA adapter instead of every weight |
+| `r` | int | `16` | adapter rank |
+| `alpha` | int | `32` | adapter scale (the update is multiplied by alpha / r) |
+| `dropout` | float | `0.05` | dropout on the adapter input |
+| `target_modules` | list | `["auto"]` | layers that get adapters: [auto] (attention and MLP projections found from the model) or names such as q_proj, v_proj |
+| `include_experts` | bool | false | mixture-of-experts models: also put adapters on the expert layers |
+| `freeze_router` | bool | true | mixture-of-experts models: keep the router frozen |
+| `modules_to_save` | list | `[]` | layers trained in full next to the adapter (for example embed_tokens, lm_head) |
+| `encoders` | list | `[]` | Multimodal models: encoders that also get adapters, e.g. [vision] (default []: language model only). |
+
+### moe
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `aux_loss_weight` | float | `0.01` | weight of the load-balancing loss that keeps the experts evenly used |
+| `router_z_loss_weight` | float | `0.001` | weight of the router z-loss (keeps router logits small) |
+| `freeze_router` | bool | true | keep the router frozen in full fine-tuning |
+| `log_expert_utilization` | bool | true | log how many tokens each expert receives |
+| `log_every_n_steps` | int | `10` | steps between expert-use logs |
+
+### training
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `batch_size` | int | `2` | rows per GPU per micro-step |
+| `grad_accum` | int | `4` | micro-steps added up before each optimizer step |
+| `lr` | float | `0.0002` | peak learning rate (AdamW) |
+| `weight_decay` | float | `0.01` | AdamW weight decay |
+| `max_steps` | int | `1000` | optimizer steps to train; the run stops here even inside an epoch |
+| `num_epochs` | int | `1` | passes over the training data (max_steps stops it earlier) |
+| `warmup_steps` | int | `100` | steps of linear learning-rate warmup |
+| `max_grad_norm` | float | `1.0` | gradients are clipped to this norm |
+| `seed` | int | `42` | random seed (data order, adapter init, dropout) |
+| `deterministic` | bool | false | deterministic CUDA kernels: repeatable runs, slower |
+| `grad_clip` | float | `1.0` | Phase 1: used by no_sync loop |
+| `max_grad_skip_steps` | int | `100` | steps in a row with a non-finite gradient (skipped) before the run stops with an error |
+| `startup_timeout_s` | int | `3600` | Seconds a worker may take from start to its first completed forward+backward (dist init, model load/wrap, first batch). |
+| `eval_steps` | int | `0` | eval_steps=0 disables periodic eval entirely (default — no behavior change for existing configs). Requires data.val_tokenized_path to be set; a value here with no val cache configured is a no-op. |
+| `eval_batch_size` | int | `0` | 0 -> reuse training batch_size |
+| `eval_max_rows` | int | `0` | cap on validation rows per eval, all ranks together (0 = whole set) |
+| `target_eval_loss` | float | – | stop once eval_loss <= this |
+
+### training.distributed
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `strategy` | str | `fsdp` | how the GPUs share the work: ddp, fsdp (FSDP2; HSDP with fsdp.sharding_strategy: HYBRID_SHARD) or pipeline |
+| `expert_parallel` | int | `1` | Expert parallelism (strategy: ddp, mixture-of-experts models, LoRA with frozen experts): the experts of every MoE layer are shared out over groups of this many GPUs, so each GPU holds 1/N of them. 1 = off. Must divide the GPUs of the job. |
+| `context_parallel` | int | `1` | Context parallelism (strategy: ddp): one sequence is cut into this many pieces over a group of GPUs, so sequences N times longer fit. 1 = off. Must divide the GPUs of the job. See distributed/context_parallel.py. |
+
+### training.distributed.fsdp
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `sharding_strategy` | str | `FULL_SHARD` | FULL_SHARD (weights split over every GPU) or HYBRID_SHARD (HSDP: split within a group, see hsdp_shard_size) |
+| `transformer_layer_cls` | list | `[]` | not used: the blocks to shard are found from the model |
+| `param_dtype` | str | `bfloat16` | dtype of the gathered weights in forward and backward |
+| `reduce_dtype` | str | `bfloat16` | dtype of the gradient reduce (auto: float32 for mixture-of-experts models, else param_dtype) |
+| `buffer_dtype` | str | `bfloat16` | dtype of the model outputs and buffers (auto: param_dtype) |
+| `activation_checkpointing` | bool | true | recompute each block's activations in backward instead of keeping them (less memory, about 30% more compute) |
+| `cpu_offload` | bool | false | keep the weight shards in CPU memory (much slower; for models that do not fit otherwise) |
+| `shard_experts_individually` | bool | true | mixture-of-experts models: each expert is its own shard unit |
+| `shard_encoder_blocks` | bool | true | Multimodal models: every encoder block (vision, audio) is its own shard unit, so the tower is gathered one block at a time instead of all at once with the root. |
+| `checkpoint_encoders` | bool | false | Activation checkpointing for encoder blocks too (the towers are small; usually off). |
+| `root_reshard_after_forward` | bool | false | Root params are needed again at the very start of backward, so resharding them right after forward just to re-gather microseconds later is wasted communication — default False. |
+| `forward_prefetch` | bool | false | Explicit next/previous-layer prefetch hints for a per-layer-wrapped transformer stack (see _apply_prefetch_hints in distributed/fsdp.py). |
+| `backward_prefetch` | bool | false | prefetch the previous layer's weights in backward (see forward_prefetch) |
+| `prefetch_depth` | int | `1` | How many layers ahead each layer prefetches (1 = next layer only). Deeper lets a slow all-gather start earlier, at the cost of more gathered layers resident at once. |
+| `sharded_load` | bool | true | Each rank reads its own slice of every weight straight from the checkpoint's safetensors files instead of rank 0 reading everything and broadcasting it (distributed/fsdp.py). Falls back to the broadcast for anything not in the files. |
+| `reshard_after_forward_group` | int | `0` | Backward all-gather cost (distributed/fsdp.py, Step 2). 0 = off (default, old behaviour). reshard_after_forward_group=K keeps a 1/K weight shard after forward so backward gathers inside blocks of K ranks; K must divide the world size. |
+| `keep_gathered_layers` | int | `0` | keep the last N layers gathered between forward and backward (0: off) |
+| `hsdp_shard_size` | int | `0` | GPUs per shard group. |
+
+### training.distributed.ddp
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `find_unused_parameters` | bool | false | allow parameters that get no gradient in a step (slower; needed by some models) |
+| `gradient_as_bucket_view` | bool | true | gradients share memory with DDP's buckets (saves one gradient copy) |
+| `broadcast_buffers` | bool | false | copy buffers from rank 0 to every GPU at each forward |
+| `activation_checkpointing` | bool | false | Activation checkpointing under DDP. |
+| `static_graph` | bool | false | DDP static_graph optimisation. When True, DDP caches the autograd reduction order from iteration 1 and reuses it, enabling extra bucketing optimisations. |
+
+### training.distributed.pipeline
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `stages` | int | `4` | GPUs per pipeline copy; the layers are split over them |
+| `microbatches` | int | `16` | micro-batches per step per pipeline copy |
+| `schedule` | str | `1f1b` | "1f1b" \| "gpipe" |
+| `activation_checkpointing` | bool | true | recompute activations in backward (less memory) |
+| `eval_micro_batches` | int | `16` | per pipeline copy, per periodic eval (bounds eval time) |
+| `moe_experts` | str | `auto` | frozen-expert compute: auto \| loop \| bmm \| hf (HF's per-expert loop) |
+
+### checkpoint
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `enabled` | bool | true | save checkpoints |
+| `save_dir` | str | `./checkpoints` | checkpoint folder (the run's name is added as a sub-folder) |
+| `save_interval` | int | `1` | epochs between checkpoints (steps for the pipeline strategy) |
+| `save_every_steps` | int | `500` | also save every N steps, so a failed job loses at most that much (0: only at the end of an epoch) |
+| `keep_last_n` | int | `2` | keep the newest N checkpoints (0: all); raise it to be able to roll back further |
+| `resume_step` | int | `0` | resume from this step instead of the latest checkpoint (0: the latest) |
+| `resume_skip_data` | bool | true | when resuming, skip the training data that earlier steps already used |
+
+### logging
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `tracker` | text-or-list | – | str \| list[str] \| None — see _normalize_trackers in loggers/__init__ |
+| `project` | str | `bhaskera` | project name; the MLflow experiment unless mlflow_experiment is set |
+| `run_name` | str | `run` | the run's name in MLflow and on the page |
+| `mlflow_tracking_uri` | str | – | MLflow store (default file://$HOME/mlflow-runs) |
+| `log_gpu_every_n_steps` | int | `10` | steps between GPU readings in MLflow |
+| `mlflow_metrics` | str | `essential` | Which curves MLflow gets: essential (default), detailed or full; see utils/loggers/mlflow_metrics.py. |
+| `mlflow_experiment` | str | – | experiment name; default: project |
+| `mlflow_log_all_ranks` | bool | false | also log from ranks other than 0 (one curve set per node) |
+| `mlflow_log_artifacts_every` | int | `50` | steps between uploads of training.log |
+| `mlflow_log_adapter` | bool | false | Export the trained LoRA adapter in the standard PEFT format when training ends, keep it with the MLflow run, and (mlflow_register_model) register it as a version of that model in the MLflow model registry. |
+| `mlflow_tracing` | bool | false | Record evaluations, checkpoints and epochs as traces in MLflow (the Traces tab). Off by default. |
+| `mlflow_eval_report` | bool | true | Store the evaluation history and a summary with the run, and (mlflow_eval_samples > 0) that many teacher-forced example predictions at each evaluation. |
+| `mlflow_eval_samples` | int | `0` | example predictions stored at each evaluation (0: none) |
+| `mlflow_register_model` | str | – | register the exported adapter under this model name (needs mlflow_log_adapter) |
+| `tags` | list | `[]` | labels added to the run (sweeps add sweep:<name> and trial:<n>) |
+| `group` | str | – | a label that groups runs (a sweep, a series of tries) |
+
+### inference
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `max_new_tokens` | int | `512` | longest answer, in tokens |
+| `temperature` | float | `1.0` | sampling temperature (higher: more varied answers) |
+| `top_p` | float | `0.9` | nucleus sampling: keep the smallest set of tokens whose probability adds up to this |
+| `top_k` | int | `50` | sample only among the k likeliest tokens |
+| `do_sample` | bool | true | sample; false gives greedy answers |
+| `batch_size` | int | `1` | prompts answered together |
+| `kv_cache` | str | `static` | static, turboquant (compressed, see inference.turboquant) or none |
+| `device` | str | `auto` | auto (a GPU when there is one), cuda or cpu |
+| `torch_compile` | bool | false | compile the model with torch.compile (slow start, faster answers) |
+
+### inference.turboquant
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `enabled` | bool | false | compress the KV cache with TurboQuant |
+| `key_bits` | int | `4` | bits per key value |
+| `value_bits` | int | `2` | bits per value entry |
+| `residual_window` | int | `128` | newest tokens kept uncompressed |
+| `protected_layers` | int | `2` | first and last layers kept uncompressed |
+
+### inference.speculative
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `enabled` | bool | false | speculative decoding with a small draft model |
+| `draft_model_name` | str | `` | folder of the draft model (same tokenizer as the main model) |
+| `num_draft_tokens` | int | `5` | tokens the draft model proposes per step |
+
+### monitoring
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `dashboard` | bool | true | start the Ray Dashboard with the job |
+| `dashboard_host` | str | `127.0.0.1` | the Ray Dashboard can submit jobs: not on all interfaces by default |
+| `dashboard_port` | int | `8265` | Ray Dashboard port on the head node |
+| `metrics_export_port` | int | `8080` | port where Ray exports Prometheus metrics |
+
+### monitoring.metrics
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `enabled` | bool | true | log the per-step system and speed metrics |
+| `system_every_n_steps` | int | `10` | steps between CPU and GPU readings |
+| `cuda_every_n_steps` | int | `10` | steps between CUDA memory readings |
+| `gpu` | bool | true | log GPU use, memory, power and temperature |
+| `cpu` | bool | true | log CPU and host memory use |
+| `cuda_memory` | bool | true | log CUDA allocated and reserved memory |
+| `throughput` | bool | true | log tokens per second and MFU |
+| `peak_tflops_per_gpu` | float | `312.0` | the GPU's peak bf16 TFLOPS, used for MFU (312 for A100) |
+| `throughput_window` | int | `50` | steps averaged for the speed numbers |
+| `throughput_warmup` | int | `5` | first steps left out of the speed numbers |
+| `step_timing` | bool | true | Per-step data/compute/optimizer breakdown (trainer/step_timing.py) and, every straggler_every_n_steps, a cross-rank all-gather naming the slowest rank and host. 0 disables the straggler check. |
+| `straggler_every_n_steps` | int | `10` | steps between checks naming the slowest GPU and host (0: off) |
+| `node_stats_every_n_steps` | int | `10` | GPU and host readings of every node, gathered to rank 0 (utils/node_stats.py); 0 disables it. Per-node curves are logged only while the job has at most node_stats_per_node_max nodes. |
+| `node_stats_per_node_max` | int | `16` | per-node curves only up to this many nodes |
+
+## Environment variables
+
+Set these before `./submit.sh`, `bhaskera-dashboard` or a job script (`export NAME=value`, or `NAME=value ./submit.sh ...`).
+
+| Variable | What it does |
+|---|---|
+| `SLURM_ACCOUNT` | The Slurm account jobs are charged to. Unset: your login name if it is one of your accounts, else your default account |
+| `DRY_RUN=1` | `submit.sh` runs every check and prints the sbatch line, but submits nothing |
+| `SKIP_PREFLIGHT=1` | `submit.sh` skips the recipe check (`bhaskera-preflight`) |
+| `SKIP_QOS_CHECK=1` | `submit.sh` skips the check of your partition limits |
+| `SERVE_HOURS` | Hours a chat server runs (default 2) |
+| `EVAL_HOURS` | Hours a benchmark job may take (default 2) |
+| `JUDGE_HOURS` | Hours a judge or code-test job may take (default 2) |
+| `BHASKERA_EXCLUDE` | Nodes to keep jobs off, comma separated (added to the nodes earlier jobs found faulty) |
+| `BHASKERA_AUTO_RESTART=0` | Turn off the automatic restart after a node fault |
+| `BHASKERA_MAX_RESTARTS` | How many times in a row a job may restart itself after node faults (default 2) |
+| `BHASKERA_NODECHECK=0` | Skip the check of every node before training starts |
+| `BHASKERA_EXPERIMENTAL=1` | Allow features that are still experimental (context parallelism) |
+| `BHASKERA_STRICT_CONFIG=1` | A recipe key that does nothing is an error instead of a warning |
+| `BHASKERA_NO_FETCH=1` | Do not download the models and datasets a recipe names; only say what would be downloaded |
+| `BHASKERA_CPU_PARTITION` | Partition for CPU jobs (`./submit.sh tool ...`, Prepare data); default: the cluster's default partition |
+| `BHASKERA_CLUSTER_PROFILE` | A cluster profile file (default `.bhaskera/cluster.yaml` in your run folder, else the one shipped for the cluster) |
+| `BHASKERA_PARTITION`, `BHASKERA_MAX_HOURS`, `BHASKERA_GPUS_PER_NODE`, `BHASKERA_CPUS_PER_NODE`, `BHASKERA_MEM_PER_NODE`, `BHASKERA_NET_INTERFACE` | The same facts as a cluster profile, for a cluster that has none |
+| `BHASKERA_DOWNLOAD_HOSTS` | Login nodes with internet, comma separated, when the cluster profile does not list them (downloads, and the node the dashboard runs on) |
+| `BHASKERA_WORKDIR` | Your run folder (the folder with `submit.sh`); default: the current folder |
+| `BHASKERA_RUNS` | Run folder the dashboard makes from the shared kit when you start it elsewhere (default `~/bhaskera-runs`) |
+| `BHASKERA_RECIPES` | Extra folder of recipes the dashboard lists |
+| `BHASKERA_MODELS`, `BHASKERA_DATA` | Shared model and data folders the dashboard suggests in path boxes |
+| `BHASKERA_TASKS_DIR` | Folder of your own benchmark tests (default `tasks` next to `submit.sh`) |
+| `BHASKERA_BAD_NODES` | File where faulty nodes are remembered |
+| `BHASKERA_HUB_LAUNCH=0` | Turn off starting jobs from the dashboard (it then only shows them) |
+| `BHASKERA_DOCS_URL` | Address of this manual, for the dashboard's Docs menu |
+| `BHASKERA_VLLM_HOME`, `BHASKERA_VLLM_PYTHON`, `BHASKERA_VLLM_ARGS` | Where vLLM is installed (default `$BHASKERA_HOME/vllm`), the Python to use, extra arguments for the vLLM server |
+| `BHASKERA_SGLANG_HOME`, `BHASKERA_SGLANG_PYTHON`, `BHASKERA_SGLANG_ARGS` | The same for SGLang (default `$BHASKERA_HOME/sglang`) |
+| `BHASKERA_SGLANG_PORT`, `BHASKERA_SGLANG_DIST_PORT` | Ports SGLang uses on the nodes (chosen for you when unset) |
+| `BHASKERA_CUDA_HOME` | A CUDA toolkit with `nvcc`, for SGLang (normally `cuda_home:` in the cluster profile) |
+| `BHASKERA_CODETEST_ISOLATION=required` | Refuse to run model-written code unless the node can isolate it |
+| `BHASKERA_BACKEND=hf` | `bhaskera-infer`: use plain transformers instead of the built-in engine |
+| `BHASKERA_RAY_HARD_EXIT=0` | Ray Serve chat servers exit normally instead of at once on `scancel` |
+| `BHASKERA_PROFILE_OOM=1` | On an out-of-memory error, write a CUDA memory snapshot that shows where the memory went |
+| `BHASKERA_NSYS=1`, `BHASKERA_NSYS_START_STEP`, `BHASKERA_NSYS_STOP_STEP`, `BHASKERA_NSYS_FLUSH_SECONDS` | Nsight Systems capture of a few steps (default steps 12 to 14), for profiling |
+| `BHASKERA_OBSERVABILITY` | Folder of Prometheus and Grafana for the GPU charts (default `$BHASKERA_HOME/observability`) |
+| `BHASKERA_PYTHON` | Python used by `install-vllm.sh` and `install-sglang.sh` (default the ExaAI venv) |
+| `BHASKERA_VENV`, `BHASKERA_CUDA` | Install scripts: the venv folder and the CUDA version of PyTorch to install |
+
+Set by ExaAI itself, listed so you recognise them: BHASKERA_DIR, BHASKERA_HOME, BHASKERA_KIT, BHASKERA_MODULE, BHASKERA_QUICKSTART, BHASKERA_VERSION (set by `module load bhaskera`); BHASKERA_LOGIN_HOST, BHASKERA_LOGIN_PORT (the login address the module saves for the tunnel command); BHASKERA_HOPPED, BHASKERA_HUB_TOKEN, BHASKERA_EXTERNAL_PREFIX (the dashboard, between its own steps and behind a web portal); BHASKERA_RESUME_OF, BHASKERA_RESUME_STEP (set by `submit.sh resume`); BHASKERA_RESTARTS, BHASKERA_RESTART_CHAIN (the automatic restart, counting its restarts); BHASKERA_CACHE, BHASKERA_STATE_DIR, BHASKERA_CP_IMPL (internal paths and a test switch).
 
