@@ -5039,7 +5039,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>input</code></td>
-<td></td>
+<td>data file, folder or pattern (JSONL, JSON, CSV, TSV, Parquet, Arrow, text, .gz)</td>
 </tr>
 <tr>
 <td><code>--format FORMAT</code></td>
@@ -5055,7 +5055,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--seq-len SEQ_LEN</code></td>
-<td></td>
+<td>flag rows longer than this many tokens (0: do not check)</td>
 </tr>
 <tr>
 <td><code>--preview PREVIEW</code></td>
@@ -5076,11 +5076,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>input</code></td>
-<td></td>
+<td>data file, folder or pattern (JSONL, JSON, CSV, TSV, Parquet, Arrow, text, .gz)</td>
 </tr>
 <tr>
 <td><code>output</code></td>
-<td></td>
+<td>file to write (JSONL)</td>
 </tr>
 <tr>
 <td><code>--format FORMAT</code></td>
@@ -5096,11 +5096,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--min-tokens MIN_TOKENS</code></td>
-<td></td>
+<td>drop rows shorter than this (0: no limit)</td>
 </tr>
 <tr>
 <td><code>--max-tokens MAX_TOKENS</code></td>
-<td></td>
+<td>drop rows longer than this (0: no limit)</td>
 </tr>
 <tr>
 <td><code>--mask-pii</code></td>
@@ -5108,11 +5108,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--keep-without-answer</code></td>
-<td></td>
+<td>keep rows that have no assistant reply</td>
 </tr>
 <tr>
 <td><code>--keep-duplicates</code></td>
-<td></td>
+<td>keep repeated rows</td>
 </tr>
 </tbody>
 </table>
@@ -5129,15 +5129,15 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>input</code></td>
-<td></td>
+<td>data file, folder or pattern (JSONL, JSON, CSV, TSV, Parquet, Arrow, text, .gz)</td>
 </tr>
 <tr>
 <td><code>output</code></td>
-<td></td>
+<td>file to write (JSONL)</td>
 </tr>
 <tr>
 <td><code>--text-split {file,paragraphs,lines}</code></td>
-<td></td>
+<td>plain text files: one row per paragraph (default), line or file</td>
 </tr>
 </tbody>
 </table>
@@ -5154,11 +5154,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>input</code></td>
-<td></td>
+<td>data file, folder or pattern (JSONL, JSON, CSV, TSV, Parquet, Arrow, text, .gz)</td>
 </tr>
 <tr>
 <td><code>output</code></td>
-<td></td>
+<td>file to write (JSONL)</td>
 </tr>
 <tr>
 <td><code>--format FORMAT</code></td>
@@ -5187,11 +5187,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>input</code></td>
-<td></td>
+<td>data file, folder or pattern (JSONL, JSON, CSV, TSV, Parquet, Arrow, text, .gz)</td>
 </tr>
 <tr>
 <td><code>output</code></td>
-<td></td>
+<td>file to write (JSONL)</td>
 </tr>
 <tr>
 <td><code>--format FORMAT</code></td>
@@ -5207,15 +5207,15 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--min-tokens MIN_TOKENS</code></td>
-<td></td>
+<td>drop rows shorter than this (0: no limit)</td>
 </tr>
 <tr>
 <td><code>--max-tokens MAX_TOKENS</code></td>
-<td></td>
+<td>drop rows longer than this (0: no limit)</td>
 </tr>
 <tr>
 <td><code>--keep-without-answer</code></td>
-<td></td>
+<td>keep rows that have no assistant reply</td>
 </tr>
 </tbody>
 </table>
@@ -5232,23 +5232,23 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>input</code></td>
-<td></td>
+<td>data file, folder or pattern (JSONL, JSON, CSV, TSV, Parquet, Arrow, text, .gz)</td>
 </tr>
 <tr>
 <td><code>--val-fraction VAL_FRACTION</code></td>
-<td></td>
+<td>share of rows for the validation file (default 0.02)</td>
 </tr>
 <tr>
 <td><code>--seed SEED</code></td>
-<td></td>
+<td>random seed for the split</td>
 </tr>
 <tr>
 <td><code>--train-out TRAIN_OUT</code></td>
-<td></td>
+<td>training file (default <input>.train.jsonl)</td>
 </tr>
 <tr>
 <td><code>--val-out VAL_OUT</code></td>
-<td></td>
+<td>validation file (default <input>.val.jsonl)</td>
 </tr>
 </tbody>
 </table>
@@ -5290,15 +5290,15 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--num-fewshot NUM_FEWSHOT</code></td>
-<td></td>
+<td>worked examples shown before each question (default: each test's own)</td>
 </tr>
 <tr>
 <td><code>--batch-size BATCH_SIZE</code></td>
-<td></td>
+<td>questions per GPU batch (default auto)</td>
 </tr>
 <tr>
 <td><code>--dtype DTYPE</code></td>
-<td></td>
+<td>model precision (default bfloat16)</td>
 </tr>
 <tr>
 <td><code>--4bit</code></td>
@@ -5306,7 +5306,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--device DEVICE</code></td>
-<td></td>
+<td>device, for example cuda:0 (default: the first GPU)</td>
 </tr>
 <tr>
 <td><code>--skip-base</code></td>
@@ -5326,7 +5326,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--out OUT</code></td>
-<td></td>
+<td>file for the results (default lm_eval_results.json)</td>
 </tr>
 <tr>
 <td><code>--store STORE</code></td>
@@ -5351,11 +5351,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--tasks TASKS</code></td>
-<td></td>
+<td>comma-separated tests to download</td>
 </tr>
 <tr>
 <td><code>--tasks-dir TASKS_DIR</code></td>
-<td></td>
+<td>folder of your own tests (default ./tasks)</td>
 </tr>
 </tbody>
 </table>
@@ -5372,7 +5372,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--name NAME</code></td>
-<td></td>
+<td>name of the new test</td>
 </tr>
 <tr>
 <td><code>--data DATA</code></td>
@@ -5380,11 +5380,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--question-field QUESTION_FIELD</code></td>
-<td></td>
+<td>field that holds the question (default question)</td>
 </tr>
 <tr>
 <td><code>--answer-field ANSWER_FIELD</code></td>
-<td></td>
+<td>field that holds the answer (default answer)</td>
 </tr>
 <tr>
 <td><code>--out OUT</code></td>
@@ -5430,7 +5430,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>file</code></td>
-<td></td>
+<td>a results file written by run</td>
 </tr>
 </tbody>
 </table>
@@ -5500,7 +5500,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--max-tokens MAX_TOKENS</code></td>
-<td></td>
+<td>longest answer, in tokens (default 128)</td>
 </tr>
 <tr>
 <td><code>--skip-base</code></td>
@@ -5508,11 +5508,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--out OUT</code></td>
-<td></td>
+<td>file for the results (default media_eval_results.json)</td>
 </tr>
 <tr>
 <td><code>--store STORE</code></td>
-<td></td>
+<td>MLflow store (default: yours)</td>
 </tr>
 <tr>
 <td><code>--mlflow</code></td>
@@ -5538,7 +5538,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>spec</code></td>
-<td></td>
+<td>the sweep file (YAML)</td>
 </tr>
 </tbody>
 </table>
@@ -5555,7 +5555,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>spec</code></td>
-<td></td>
+<td>the sweep file (YAML)</td>
 </tr>
 </tbody>
 </table>
@@ -5572,7 +5572,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>name</code></td>
-<td></td>
+<td>the sweep's name</td>
 </tr>
 <tr>
 <td><code>--store STORE</code></td>
@@ -5580,7 +5580,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--top TOP</code></td>
-<td></td>
+<td>how many runs to list (default 20)</td>
 </tr>
 </tbody>
 </table>
@@ -6153,7 +6153,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--config CONFIG</code></td>
-<td></td>
+<td>the recipe to check</td>
 </tr>
 <tr>
 <td><code>--num-gpus NUM_GPUS</code></td>
@@ -6180,7 +6180,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>host</code></td>
-<td></td>
+<td>the node name, for exclude and forget</td>
 </tr>
 <tr>
 <td><code>--extra EXTRA</code></td>
@@ -6201,7 +6201,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>host</code></td>
-<td></td>
+<td>the node name, for exclude and forget</td>
 </tr>
 <tr>
 <td><code>--extra EXTRA</code></td>
@@ -6222,7 +6222,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>host</code></td>
-<td></td>
+<td>the node name, for exclude and forget</td>
 </tr>
 <tr>
 <td><code>--extra EXTRA</code></td>
@@ -6243,7 +6243,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>host</code></td>
-<td></td>
+<td>the node name, for exclude and forget</td>
 </tr>
 <tr>
 <td><code>--extra EXTRA</code></td>
@@ -6265,7 +6265,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--num-workers NUM_WORKERS</code></td>
-<td></td>
+<td>how many GPU workers to check (default: every GPU Ray sees)</td>
 </tr>
 </tbody>
 </table>
@@ -6331,19 +6331,19 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--max-new-tokens MAX_NEW_TOKENS</code></td>
-<td></td>
+<td>longest answer, in tokens (default: None)</td>
 </tr>
 <tr>
 <td><code>--temperature TEMPERATURE</code></td>
-<td></td>
+<td>sampling temperature (default: None)</td>
 </tr>
 <tr>
 <td><code>--top-p TOP_P</code></td>
-<td></td>
+<td>nucleus sampling threshold (default: None)</td>
 </tr>
 <tr>
 <td><code>--top-k TOP_K</code></td>
-<td></td>
+<td>sample among the k likeliest tokens (default: None)</td>
 </tr>
 <tr>
 <td><code>--no-sample</code></td>
@@ -6351,31 +6351,31 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--kv-cache {static,turboquant,none}</code></td>
-<td></td>
+<td>key/value cache: static, turboquant (compressed) or none (default: None)</td>
 </tr>
 <tr>
 <td><code>--key-bits KEY_BITS</code></td>
-<td></td>
+<td>TurboQuant: bits per key value (default: None)</td>
 </tr>
 <tr>
 <td><code>--value-bits VALUE_BITS</code></td>
-<td></td>
+<td>TurboQuant: bits per value entry (default: None)</td>
 </tr>
 <tr>
 <td><code>--residual-window RESIDUAL_WINDOW</code></td>
-<td></td>
+<td>TurboQuant: newest tokens kept uncompressed (default: None)</td>
 </tr>
 <tr>
 <td><code>--speculative</code></td>
-<td></td>
+<td>speculative decoding with a draft model (default: False)</td>
 </tr>
 <tr>
 <td><code>--draft-model DRAFT_MODEL</code></td>
-<td></td>
+<td>folder of the draft model (default: None)</td>
 </tr>
 <tr>
 <td><code>--num-draft-tokens NUM_DRAFT_TOKENS</code></td>
-<td></td>
+<td>tokens the draft model proposes per step (default: None)</td>
 </tr>
 <tr>
 <td><code>--show-thinking</code></td>
@@ -6395,11 +6395,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--torch-compile</code></td>
-<td></td>
+<td>compile the model first (slow start, faster answers) (default: False)</td>
 </tr>
 <tr>
 <td><code>--verbose, -v</code></td>
-<td></td>
+<td>print more detail (default: False)</td>
 </tr>
 </tbody>
 </table>
@@ -6425,11 +6425,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--run RUN</code></td>
-<td></td>
+<td>MLflow run id of the trained run</td>
 </tr>
 <tr>
 <td><code>--name NAME</code></td>
-<td></td>
+<td>model name to register under</td>
 </tr>
 <tr>
 <td><code>--alias ALIAS</code></td>
@@ -6496,7 +6496,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--store STORE</code></td>
-<td></td>
+<td>MLflow store (default ~/mlflow-runs)</td>
 </tr>
 </tbody>
 </table>
@@ -6530,7 +6530,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--out OUT</code></td>
-<td></td>
+<td>folder to write</td>
 </tr>
 <tr>
 <td><code>--store STORE</code></td>
@@ -6555,15 +6555,15 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--checkpoint CHECKPOINT</code></td>
-<td></td>
+<td>the run's checkpoint folder (checkpoint.save_dir)</td>
 </tr>
 <tr>
 <td><code>--config CONFIG</code></td>
-<td></td>
+<td>the recipe the run used</td>
 </tr>
 <tr>
 <td><code>--out OUT</code></td>
-<td></td>
+<td>folder to write</td>
 </tr>
 </tbody>
 </table>
@@ -6580,7 +6580,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--checkpoint CHECKPOINT</code></td>
-<td></td>
+<td>the run's checkpoint folder (checkpoint.save_dir)</td>
 </tr>
 <tr>
 <td><code>--config CONFIG</code></td>
@@ -6592,7 +6592,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--out OUT</code></td>
-<td></td>
+<td>folder to write</td>
 </tr>
 </tbody>
 </table>
@@ -6647,7 +6647,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--gpus-per-node GPUS_PER_NODE</code></td>
-<td></td>
+<td>GPUs per node (default: from the cluster profile)</td>
 </tr>
 <tr>
 <td><code>--peak-tflops PEAK_TFLOPS</code></td>
@@ -6655,7 +6655,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--json</code></td>
-<td></td>
+<td>print the answer as JSON</td>
 </tr>
 <tr>
 <td><code>--serve</code></td>
@@ -6702,7 +6702,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--store STORE</code></td>
-<td></td>
+<td>MLflow store that holds the run (default: yours)</td>
 </tr>
 <tr>
 <td><code>--port PORT</code></td>
@@ -6710,19 +6710,19 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--dtype DTYPE</code></td>
-<td></td>
+<td>model precision (default bfloat16)</td>
 </tr>
 <tr>
 <td><code>--4bit</code></td>
-<td></td>
+<td>load the base model in 4 bits (less memory, a little less accurate)</td>
 </tr>
 <tr>
 <td><code>--max-new-tokens-cap CAP</code></td>
-<td></td>
+<td>longest answer the server allows, in tokens</td>
 </tr>
 <tr>
 <td><code>--trust-remote-code</code></td>
-<td></td>
+<td>allow the model's own Python code</td>
 </tr>
 <tr>
 <td><code>--engine {ray,vllm,sglang,auto,transformers}</code></td>
@@ -6777,15 +6777,15 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--params PARAMS</code></td>
-<td></td>
+<td>model size in billions of parameters</td>
 </tr>
 <tr>
 <td><code>--moe</code></td>
-<td></td>
+<td>the model is a mixture of experts</td>
 </tr>
 <tr>
 <td><code>--multimodal</code></td>
-<td></td>
+<td>the model reads images, video or audio</td>
 </tr>
 <tr>
 <td><code>--context CONTEXT</code></td>
@@ -6801,15 +6801,15 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--gpus-per-node GPUS_PER_NODE</code></td>
-<td></td>
+<td>GPUs per node (default: from the cluster profile)</td>
 </tr>
 <tr>
 <td><code>--gpu-mem GPU_MEM</code></td>
-<td></td>
+<td>memory of one GPU in GB (default: from the cluster profile)</td>
 </tr>
 <tr>
 <td><code>--json</code></td>
-<td></td>
+<td>print the answer as JSON</td>
 </tr>
 </tbody>
 </table>
@@ -6831,7 +6831,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--prompts PROMPTS</code></td>
-<td></td>
+<td>JSONL file of questions</td>
 </tr>
 <tr>
 <td><code>--url URL</code></td>
@@ -6839,11 +6839,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--tuned-url TUNED_URL</code></td>
-<td></td>
+<td>chat server of the tuned model</td>
 </tr>
 <tr>
 <td><code>--base-url BASE_URL</code></td>
-<td></td>
+<td>chat server of the base model</td>
 </tr>
 <tr>
 <td><code>--answers ANSWERS</code></td>
@@ -6851,11 +6851,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--judge-url JUDGE_URL</code></td>
-<td></td>
+<td>chat server of the judge model</td>
 </tr>
 <tr>
 <td><code>--judge-model JUDGE_MODEL</code></td>
-<td></td>
+<td>the judge's model name, if its server needs one</td>
 </tr>
 <tr>
 <td><code>--judge-key JUDGE_KEY</code></td>
@@ -6875,7 +6875,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--out OUT</code></td>
-<td></td>
+<td>folder for the report (default judged)</td>
 </tr>
 <tr>
 <td><code>--mlflow-run MLFLOW_RUN</code></td>
@@ -6901,19 +6901,19 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--tasks TASKS</code></td>
-<td></td>
+<td>JSONL file of code tasks with their tests</td>
 </tr>
 <tr>
 <td><code>--url URL</code></td>
-<td></td>
+<td>chat server to test (one model)</td>
 </tr>
 <tr>
 <td><code>--tuned-url TUNED_URL</code></td>
-<td></td>
+<td>chat server of the tuned model</td>
 </tr>
 <tr>
 <td><code>--base-url BASE_URL</code></td>
-<td></td>
+<td>chat server of the base model</td>
 </tr>
 <tr>
 <td><code>--answers ANSWERS</code></td>
@@ -6929,23 +6929,23 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--memory-mb MEMORY_MB</code></td>
-<td></td>
+<td>memory limit for each program, in MB (default 2048)</td>
 </tr>
 <tr>
 <td><code>--limit LIMIT</code></td>
-<td></td>
+<td>test only the first N tasks (0: all)</td>
 </tr>
 <tr>
 <td><code>--max-tokens MAX_TOKENS</code></td>
-<td></td>
+<td>longest answer the model may write (default 768)</td>
 </tr>
 <tr>
 <td><code>--out OUT</code></td>
-<td></td>
+<td>folder for the report (default codetests)</td>
 </tr>
 <tr>
 <td><code>--mlflow-run MLFLOW_RUN</code></td>
-<td></td>
+<td>MLflow run to store the scores with</td>
 </tr>
 </tbody>
 </table>
@@ -6971,7 +6971,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--store STORE</code></td>
-<td></td>
+<td>MLflow store (default: yours)</td>
 </tr>
 </tbody>
 </table>
@@ -6992,7 +6992,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--store STORE</code></td>
-<td></td>
+<td>MLflow store (default: yours)</td>
 </tr>
 <tr>
 <td><code>--step STEP</code></td>
@@ -7000,11 +7000,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--nodes NODES</code></td>
-<td></td>
+<td>nodes for the resumed job (0: as before)</td>
 </tr>
 <tr>
 <td><code>--hours HOURS</code></td>
-<td></td>
+<td>hours for the resumed job (0: as before)</td>
 </tr>
 <tr>
 <td><code>--submit-dir SUBMIT_DIR</code></td>
@@ -7030,23 +7030,23 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--log LOG</code></td>
-<td></td>
+<td>the failed job's log file</td>
 </tr>
 <tr>
 <td><code>--config CONFIG</code></td>
-<td></td>
+<td>the recipe the job ran</td>
 </tr>
 <tr>
 <td><code>--job JOB</code></td>
-<td></td>
+<td>Slurm job id</td>
 </tr>
 <tr>
 <td><code>--restarts RESTARTS</code></td>
-<td></td>
+<td>restarts so far in this chain</td>
 </tr>
 <tr>
 <td><code>--max-restarts MAX_RESTARTS</code></td>
-<td></td>
+<td>most restarts in a row (default 2)</td>
 </tr>
 <tr>
 <td><code>--map MAP</code></td>
@@ -7054,7 +7054,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--submit-dir SUBMIT_DIR</code></td>
-<td></td>
+<td>folder the job was submitted from</td>
 </tr>
 </tbody>
 </table>
@@ -7071,15 +7071,15 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--job JOB</code></td>
-<td></td>
+<td>Slurm job id</td>
 </tr>
 <tr>
 <td><code>--exclude EXCLUDE</code></td>
-<td></td>
+<td>nodes to keep the new job off, comma separated</td>
 </tr>
 <tr>
 <td><code>--restarts RESTARTS</code></td>
-<td></td>
+<td>restarts so far in this chain</td>
 </tr>
 </tbody>
 </table>
@@ -7097,7 +7097,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--gpus GPUS</code></td>
-<td></td>
+<td>GPUs each node should have (default 2)</td>
 </tr>
 <tr>
 <td><code>--nodes NODES</code></td>
@@ -7122,7 +7122,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--gpus GPUS</code></td>
-<td></td>
+<td>GPUs each node should have (default 2)</td>
 </tr>
 <tr>
 <td><code>--nodes NODES</code></td>
@@ -7147,7 +7147,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--gpus GPUS</code></td>
-<td></td>
+<td>GPUs each node should have (default 2)</td>
 </tr>
 <tr>
 <td><code>--nodes NODES</code></td>
@@ -7182,19 +7182,19 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--kind {model,dataset}</code></td>
-<td></td>
+<td>model or dataset</td>
 </tr>
 <tr>
 <td><code>--repo REPO</code></td>
-<td></td>
+<td>Hugging Face name, for example Qwen/Qwen3-14B</td>
 </tr>
 <tr>
 <td><code>--revision REVISION</code></td>
-<td></td>
+<td>branch, tag or commit (default main)</td>
 </tr>
 <tr>
 <td><code>--target TARGET</code></td>
-<td></td>
+<td>folder to download into</td>
 </tr>
 </tbody>
 </table>
@@ -7214,15 +7214,15 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--kind {model,dataset}</code></td>
-<td></td>
+<td>model or dataset</td>
 </tr>
 <tr>
 <td><code>--repo REPO</code></td>
-<td></td>
+<td>Hugging Face name, for example Qwen/Qwen3-14B</td>
 </tr>
 <tr>
 <td><code>--revision REVISION</code></td>
-<td></td>
+<td>branch, tag or commit (default main)</td>
 </tr>
 </tbody>
 </table>
@@ -7239,19 +7239,19 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <tbody>
 <tr>
 <td><code>--kind {model,dataset}</code></td>
-<td></td>
+<td>model or dataset</td>
 </tr>
 <tr>
 <td><code>--repo REPO</code></td>
-<td></td>
+<td>Hugging Face name, for example Qwen/Qwen3-14B</td>
 </tr>
 <tr>
 <td><code>--revision REVISION</code></td>
-<td></td>
+<td>branch, tag or commit (default main)</td>
 </tr>
 <tr>
 <td><code>--target TARGET</code></td>
-<td></td>
+<td>folder to download into</td>
 </tr>
 </tbody>
 </table>

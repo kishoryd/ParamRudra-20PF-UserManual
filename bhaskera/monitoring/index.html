@@ -1331,10 +1331,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#land-on-a-login-node-you-choose-login01-has-internet" class="md-nav__link">
+  <a href="#land-on-a-login-node-you-choose" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Land on a login node you choose (login01 has internet)
+        Land on a login node you choose
       
     </span>
   </a>
@@ -2762,10 +2762,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#land-on-a-login-node-you-choose-login01-has-internet" class="md-nav__link">
+  <a href="#land-on-a-login-node-you-choose" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Land on a login node you choose (login01 has internet)
+        Land on a login node you choose
       
     </span>
   </a>
@@ -2999,7 +2999,8 @@ time, so it keeps the <code>cluster_...</code> curves, and the Ray Dashboard sho
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The MLflow dashboard runs only on the login node where you started it, so the tunnel must end on that
-login node. If the port is in use, choose another with <code>--port</code>.</p>
+login node. If the port is in use, choose another with <code>--port</code>. <code>bhaskera-dashboard start</code> listens on a port that other users of
+the login node can open; on a shared login node use <code>bhaskera-dashboard ray</code>, which keeps MLflow on a private socket.</p>
 </div>
 <h2 id="ray-dashboard-charts-and-mlflow-in-one-place">Ray Dashboard, Charts and MLflow in One Place<a class="headerlink" href="#ray-dashboard-charts-and-mlflow-in-one-place" title="Permanent link">&para;</a></h2>
 <p>Ray starts a dashboard on the first node of every job, and every job has its own. Each lists all nodes of
@@ -3013,16 +3014,18 @@ them, and puts everything behind one address.</p>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>From<span class="w"> </span>your<span class="w"> </span>laptop,<span class="w"> </span>this<span class="w"> </span>one<span class="w"> </span><span class="nb">command</span><span class="w"> </span>logs<span class="w"> </span><span class="k">in</span><span class="w"> </span>and<span class="w"> </span>keeps<span class="w"> </span>everything<span class="w"> </span>open
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="o">(</span>the<span class="w"> </span><span class="nb">command</span><span class="w"> </span>is<span class="w"> </span>always<span class="w"> </span>the<span class="w"> </span>same<span class="p">;</span><span class="w"> </span>it<span class="w"> </span>finds<span class="w"> </span>your<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>and<span class="w"> </span>their<span class="w"> </span>nodes<span class="w"> </span>by<span class="w"> </span>itself<span class="o">)</span>:
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">4422</span><span class="w"> </span>-L<span class="w"> </span><span class="m">8265</span>:localhost:20029<span class="w"> </span>&lt;user&gt;@paramrudra.cdacb.in<span class="w"> </span><span class="s2">"bash -lc 'module load bhaskera/1.0.0 &amp;&amp; bhaskera-dashboard ray'"</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">4422</span><span class="w"> </span>-t<span class="w"> </span>-t<span class="w"> </span>-L<span class="w"> </span><span class="m">8265</span>:&lt;home&gt;/.bhaskera/sockets/hop-&lt;port&gt;.sock<span class="w"> </span>&lt;user&gt;@paramrudra.cdacb.in<span class="w"> </span><span class="s2">"mkdir -p -m 700 ~/.bhaskera/sockets &amp;&amp; ssh -t -t -o ExitOnForwardFailure=yes -o StreamLocalBindUnlink=yes -L &lt;home&gt;/.bhaskera/sockets/hop-&lt;port&gt;.sock:localhost:&lt;port&gt; login02 \"bash -lc 'module load bhaskera/1.0.0 &amp;&amp; bhaskera-dashboard ray --hub-port &lt;port&gt;'\""</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>Then<span class="w"> </span>open<span class="w"> </span>http://localhost:8265<span class="w"> </span><span class="k">in</span><span class="w"> </span>a<span class="w"> </span>browser:<span class="w"> </span>your<span class="w"> </span>running<span class="w"> </span>jobs,<span class="w"> </span>with<span class="w"> </span>their<span class="w"> </span>Ray<span class="w"> </span>Dashboards,
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>charts<span class="w"> </span>and<span class="w"> </span>MLflow,<span class="w"> </span>are<span class="w"> </span>linked<span class="w"> </span>from<span class="w"> </span>that<span class="w"> </span>page.
 </code></pre></div>
-<p>The port in the command (20029 here) is your own: <code>bhaskera-dashboard ray --info</code> prints the command with the right one.</p>
-<h3 id="land-on-a-login-node-you-choose-login01-has-internet">Land on a login node you choose (login01 has internet)<a class="headerlink" href="#land-on-a-login-node-you-choose-login01-has-internet" title="Permanent link">&para;</a></h3>
+<p><code>&lt;home&gt;</code> is your home folder and <code>&lt;port&gt;</code> your own port: <code>bhaskera-dashboard ray --info</code> prints the command with both filled in. The middle hop is a
+socket file in <code>~/.bhaskera/sockets</code>, a folder only you can open, so no other user of the login node can reach your page, MLflow, Ray Dashboards
+or chat servers through it.</p>
+<h3 id="land-on-a-login-node-you-choose">Land on a login node you choose<a class="headerlink" href="#land-on-a-login-node-you-choose" title="Permanent link">&para;</a></h3>
 <p>The printed command already takes you to a login node that has internet, because downloads from Hugging Face need it and on PARAM Rudra only login01, login02, login03 and login05 have it. Which of them depends on your user id, so people spread over the nodes and you always get the same one. (If you start the page yourself on a node without internet, for example inside <code>screen</code>, it moves you to one that has it; <code>--stay</code> keeps you where you are.) To choose the node yourself, add <code>--node</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>$<span class="w"> </span>bhaskera-dashboard<span class="w"> </span>ray<span class="w"> </span>--info<span class="w"> </span>--node<span class="w"> </span>login01
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">4422</span><span class="w"> </span>-t<span class="w"> </span>-t<span class="w"> </span>-L<span class="w"> </span><span class="m">8265</span>:localhost:18265<span class="w"> </span>&lt;user&gt;@paramrudra.cdacb.in<span class="w"> </span><span class="s2">"ssh -t -t -L 18265:localhost:20029 login01 \"bash -lc 'module load bhaskera/1.0.0 &amp;&amp; bhaskera-dashboard ray'\""</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>$<span class="w"> </span>bhaskera-dashboard<span class="w"> </span>ray<span class="w"> </span>--info<span class="w"> </span>--node<span class="w"> </span>login03
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">4422</span><span class="w"> </span>-t<span class="w"> </span>-t<span class="w"> </span>-L<span class="w"> </span><span class="m">8265</span>:&lt;home&gt;/.bhaskera/sockets/hop-&lt;port&gt;.sock<span class="w"> </span>&lt;user&gt;@paramrudra.cdacb.in<span class="w"> </span><span class="s2">"mkdir -p -m 700 ~/.bhaskera/sockets &amp;&amp; ssh -t -t -o ExitOnForwardFailure=yes -o StreamLocalBindUnlink=yes -L &lt;home&gt;/.bhaskera/sockets/hop-&lt;port&gt;.sock:localhost:&lt;port&gt; login03 \"bash -lc 'module load bhaskera/1.0.0 &amp;&amp; bhaskera-dashboard ray --hub-port &lt;port&gt;'\""""</span>
 </code></pre></div>
 <p>Run the printed line on your laptop, as it is printed, and open <a href="http://localhost:8265">http://localhost:8265</a>. Only one copy of the page can run per user on a node: if it says the port is in use, an older copy of yours is still running, so stop it (<code>Ctrl-C</code> in its terminal). Ports that someone else is using are skipped automatically; see <a href="../troubleshooting/#port-already-in-use">Troubleshooting</a>.</p>
 <div class="admonition note">
@@ -3036,7 +3039,7 @@ them, and puts everything behind one address.</p>
 <p>Run that command on your laptop, leave it open, and open <a href="http://localhost:8265">http://localhost:8265</a>. That page lists your running
 jobs, and for each one a link to its <strong>Ray Dashboard</strong> and its <strong>Grafana charts</strong>, and a link to <strong>MLflow</strong>.
 Run the command before or after you submit a job. Jobs that start later appear on the page by themselves, and
-a job that ends is removed. The numbers after <code>-L</code> are your own ports, worked out from your user id, so they differ from user to user and stay the same for you. The command also passes the page's port as <code>--hub-port</code>, so the page always listens where the tunnel points; a command you typed earlier keeps working.</p>
+a job that ends is removed. The port in it is your own, worked out from your user id (the next free one if that is busy, then remembered), so it differs from user to user and stays the same for you. The command also passes the page's port as <code>--hub-port</code>, so the page always listens where the tunnel points; a command you typed earlier keeps working.</p>
 <p>To avoid typing the command, run <code>bhaskera-dashboard ssh-config</code> on the login node and paste the block it
 prints into <code>~/.ssh/config</code> on your laptop (once). From then on:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>$<span class="w"> </span>ssh<span class="w"> </span>bhaskera-ray

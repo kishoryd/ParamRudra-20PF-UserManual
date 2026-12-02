@@ -3031,6 +3031,7 @@
 </tbody>
 </table>
 <p>Each file is <code>recipes/&lt;name&gt;.yaml</code>, shown in full under <a href="#full-recipes">Full Recipes</a>. The fastest one for each model is in <a href="../benchmarks/">Benchmarks</a>; in short, QLoRA + DDP for the dense 14 B to 123 B models and Pipeline for the MoE models.
+Every recipe runs 10 steps as shipped (<code>max_steps: 10</code>), so a first job finishes in minutes; raise it for a real run.
 Node counts: any for DDP, QLoRA and FSDP2. Pipeline needs 2 GPUs per node to add up to a whole number of stages (4 stages: a multiple of 2 nodes, 8 stages: a multiple of 4, 16 stages: a multiple of 8). HSDP needs a whole number of shard groups (a group of 4 GPUs: a multiple of 2 nodes, a group of 16: a multiple of 8).</p>
 <p>Other recipes:</p>
 <table>
@@ -6360,13 +6361,12 @@ a multiple of the number of stages. <code>submit.sh</code> checks this before it
 <a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a><span class="w">  </span><span class="nt">mlflow_log_adapter</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">       </span><span class="c1"># there is no adapter to keep</span>
 </code></pre></div>
 <h2 id="choosing-nodes-and-hours">Choosing Nodes and Hours<a class="headerlink" href="#choosing-nodes-and-hours" title="Permanent link">&para;</a></h2>
-<p><strong>Checkpoints.</strong> A checkpoint holds the trained LoRA weights and the optimizer state. With <strong>QLoRA + DDP</strong>,
-<strong>DDP</strong> and <strong>FSDP</strong> recipes it is written when the run ends, either at <code>max_steps</code> or at the end of an epoch
-(<code>checkpoint.save_interval</code> counts epochs). With <strong>Pipeline</strong> recipes it is written every <code>save_interval</code>
-steps (500 in the recipes). Resubmitting a job with the same <code>checkpoint.save_dir</code> continues from the latest
-checkpoint, and the learning-rate schedule continues with it.</p>
-<p>So a QLoRA, DDP or FSDP run that is longer than the partition's time limit has to be split by hand: set
-<code>max_steps</code> so that each job ends before the limit, and resubmit with a larger <code>max_steps</code> to continue.</p>
+<p><strong>Checkpoints.</strong> Every recipe saves a checkpoint every 500 steps (<code>checkpoint.save_every_steps</code>) and when the run ends, and keeps the
+newest two (<code>keep_last_n</code>). A LoRA checkpoint holds the adapter and its optimizer state (about 1 GB for a 14B model).</p>
+<p><strong>Runs longer than the time limit.</strong> Set <code>max_steps</code> for the whole run and give the job the partition's longest time. When the job hits the limit
+(or fails), continue it with <code>./submit.sh resume --run &lt;run id&gt;</code> (or <strong>Resume</strong> on the dashboard): it starts from the last checkpoint with the same
+recipe, nodes and hours, the optimizer and learning-rate schedule where they were, and skips the training data already used. A job stopped by a node
+fault restarts itself (at most twice). See <a href="../resume/">Resuming a Job</a>.</p>
 <p>Time for <strong>one epoch of a 1.24-billion-token dataset</strong> (scale it by your own token count):</p>
 <table>
 <thead>
@@ -6476,10 +6476,19 @@ for text and for multimodal models, and a tokenizer config for each model type:<
 <td><code>configs/text/tokenize.yaml</code></td>
 <td><code>tokenize_vision.yaml</code> (image, video), <code>tokenize_audio.yaml</code></td>
 </tr>
+<tr>
+<td>Video, audio</td>
+<td></td>
+<td><code>configs/multimodal/video.yaml</code>, <code>configs/multimodal/audio.yaml</code></td>
+</tr>
 </tbody>
 </table>
+<p>Image classifiers (ViT, DeiT, DINOv2) need no tokenising and no starter file: the recipe in <a href="../multimodal/#image-classifiers-vit">Image classifiers</a>
+is complete. Expert parallelism (mixture-of-experts models) and context parallelism (very long sequences) are one line each on a DDP recipe: see
+<a href="../parallelism/">Parallelism</a>.</p>
 <p><code>configs/config.yaml</code> lists every option with its default. A key that does nothing, such as a typo, is reported with the
-closest real name when the config is loaded.</p>
+closest real name when the config is loaded. Every key, with its default and what it does, is in the
+<a href="../cli/#recipe-settings">Command Reference</a>.</p>
 
 
 

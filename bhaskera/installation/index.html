@@ -2758,16 +2758,20 @@
 </thead>
 <tbody>
 <tr>
-<td>Commands <code>bhaskera-tokenize</code>, <code>bhaskera-train</code>, <code>bhaskera-dashboard</code> and the Python environment</td>
+<td>Every command (<code>bhaskera-dashboard</code>, <code>bhaskera-tokenize</code>, <code>bhaskera-data</code>, <code>bhaskera-evaluate</code>, <code>bhaskera-preflight</code> and the rest: see the <a href="../cli/">Command Reference</a>) and the Python environment</td>
 <td>on <code>PATH</code></td>
 </tr>
 <tr>
-<td>Job scripts (<code>submit.sh</code>, <code>train.sbatch</code>, <code>tokenize.sbatch</code>, <code>eval.sbatch</code>, <code>serve.sbatch</code>, <code>judge.sbatch</code>, <code>tool.sbatch</code>), tested recipes and the PARAM Rudra cluster profile</td>
+<td>Job scripts (<code>submit.sh</code>, <code>train.sbatch</code>, <code>tokenize.sbatch</code>, <code>eval.sbatch</code>, <code>serve.sbatch</code>, <code>judge.sbatch</code>, <code>tool.sbatch</code>), tested recipes, starter configs, the vLLM and SGLang install scripts and the PARAM Rudra cluster profile</td>
 <td><code>$BHASKERA_KIT</code></td>
 </tr>
 <tr>
 <td>ExaAI source</td>
 <td><code>$BHASKERA_DIR</code></td>
+</tr>
+<tr>
+<td>vLLM 0.11 for chat servers (<code>--engine vllm</code>), and Prometheus and Grafana for the GPU charts</td>
+<td>next to the install; found by themselves</td>
 </tr>
 </tbody>
 </table>
@@ -2775,8 +2779,11 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>$<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span><span class="nv">$BHASKERA_KIT</span>/.<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs/
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>$<span class="w"> </span>ls
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>clusters<span class="w">  </span>eval.sbatch<span class="w">  </span>judge.sbatch<span class="w">  </span>recipes<span class="w">  </span>serve.sbatch<span class="w">  </span>submit.sh<span class="w">  </span>tokenize.sbatch<span class="w">  </span>tool.sbatch<span class="w">  </span>train.sbatch
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>clusters<span class="w">  </span>configs<span class="w">  </span>eval.sbatch<span class="w">  </span>install-sglang.sh<span class="w">  </span>install-vllm.sh<span class="w">  </span>judge.sbatch<span class="w">  </span>make-quickstart.py<span class="w">  </span>recipes<span class="w">  </span>serve.sbatch<span class="w">  </span>submit.sh<span class="w">  </span>tokenize.sbatch<span class="w">  </span>tool.sbatch<span class="w">  </span>train.sbatch
 </code></pre></div>
+<p>The dashboard makes <code>~/bhaskera-runs</code> from the kit by itself if you start it without a run folder. SGLang is not in the shared install: to use
+<code>--engine sglang</code>, install it once into your own folder on a login node with internet (<code>bash install-sglang.sh /scratch/&lt;project&gt;/&lt;username&gt;/sglang</code>,
+then <code>export BHASKERA_SGLANG_HOME=</code> that folder).</p>
 <p>Continue with the <a href="../workflow/">End-to-end Example</a>.</p>
 <h2 id="option-b-your-own-installation">Option B: Your Own Installation<a class="headerlink" href="#option-b-your-own-installation" title="Permanent link">&para;</a></h2>
 <p>Install once from a login node into your <code>/scratch</code> area (5 to 15 minutes, depending on file-system load). Use this if the module is
@@ -2803,7 +2810,7 @@ not available, or if you want to change ExaAI's code.</p>
 </ul>
 </div>
 <p>Then tell the job scripts where ExaAI is, and copy the job scripts and recipes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">BHASKERA_DIR</span><span class="o">=</span>/scratch/&lt;project&gt;/&lt;username&gt;/ExaAI<span class="w">      </span><span class="c1"># add this line to ~/.bashrc</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">BHASKERA_DIR</span><span class="o">=</span>/scratch/&lt;project&gt;/&lt;username&gt;/Bhaskera<span class="w">   </span><span class="c1"># the clone; add this line to ~/.bashrc</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>$<span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span><span class="nv">$BHASKERA_DIR</span>/slurm<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs
 </code></pre></div>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>

@@ -1455,15 +1455,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#troubleshooting_1" class="md-nav__link">
+  <a href="#common-errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Troubleshooting
+        Common errors
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Troubleshooting">
+    <nav class="md-nav" aria-label="Common errors">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1575,6 +1575,17 @@
     <span class="md-ellipsis">
       
         The MLflow link says the site cannot be reached
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-bhaskera-is-unknown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "module bhaskera is unknown"
       
     </span>
   </a>
@@ -2761,15 +2772,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#troubleshooting_1" class="md-nav__link">
+  <a href="#common-errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Troubleshooting
+        Common errors
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Troubleshooting">
+    <nav class="md-nav" aria-label="Common errors">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2887,6 +2898,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#module-bhaskera-is-unknown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "module bhaskera is unknown"
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2930,7 +2952,7 @@
 
 
 <h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h1>
-<h2 id="troubleshooting_1">Troubleshooting<a class="headerlink" href="#troubleshooting_1" title="Permanent link">&para;</a></h2>
+<h2 id="common-errors">Common errors<a class="headerlink" href="#common-errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -2995,6 +3017,26 @@
 <td>Another program on the login node uses the port</td>
 <td>See <a href="#port-already-in-use">Port already in use</a></td>
 </tr>
+<tr>
+<td>vLLM fails with <code>limit_mm_per_prompt</code> or does not know <code>Qwen3VL...</code></td>
+<td>vLLM older than 0.11</td>
+<td>Use the shared vLLM (0.11) or reinstall with <code>install-vllm.sh</code></td>
+</tr>
+<tr>
+<td>Qwen2.5-Omni on vLLM gives empty answers or "the engine cut the answer off"</td>
+<td>vLLM installed without its audio extras</td>
+<td>Reinstall with <code>install-vllm.sh</code>, which adds <code>vllm[audio]</code></td>
+</tr>
+<tr>
+<td>A DDP image-classifier job stops with "parameters that were not used in producing loss"</td>
+<td>An older ExaAI; a classifier part the loss never uses (DINOv2's <code>mask_token</code>)</td>
+<td>Update: those parameters are now frozen</td>
+</tr>
+<tr>
+<td>Context parallelism runs out of memory at 64k tokens</td>
+<td>An older ExaAI computed the loss over all logits at once</td>
+<td>Update: the loss is now made in 4,096-token pieces</td>
+</tr>
 </tbody>
 </table>
 <h3 id="excluding-a-faulty-node">Excluding a faulty node<a class="headerlink" href="#excluding-a-faulty-node" title="Permanent link">&para;</a></h3>
@@ -3036,11 +3078,10 @@
 <p>Some login nodes have no internet (on PARAM Rudra, only login01, login02, login03 and login05 have it). The dashboard needs internet to download models and datasets. The command printed for your laptop therefore goes to one of the login nodes that have it (the ones listed as <code>download_hosts</code> in the cluster profile; which one depends on your user id, so people spread out and you always get the same). If you start <code>bhaskera-dashboard ray</code> on a node without internet, it moves you to one that has it and tells you. <code>--stay</code> keeps you where you are.</p>
 <h2 id="known-limitations">Known Limitations<a class="headerlink" href="#known-limitations" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>QLoRA, DDP and FSDP recipes write a checkpoint only when the run ends</strong>, so a run longer than the
-  time limit has to be split with <code>max_steps</code> (see
-  <a href="../recipes/#choosing-nodes-and-hours">Choosing Nodes and Hours</a>). Pipeline recipes checkpoint every 500
-  steps. All of them continue from the latest checkpoint when resubmitted, but the data starts again from
-  the beginning of the training set.</li>
+<li><strong>A real hardware fault cannot be produced on demand</strong>, so the automatic restart was tested by killing a training process and with
+  faults raised inside the job; the restart chain, the node exclusion and the resume from the last checkpoint are what was checked.</li>
+<li><strong>Image classifiers have no Chat or Register on the dashboard</strong>: they are not chat models. Their accuracy is in the job log and MLflow, and
+  the saved model is an ordinary Hugging Face folder in the checkpoint folder.</li>
 <li><strong>MoE models are slow outside the Pipeline strategy and expert parallelism</strong> (0.2–1.7% MFU), because the standard expert code
   processes experts one at a time. Use the Pipeline recipes for MoE models, or <code>expert_parallel</code> with DDP and LoRA
   (see <a href="../parallelism/#expert-parallelism-mixture-of-experts-ddp">Parallelism</a>).</li>
@@ -3066,7 +3107,7 @@
 </tr>
 <tr>
 <td>Download a model (login node)</td>
-<td><code>huggingface-cli download &lt;org&gt;/&lt;model&gt; --local-dir /scratch/&lt;project&gt;/&lt;username&gt;/models/&lt;model&gt;</code></td>
+<td><code>python -m bhaskera.downloads get --kind model --repo &lt;org&gt;/&lt;model&gt; --target /scratch/&lt;project&gt;/&lt;username&gt;/models/&lt;model&gt;</code>, or <strong>Registry</strong>, <em>Download a model</em></td>
 </tr>
 <tr>
 <td>Tokenise</td>
@@ -3118,11 +3159,19 @@
 </tr>
 <tr>
 <td>Hyperparameter sweep</td>
-<td><code>python -m bhaskera.launcher.sweep plan\|submit\|report sweep.yaml</code></td>
+<td><code>bhaskera-sweep plan\|submit\|report sweep.yaml</code></td>
 </tr>
 <tr>
 <td>Check and clean a data file</td>
-<td><code>python -m bhaskera.launcher.data_tools inspect\|dedupe\|filter\|split</code></td>
+<td><code>bhaskera-data inspect\|clean\|convert\|dedupe\|filter\|split</code></td>
+</tr>
+<tr>
+<td>Evaluate on pictures, video or audio</td>
+<td><code>bhaskera-evaluate media --run &lt;run id&gt; --data val.jsonl</code></td>
+</tr>
+<tr>
+<td>Every option of every command</td>
+<td><a href="../cli/">Command Reference</a></td>
 </tr>
 </tbody>
 </table>
@@ -3130,11 +3179,12 @@
 <p>The page's links to MLflow and to each job's Ray Dashboard use addresses like <code>mlflow.localhost:8265</code>, which go through the same SSH tunnel as the page itself.</p>
 <ul>
 <li>If the page opens but <code>mlflow.localhost</code> is refused, the browser may be trying the IPv6 address (<code>::1</code>) while your tunnel listens on IPv4 only. Add a second forward to the
-  SSH command, <code>-L [::1]:8265:localhost:&lt;port&gt;</code>, or use Chrome or Firefox, which resolve <code>*.localhost</code> themselves.</li>
-<li>If MLflow itself is not running on the login node, start it with <code>bhaskera-dashboard start</code>.</li>
-<li>The ExaAI dashboard's <strong>Models</strong> and <strong>Runs</strong> sections do not need MLflow's page: they read the same files directly.
-On PARAM Rudra the module is found on every login node except login04, whose <code>MODULEPATH</code> lacks <code>/home/apps/AIStack</code> (a setup difference on that node, not an ExaAI fault). Use another login node, or add the path yourself: <code>module use /home/apps/AIStack</code>, then load it. If it is unknown elsewhere, the module cache may be out of date: <code>module --ignore_cache load bhaskera/1.0.0</code>. This also happens for a few minutes after a new version is installed, until the system refreshes its module list.</li>
+  SSH command, <code>-L [::1]:8265:&lt;home&gt;/.bhaskera/sockets/hop-&lt;port&gt;.sock</code> (the same socket path as the first <code>-L</code>), or use Chrome or Firefox, which resolve <code>*.localhost</code> themselves.</li>
+<li>If the MLflow entries are greyed out, MLflow is still starting (the page starts it in the background); wait a few seconds. Restart the page if it does not come.</li>
+<li>The ExaAI dashboard's <strong>Models</strong> and <strong>Runs</strong> sections do not need MLflow's page: they read the same files directly.</li>
 </ul>
+<h2 id="module-bhaskera-is-unknown">"module bhaskera is unknown"<a class="headerlink" href="#module-bhaskera-is-unknown" title="Permanent link">&para;</a></h2>
+<p>On PARAM Rudra the module is found on every login node except login04, whose <code>MODULEPATH</code> lacks <code>/home/apps/AIStack</code> (a setup difference on that node, not an ExaAI fault). Use another login node, or add the path yourself: <code>module use /home/apps/AIStack</code>, then load it. If it is unknown elsewhere, the module cache may be out of date: <code>module --ignore_cache load bhaskera/1.0.0</code>. This also happens for a few minutes after a new version is installed, until the system refreshes its module list.</p>
 
 
 

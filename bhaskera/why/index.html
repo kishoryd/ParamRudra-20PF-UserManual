@@ -2889,7 +2889,7 @@
 <h2 id="introduction">Introduction<a class="headerlink" href="#introduction" title="Permanent link">&para;</a></h2>
 <p>Fine-tuning a large language model on many GPU nodes usually means writing your own launch scripts,
 choosing a parallelism strategy by trial and error, and finding out about memory limits after the job
-has waited in the queue. ExaAI packages all of that for PARAM Rudra: you pick a recipe, give it your
+has waited in the queue. ExaAI packages all of that for Slurm GPU clusters (it started on PARAM Rudra): you pick a recipe, give it your
 data and a node count, and it runs. Every recipe in this guide has been run on PARAM Rudra, and the
 numbers below come from those runs.</p>
 <h2 id="what-you-get">What You Get<a class="headerlink" href="#what-you-get" title="Permanent link">&para;</a></h2>
@@ -2902,8 +2902,17 @@ numbers below come from those runs.</p>
 <li><strong>A check before the job is queued.</strong> <code>submit.sh</code> runs a preflight on the login node in seconds. It checks
   the model files, libraries and data, and estimates GPU memory to about 15% of the measured peak, so a job
   that cannot fit is rejected before it waits in the queue.</li>
-<li><strong>One file per run.</strong> A recipe holds the model, the data and the strategy. Recipes for eight model and
-  strategy combinations are included; change two paths and submit.</li>
+<li><strong>One file per run.</strong> A recipe holds the model, the data and the strategy. 24 tested recipes for five models
+  (14B to 235B) and every strategy are included, plus starters for text and multimodal models; change two paths and submit.</li>
+<li><strong>Pictures, video, audio and image classes.</strong> Qwen3-VL and Qwen2.5-Omni learn from images, clips and speech next to text,
+  and ViT, DeiT and DINOv2 classifiers train on labelled pictures, with the same strategies. Qwen3-VL-8B keeps a flat 1.8 s step
+  from 5 to 128 nodes (see <a href="../benchmarks/#multimodal-models-pictures-video-audio-and-image-classes">Benchmarks</a>).</li>
+<li><strong>Everything after training.</strong> Chat with the tuned model (Ray Serve, vLLM or SGLang, on one node or several), benchmark it against
+  its base model, have a stronger model judge it, save it under a name in the registry, and export a merged Hugging Face folder.</li>
+<li><strong>Jobs that look after themselves.</strong> A checkpoint every 500 steps, <strong>Resume</strong> for a stopped run, an automatic restart away from a
+  faulty node, a node check before training and a plain-words summary when a job fails.</li>
+<li><strong>One web page for all of it.</strong> The <a href="../homepage/">ExaAI Dashboard</a> creates recipes, starts and watches jobs, and opens MLflow and the
+  Ray Dashboard; it is private to you, also on a shared login node. Every action is also a <a href="../cli/">terminal command</a>.</li>
 </ul>
 <h2 id="measured-benefits">Measured Benefits<a class="headerlink" href="#measured-benefits" title="Permanent link">&para;</a></h2>
 <h3 id="what-each-optimisation-saves">What each optimisation saves<a class="headerlink" href="#what-each-optimisation-saves" title="Permanent link">&para;</a></h3>
@@ -3078,15 +3087,23 @@ starting and coordinating the processes across nodes.</p>
 </tr>
 <tr>
 <td><strong>Model</strong></td>
-<td>Any Hugging Face causal language model; ExaAI inspects it to find its layers, experts, routers and LoRA targets, so no model-specific code is needed</td>
+<td>Any Hugging Face causal language model, image-text model (Qwen3-VL, Qwen2.5-Omni) or image classifier; ExaAI inspects it to find its layers, experts, routers and LoRA targets, so no model-specific code is needed</td>
 </tr>
 <tr>
 <td><strong>Parallelism</strong></td>
-<td>QLoRA + DDP, DDP, Pipeline (1F1B / GPipe), FSDP2 and HSDP, chosen with one line in the recipe</td>
+<td>QLoRA + DDP, DDP, Pipeline (1F1B / GPipe), FSDP2 and HSDP, chosen with one line in the recipe; expert parallelism for mixture-of-experts models and context parallelism for very long sequences on top of DDP</td>
 </tr>
 <tr>
 <td><strong>Training loop</strong></td>
-<td>LoRA training with evaluation (loss and next-token accuracy), MoE load-balancing losses, checkpoints, and one metrics line per step</td>
+<td>LoRA or full fine-tuning with evaluation (loss and next-token accuracy), MoE load-balancing losses, checkpoints, and one metrics line per step</td>
+</tr>
+<tr>
+<td><strong>After training</strong></td>
+<td>Chat servers (Ray Serve, vLLM, SGLang), benchmarks (lm-evaluation-harness, and <code>evaluate media</code> for pictures, video and audio), judge, registry, export</td>
+</tr>
+<tr>
+<td><strong>Dashboard and tracking</strong></td>
+<td>One private web page on the login node, MLflow for every run, the Ray Dashboard and GPU charts of running jobs</td>
 </tr>
 </tbody>
 </table>
@@ -3096,9 +3113,9 @@ starting and coordinating the processes across nodes.</p>
   to their own data without writing distributed-training code.</li>
 <li><strong>Teams with large models</strong>: 70 B–235 B models on 8–128 nodes, with tables showing how long each
   takes before you submit.</li>
-<li><strong>Anyone new to PARAM Rudra</strong>: the job scripts handle Ray, NCCL, InfiniBand and partition limits.</li>
+<li><strong>Anyone new to the cluster</strong>: the job scripts handle Ray, NCCL, InfiniBand and partition limits, and the dashboard needs no terminal at all.</li>
 </ul>
-<p>Start with <a href="../installation/">Installation</a> and the <a href="../workflow/">End-to-end Example</a>.</p>
+<p>Start with <a href="../start-here/">Start Here</a> and the <a href="../workflow/">End-to-end Example</a>; <a href="../installation/">Installation</a> is only needed for your own copy.</p>
 
 
 

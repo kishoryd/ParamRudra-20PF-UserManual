@@ -3368,8 +3368,8 @@ that strategy on 80 GB GPUs.</p>
 <ul>
 <li><strong>Qwen3-VL and Qwen2.5-Omni</strong> train a LoRA adapter (rank 16) on the language model with the encoders frozen, the starter configs in
   <code>configs/multimodal/</code>, sequence length 2,048 and 2 rows per GPU. Pictures are capped at 1 megapixel; video at 2 frames per second and 16 frames.</li>
-<li><strong>Image classifiers</strong> (ViT, DINOv2) are full fine-tunes on Food-101 pictures at 224 × 224, with 128 (ViT-B), 64 (ViT-L) or 32 (ViT-H, DINOv2)
-  pictures per GPU.</li>
+<li><strong>Image classifiers</strong> (ViT, DINOv2) are full fine-tunes on Food-101 pictures at 224 × 224, with a fixed number of pictures per GPU for each model;
+  pictures per second are measured, not worked out from the batch size.</li>
 <li>Tokens per second and step time are the median of steps 4 to 10; startup is excluded. MFU counts the language model and the encoder.</li>
 <li>The 32, 64 and 128 node runs for every model except Qwen3-VL-8B are queued; this page is updated when they finish.</li>
 </ul>
@@ -3479,10 +3479,10 @@ that strategy on 80 GB GPUs.</p>
 <tr>
 <td>Image classes</td>
 <td>DINOv2-giant (1.1B)</td>
-<td>–</td>
+<td>390.8k tok/s · 1.12 s · 85 % · 22 GiB</td>
 <td>233.9k tok/s · 1.87 s · 51 % · –</td>
 <td>209.8k tok/s · 2.09 s · 46 % · –</td>
-<td>FSDP2</td>
+<td>DDP</td>
 </tr>
 </tbody>
 </table>
@@ -3595,9 +3595,9 @@ that strategy on 80 GB GPUs.</p>
 <td>Image classes</td>
 <td>ViT-Base (86M)</td>
 <td>DDP</td>
-<td>2,207/s (0.58 s)</td>
-<td>3,531/s (0.58 s)</td>
-<td>12,412/s (0.33 s)</td>
+<td>2,225/s (0.58 s)</td>
+<td>3,513/s (0.58 s)</td>
+<td>12,345/s (0.33 s) *</td>
 <td>–</td>
 <td>–</td>
 <td>–</td>
@@ -3606,9 +3606,9 @@ that strategy on 80 GB GPUs.</p>
 <td>Image classes</td>
 <td>ViT-Large (304M)</td>
 <td>DDP</td>
-<td>1,939/s (0.33 s)</td>
-<td>2,926/s (0.35 s)</td>
-<td>2,111/s (0.97 s) *</td>
+<td>1,914/s (0.33 s)</td>
+<td>2,944/s (0.35 s)</td>
+<td>2,106/s (0.97 s) *</td>
 <td>–</td>
 <td>–</td>
 <td>–</td>
@@ -3617,9 +3617,9 @@ that strategy on 80 GB GPUs.</p>
 <td>Image classes</td>
 <td>ViT-Huge (632M)</td>
 <td>DDP</td>
-<td>516/s (0.62 s)</td>
-<td>788/s (0.65 s)</td>
-<td>517/s (1.98 s) *</td>
+<td>512/s (0.62 s)</td>
+<td>786/s (0.65 s)</td>
+<td>518/s (1.98 s) *</td>
 <td>–</td>
 <td>–</td>
 <td>–</td>
@@ -3628,24 +3628,24 @@ that strategy on 80 GB GPUs.</p>
 <td>Image classes</td>
 <td>DINOv2-giant (1.1B)</td>
 <td>DDP</td>
-<td>–</td>
-<td>–</td>
-<td>522/s (1.96 s)</td>
+<td>1,521/s (1.12 s)</td>
+<td>1,465/s (1.86 s) *</td>
+<td>2,783/s (1.96 s)</td>
 <td>–</td>
 <td>–</td>
 <td>–</td>
 </tr>
 </tbody>
 </table>
-<p>* the step time rose at this node count; not yet explained (data loading is suspected).</p>
+<p>* the step time changed a lot at this node count (slower, or for ViT-Base at 16 nodes faster); not yet explained. Data loading is the main suspect.</p>
 <ul>
 <li><strong>DDP is the fastest for every multimodal model that fits on one GPU</strong>, as for text: 2 to 4 times FSDP2, because only the small adapter's gradients
   cross the network. FSDP2 and HSDP use less memory per GPU (Qwen3-VL-32B: 27 GiB instead of 78 GiB) and are the choice when DDP runs out of memory.</li>
 <li><strong>Step time stays flat as nodes are added</strong>, so the work done grows with the nodes: Qwen3-VL-8B goes from 11 to 280 pictures per second between
   5 and 128 nodes with the step time unchanged at 1.8 s (153,000 tokens per second at 128 nodes).</li>
 <li><strong>The mixture-of-experts model (Qwen3-VL-30B-A3B) scales poorly</strong> with every strategy here (MFU about 1 %); for it, use fewer nodes.</li>
-<li><strong>DINOv2-giant does not run under DDP on 5 nodes in this table</strong> because the first runs failed before a fix (a parameter the classifier never uses
-  stopped DDP); the reruns are queued.</li>
+<li><strong>DINOv2-giant under DDP</strong> needed a fix first (a part of the model the classifier never uses stopped DDP); the numbers above are from after it.
+  The 85 % MFU of its 5-node DDP run is higher than an A100 normally reaches, so treat that one figure with care until it is repeated.</li>
 </ul>
 
 

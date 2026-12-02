@@ -1229,7 +1229,7 @@
   <a href="#context-parallelism-long-sequences-ddp-experimental" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Context parallelism (long sequences, DDP) — experimental
+        Context parallelism (long sequences, DDP), experimental
       
     </span>
   </a>
@@ -2670,7 +2670,7 @@
   <a href="#context-parallelism-long-sequences-ddp-experimental" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Context parallelism (long sequences, DDP) — experimental
+        Context parallelism (long sequences, DDP), experimental
       
     </span>
   </a>
@@ -2842,7 +2842,7 @@ drops at 128 nodes (MFU 5–7%).</p>
 </tbody>
 </table>
 <p>On two nodes (four GPUs, groups of two) the same run reached about 1,600 tokens per second. Checkpoints, evaluation and resuming work with it. The benchmark tables in this guide used Pipeline for the mixture-of-experts models; expert parallelism was not part of them, so compare the two on your own model.</p>
-<h2 id="context-parallelism-long-sequences-ddp-experimental">Context parallelism (long sequences, DDP) — experimental<a class="headerlink" href="#context-parallelism-long-sequences-ddp-experimental" title="Permanent link">&para;</a></h2>
+<h2 id="context-parallelism-long-sequences-ddp-experimental">Context parallelism (long sequences, DDP), experimental<a class="headerlink" href="#context-parallelism-long-sequences-ddp-experimental" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">model</span><span class="p">:</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">attn_impl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sdpa</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nt">training</span><span class="p">:</span>
@@ -2877,7 +2877,10 @@ drops at 128 nodes (MFU 5–7%).</p>
 </tr>
 </tbody>
 </table>
-<p>So it saves about a quarter of the memory here and costs about four times the speed per token. Use it only for sequences that do not fit without it (32,000 tokens and longer); where they fit, plain DDP is faster. Sequences that long, and evaluation with it, have not been tested yet.</p>
+<p>So it saves about a quarter of the memory here and costs about four times the speed per token. Use it only for sequences that do not fit without it; where they fit, plain DDP is faster.</p>
+<p>The loss is worked out in pieces of 4,096 tokens, so the table of scores over the whole vocabulary is never held for the full sequence at once.
+With that, Qwen3-14B LoRA at <strong>32,768 tokens</strong> with <code>context_parallel: 2</code> trained 10 steps at 42.7 GB per GPU (it needed 67.7 GB before
+the change). Results at 64,000 tokens, and evaluation with context parallelism, are still to come.</p>
 
 
 

@@ -1076,6 +1076,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#every-command-start-to-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every command, start to end
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#input" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1188,10 +1199,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#sample-slurm-script_1" class="md-nav__link">
+  <a href="#what-the-job-does" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sample SLURM script
+        What the job does
       
     </span>
   </a>
@@ -1274,6 +1285,17 @@
     <span class="md-ellipsis">
       
         Step 9: Save the Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-10-use-it-elsewhere" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 10: Use It Elsewhere
       
     </span>
   </a>
@@ -2861,6 +2883,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#every-command-start-to-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every command, start to end
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#input" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2973,10 +3006,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#sample-slurm-script_1" class="md-nav__link">
+  <a href="#what-the-job-does" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sample SLURM script
+        What the job does
       
     </span>
   </a>
@@ -3065,6 +3098,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#step-10-use-it-elsewhere" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 10: Use It Elsewhere
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3127,18 +3171,89 @@ count change (see <a href="../recipes/">Recipes</a>).</p>
 <li>Evaluate it on your own questions</li>
 <li>Benchmark it against the base model</li>
 <li>Save it under a name (register)</li>
+<li>Use it elsewhere (export, serve for many users)</li>
 </ol>
+<h2 id="every-command-start-to-end">Every command, start to end<a class="headerlink" href="#every-command-start-to-end" title="Permanent link">&para;</a></h2>
+<p>The whole run as one list, in the order you type it. Each step is explained in the sections below. <code>&lt;project&gt;/&lt;username&gt;</code> is your
+<code>/scratch</code> folder; <code>&lt;id&gt;</code> is a Slurm job number that <code>submit.sh</code> prints; <code>&lt;run id&gt;</code> is the MLflow run id that the training log prints.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 0. Log in, load ExaAI, make the run folder (once)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">4422</span><span class="w"> </span>&lt;user&gt;@paramrudra.cdacb.in<span class="w">                      </span><span class="c1"># land on a login node with internet (login01, 02, 03 or 05) for step 1</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>module<span class="w"> </span>load<span class="w"> </span>bhaskera/1.0.0
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">W</span><span class="o">=</span>/scratch/&lt;project&gt;/&lt;username&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$W</span>/bhaskera-runs<span class="w"> </span><span class="nv">$W</span>/models<span class="w"> </span><span class="nv">$W</span>/data<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span><span class="nv">$BHASKERA_KIT</span>/.<span class="w"> </span><span class="nv">$W</span>/bhaskera-runs/
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$W</span>/bhaskera-runs
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 1. The model (login node; gated models need: python -m bhaskera.downloads get ... after signing in, see Downloads)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.downloads<span class="w"> </span>get<span class="w"> </span>--kind<span class="w"> </span>model<span class="w"> </span>--repo<span class="w"> </span>Qwen/Qwen3-14B<span class="w"> </span>--target<span class="w"> </span><span class="nv">$W</span>/models/Qwen3-14B
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># 2. The data: check it, clean it, split off a validation part</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>bhaskera-data<span class="w"> </span>inspect<span class="w"> </span><span class="nv">$W</span>/data/raw.jsonl<span class="w"> </span>--format<span class="w"> </span>chatml<span class="w"> </span>--seq-len<span class="w"> </span><span class="m">4096</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>bhaskera-data<span class="w"> </span>clean<span class="w">   </span><span class="nv">$W</span>/data/raw.jsonl<span class="w"> </span><span class="nv">$W</span>/data/clean.jsonl<span class="w"> </span>--format<span class="w"> </span>chatml<span class="w"> </span>--mask-pii<span class="w"> </span>--max-tokens<span class="w"> </span><span class="m">4096</span><span class="w"> </span>--tokenizer<span class="w"> </span><span class="nv">$W</span>/models/Qwen3-14B
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>bhaskera-data<span class="w"> </span>split<span class="w">   </span><span class="nv">$W</span>/data/clean.jsonl<span class="w"> </span>--val-fraction<span class="w"> </span><span class="m">0</span>.02<span class="w"> </span>--train-out<span class="w"> </span><span class="nv">$W</span>/data/train.jsonl<span class="w"> </span>--val-out<span class="w"> </span><span class="nv">$W</span>/data/val.jsonl
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 3. Tokenise (one CPU job, once per model and dataset)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">"s#/scratch/&lt;project&gt;/&lt;username&gt;#</span><span class="nv">$W</span><span class="s2">#g"</span><span class="w"> </span>recipes/tokenize-chatml.yaml<span class="w">    </span><span class="c1"># your folder in place of the placeholder</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>./submit.sh<span class="w"> </span>tokenize<span class="w"> </span>recipes/tokenize-chatml.yaml<span class="w">           </span><span class="c1"># -&gt; submitted job &lt;id&gt;</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>squeue<span class="w"> </span>-u<span class="w"> </span><span class="nv">$USER</span><span class="w">                                             </span><span class="c1"># wait until it is gone</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>grep<span class="w"> </span>-a<span class="w"> </span><span class="s2">"tokenized_path"</span><span class="w"> </span>logs/bhaskera-tokenize_&lt;id&gt;.out<span class="w">    </span><span class="c1"># the two cache paths for the recipe</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># 4. The recipe: copy, fill in your folder and the two cache paths</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>cp<span class="w"> </span>recipes/qwen3-14b-qlora.yaml<span class="w"> </span>recipes/my-run.yaml
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">"s#/scratch/&lt;project&gt;/&lt;username&gt;#</span><span class="nv">$W</span><span class="s2">#g; s#run_name: qwen3-14b-qlora#run_name: my-run#; s#checkpoints/qwen3-14b-qlora#checkpoints/my-run#"</span><span class="w"> </span>recipes/my-run.yaml
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>nano<span class="w"> </span>recipes/my-run.yaml<span class="w">                                    </span><span class="c1"># tokenized_path and val_tokenized_path: the two paths from step 3</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="c1"># 5. First run: 10 steps, check first, then submit</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="nv">DRY_RUN</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>./submit.sh<span class="w"> </span>recipes/my-run.yaml<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">1</span><span class="w">               </span><span class="c1"># every check, nothing submitted</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>./submit.sh<span class="w"> </span>recipes/my-run.yaml<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">1</span><span class="w">                         </span><span class="c1"># -&gt; submitted job &lt;id&gt;</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>tail<span class="w"> </span>-f<span class="w"> </span>logs/my-run_&lt;id&gt;.out<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>--line-buffered<span class="w"> </span>-E<span class="w"> </span><span class="s1">'\[step|eval|run id|exit code'</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>grep<span class="w"> </span>-a<span class="w"> </span><span class="s2">"MLflow run id"</span><span class="w"> </span>logs/my-run_&lt;id&gt;.out<span class="w">                </span><span class="c1"># === MLflow run id: &lt;run id&gt; (run name: my-run) ===</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="c1"># 6. Full run: set max_steps from the speed of the first run, then submit with the hours it needs</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>nano<span class="w"> </span>recipes/my-run.yaml<span class="w">                                    </span><span class="c1"># training.max_steps = tokens / (tok/s x step_s)</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>./submit.sh<span class="w"> </span>recipes/my-run.yaml<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">20</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>./submit.sh<span class="w"> </span>resume<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w">                           </span><span class="c1"># only if it stopped (time limit, fault): continues from the last checkpoint</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="c1"># 7. Watch it (on your laptop; the command comes from the login node)</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>bhaskera-dashboard<span class="w"> </span>ray<span class="w"> </span>--info<span class="w">                               </span><span class="c1"># login node: prints the one ssh command for your laptop</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="c1">#   laptop: run the printed command, open http://localhost:8265 (jobs, MLflow, Ray Dashboard)</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="c1"># 8. Chat with the trained model</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w">                            </span><span class="c1"># -&gt; submitted job &lt;id&gt;</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>grep<span class="w"> </span>-a<span class="w"> </span><span class="s2">"serving on"</span><span class="w"> </span>logs/bhaskera-serve_&lt;id&gt;.out<span class="w">           </span><span class="c1"># === serving on &lt;node&gt;:&lt;port&gt; ===</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>ssh<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span>&lt;port&gt;:localhost:&lt;port&gt;<span class="w"> </span>&lt;node&gt;<span class="w"> </span><span class="p">&amp;</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:&lt;port&gt;/v1/chat/completions<span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="w">     </span>-d<span class="w"> </span><span class="s1">'{"messages": [{"role": "user", "content": "What is HPC?"}], "max_tokens": 200}'</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>scancel<span class="w"> </span>&lt;id&gt;<span class="w">                                                </span><span class="c1"># stop the chat server, free the node</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>
+<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="c1"># 9. Test it on your own questions</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>init-task<span class="w"> </span>--name<span class="w"> </span>my_test<span class="w"> </span>--data<span class="w"> </span><span class="nv">$W</span>/data/my_questions.jsonl
+<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--tasks<span class="w"> </span>my_test<span class="w"> </span>--save-samples<span class="w"> </span>--out<span class="w"> </span>my_test.json
+<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>review<span class="w"> </span>my_test_samples<span class="w"> </span><span class="c1"># fixed, broken, still wrong, still right</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>
+<a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a><span class="c1"># 10. Benchmark it against the base model (prepare once, on a login node with internet)</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>prepare<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag
+<a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w"> </span>--out<span class="w"> </span>bench.json
+<a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>show<span class="w"> </span>bench.json
+<a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>
+<a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a><span class="c1"># 11. Save it under a name</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.register<span class="w"> </span>add<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--name<span class="w"> </span>my-assistant<span class="w"> </span>--alias<span class="w"> </span>champion<span class="w"> </span>--note<span class="w"> </span><span class="s2">"first full run"</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.register<span class="w"> </span>list
+<a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>
+<a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a><span class="c1"># 12. Use it elsewhere</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>./submit.sh<span class="w"> </span>tool<span class="w"> </span><span class="nb">export</span><span class="w"> </span>merge<span class="w"> </span>--run<span class="w"> </span>my-assistant@champion<span class="w"> </span>--out<span class="w"> </span>exports/my-assistant
+<a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>my-assistant@champion<span class="w"> </span>--engine<span class="w"> </span>vllm<span class="w"> </span><span class="c1"># many users at once</span>
+</code></pre></div>
 <h2 id="input">Input<a class="headerlink" href="#input" title="Permanent link">&para;</a></h2>
 <h3 id="run-folder">Run folder<a class="headerlink" href="#run-folder" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$<span class="w"> </span>module<span class="w"> </span>load<span class="w"> </span>bhaskera/1.0.0
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>$<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span><span class="nv">$BHASKERA_KIT</span>/.<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs/
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>$<span class="w"> </span>module<span class="w"> </span>load<span class="w"> </span>bhaskera/1.0.0
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>$<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span><span class="nv">$BHASKERA_KIT</span>/.<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs/
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs
 </code></pre></div>
-<p>Jobs are charged to your login name, which is your Slurm account on PARAM Rudra, so there is nothing to set. If you work under another account, <code>export SLURM_ACCOUNT=&lt;account&gt;</code> first.
+<p>Jobs are charged to your Slurm account, which ExaAI looks up (your login name if it is one of your accounts, otherwise your default one). To use another, <code>export SLURM_ACCOUNT=&lt;account&gt;</code> first.
 The run folder holds recipes, logs and checkpoints (large for big models), so a folder on <code>/scratch</code> is the usual choice. If you make none, the dashboard creates <code>~/bhaskera-runs</code> from the shared kit the first time it starts.</p>
 <h3 id="model">Model<a class="headerlink" href="#model" title="Permanent link">&para;</a></h3>
 <p>Compute nodes have no internet access, so download the model on a <strong>login node</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>$<span class="w"> </span>huggingface-cli<span class="w"> </span>download<span class="w"> </span>Qwen/Qwen3-14B<span class="w"> </span>--local-dir<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/models/Qwen3-14B
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>$<span class="w"> </span>huggingface-cli<span class="w"> </span>download<span class="w"> </span>Qwen/Qwen3-14B<span class="w"> </span>--local-dir<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/models/Qwen3-14B
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -3147,11 +3262,11 @@ The run folder holds recipes, logs and checkpoints (large for big models), so a 
 </div>
 <h3 id="training-data">Training data<a class="headerlink" href="#training-data" title="Permanent link">&para;</a></h3>
 <p>One conversation per line in a JSONL file, in ChatML form:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span><span class="nt">"messages"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user"</span><span class="p">,</span><span class="w"> </span><span class="nt">"content"</span><span class="p">:</span><span class="w"> </span><span class="s2">"What is HPC?"</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"assistant"</span><span class="p">,</span><span class="w"> </span><span class="nt">"content"</span><span class="p">:</span><span class="w"> </span><span class="s2">"High-performance computing is ..."</span><span class="p">}]}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span><span class="nt">"messages"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user"</span><span class="p">,</span><span class="w"> </span><span class="nt">"content"</span><span class="p">:</span><span class="w"> </span><span class="s2">"What is HPC?"</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"assistant"</span><span class="p">,</span><span class="w"> </span><span class="nt">"content"</span><span class="p">:</span><span class="w"> </span><span class="s2">"High-performance computing is ..."</span><span class="p">}]}</span>
 </code></pre></div>
 <p>Put a separate validation file next to it (a few hundred to a few thousand conversations):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/scratch/&lt;project&gt;/&lt;username&gt;/data/train.jsonl
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>/scratch/&lt;project&gt;/&lt;username&gt;/data/val.jsonl
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/scratch/&lt;project&gt;/&lt;username&gt;/data/train.jsonl
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/scratch/&lt;project&gt;/&lt;username&gt;/data/val.jsonl
 </code></pre></div>
 <p><code>alpaca</code> (<code>instruction</code>, <code>input</code>, <code>output</code>), <code>sharegpt</code> (<code>conversations</code> with <code>from</code> / <code>value</code>) and <code>prompt_completion</code> (<code>prompt</code>, <code>completion</code>) files
 also work: set <code>data.format</code> in the tokenize recipe.</p>
@@ -3159,122 +3274,86 @@ also work: set <code>data.format</code> in the tokenize recipe.</p>
 <p>Tokenising turns text into the numbers the model reads. It is done once; every training run reuses
 the result. In <code>recipes/tokenize-chatml.yaml</code>, replace <code>&lt;project&gt;/&lt;username&gt;</code> and set <code>model.name</code> to the
 model you will train, then submit:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>tokenize<span class="w"> </span>recipes/tokenize-chatml.yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>tokenize<span class="w"> </span>recipes/tokenize-chatml.yaml
 </code></pre></div>
 <h3 id="sample-slurm-script">Sample SLURM script<a class="headerlink" href="#sample-slurm-script" title="Permanent link">&para;</a></h3>
 <p><code>submit.sh</code> runs <code>tokenize.sbatch</code> on one CPU node of the <code>debug</code> partition:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1">#SBATCH --job-name=bhaskera-tokenize</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1">#SBATCH --partition=debug</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1">#SBATCH --nodes=1</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1">#SBATCH --cpus-per-task=48</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">#SBATCH --exclusive</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1">#SBATCH --mem=180G                     # debug partition maximum per node</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1">#SBATCH --time=01:00:00</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1">#SBATCH --output=logs/%x_%j.out</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nb">set</span><span class="w"> </span>-uo<span class="w"> </span>pipefail
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="nv">CONFIG</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">1</span><span class="p">:?usage: sbatch tokenize.sbatch &lt;tokenize-config.yaml&gt;</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BHASKERA_DIR</span><span class="p">:?export BHASKERA_DIR=/scratch/&lt;project&gt;/&lt;username&gt;/ExaAI before submitting</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="nb">export</span><span class="w"> </span><span class="nv">HF_HUB_OFFLINE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">HF_DATASETS_OFFLINE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">TRANSFORMERS_OFFLINE</span><span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BHASKERA_DIR</span><span class="s2">/bhaskera-activate.sh"</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="nb">export</span><span class="w"> </span><span class="nv">RAY_TMPDIR</span><span class="o">=</span><span class="s2">"/tmp/ray_</span><span class="si">${</span><span class="nv">SLURM_JOB_ID</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.tokenize<span class="w"> </span>--config<span class="w"> </span><span class="s2">"</span><span class="nv">$CONFIG</span><span class="s2">"</span><span class="w"> </span>--split<span class="w"> </span>both
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== tokenize exit code: </span><span class="nv">$?</span><span class="s2"> ==="</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1">#SBATCH --job-name=bhaskera-tokenize</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1">#SBATCH --partition=debug</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">#SBATCH --nodes=1</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1">#SBATCH --cpus-per-task=48</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1">#SBATCH --exclusive</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1">#SBATCH --mem=180G                     # debug partition maximum per node</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1">#SBATCH --time=01:00:00</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1">#SBATCH --output=logs/%x_%j.out</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nb">set</span><span class="w"> </span>-uo<span class="w"> </span>pipefail
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nv">CONFIG</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">1</span><span class="p">:?usage: sbatch tokenize.sbatch &lt;tokenize-config.yaml&gt;</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BHASKERA_DIR</span><span class="p">:?export BHASKERA_DIR=/scratch/&lt;project&gt;/&lt;username&gt;/ExaAI before submitting</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="nb">export</span><span class="w"> </span><span class="nv">HF_HUB_OFFLINE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">HF_DATASETS_OFFLINE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">TRANSFORMERS_OFFLINE</span><span class="o">=</span><span class="m">1</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BHASKERA_DIR</span><span class="s2">/bhaskera-activate.sh"</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">export</span><span class="w"> </span><span class="nv">RAY_TMPDIR</span><span class="o">=</span><span class="s2">"/tmp/ray_</span><span class="si">${</span><span class="nv">SLURM_JOB_ID</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.tokenize<span class="w"> </span>--config<span class="w"> </span><span class="s2">"</span><span class="nv">$CONFIG</span><span class="s2">"</span><span class="w"> </span>--split<span class="w"> </span>both
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== tokenize exit code: </span><span class="nv">$?</span><span class="s2"> ==="</span>
 </code></pre></div>
 <h3 id="expected-output">Expected Output<a class="headerlink" href="#expected-output" title="Permanent link">&para;</a></h3>
 <p>The end of <code>logs/bhaskera-tokenize_&lt;jobid&gt;.out</code> (3,000 conversations took under 4 minutes):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>║   [train] /scratch/&lt;project&gt;/&lt;username&gt;/cache/local_train_d9cc22aaa7a4fdb4
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>║   [val] /scratch/&lt;project&gt;/&lt;username&gt;/cache/local_val_eb6d6d3703815f3c
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>║
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>║ Paste this into your training config:
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>║
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>║ data:
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>║   name: "local"
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>║   seq_len: 4096
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>║   format: "chatml"
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>║   tokenized_path: "/scratch/&lt;project&gt;/&lt;username&gt;/cache/local_train_d9cc22aaa7a4fdb4"
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>║   val_tokenized_path: "/scratch/&lt;project&gt;/&lt;username&gt;/cache/local_val_eb6d6d3703815f3c"
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>╚══════════════════════════════════════════════════════════════════════════════╝
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>=== tokenize exit code: 0 ===
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>║   [train] /scratch/&lt;project&gt;/&lt;username&gt;/cache/local_train_d9cc22aaa7a4fdb4
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>║   [val] /scratch/&lt;project&gt;/&lt;username&gt;/cache/local_val_eb6d6d3703815f3c
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>║
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>║ Paste this into your training config:
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>║
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>║ data:
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>║   name: "local"
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>║   seq_len: 4096
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>║   format: "chatml"
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>║   tokenized_path: "/scratch/&lt;project&gt;/&lt;username&gt;/cache/local_train_d9cc22aaa7a4fdb4"
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>║   val_tokenized_path: "/scratch/&lt;project&gt;/&lt;username&gt;/cache/local_val_eb6d6d3703815f3c"
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>╚══════════════════════════════════════════════════════════════════════════════╝
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>=== tokenize exit code: 0 ===
 </code></pre></div>
 <h2 id="step-2-edit-the-recipe">Step 2: Edit the Recipe<a class="headerlink" href="#step-2-edit-the-recipe" title="Permanent link">&para;</a></h2>
 <p>Open <code>recipes/qwen3-14b-qlora.yaml</code>, replace <code>&lt;project&gt;/&lt;username&gt;</code>, and paste the two paths:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">model</span><span class="p">:</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/scratch/&lt;project&gt;/&lt;username&gt;/models/Qwen3-14B</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nt">data</span><span class="p">:</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nt">tokenized_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/scratch/&lt;project&gt;/&lt;username&gt;/cache/local_train_d9cc22aaa7a4fdb4</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nt">val_tokenized_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/scratch/&lt;project&gt;/&lt;username&gt;/cache/local_val_eb6d6d3703815f3c</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">model</span><span class="p">:</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/scratch/&lt;project&gt;/&lt;username&gt;/models/Qwen3-14B</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nt">data</span><span class="p">:</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">tokenized_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/scratch/&lt;project&gt;/&lt;username&gt;/cache/local_train_d9cc22aaa7a4fdb4</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="nt">val_tokenized_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/scratch/&lt;project&gt;/&lt;username&gt;/cache/local_val_eb6d6d3703815f3c</span>
 </code></pre></div>
 <h2 id="step-3-first-run-10-steps">Step 3: First Run (10 steps)<a class="headerlink" href="#step-3-first-run-10-steps" title="Permanent link">&para;</a></h2>
 <p>The recipe runs 10 steps. Submit it on 8 nodes with a 1-hour limit:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>recipes/qwen3-14b-qlora.yaml<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>recipes/qwen3-14b-qlora.yaml<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">1</span>
 </code></pre></div>
 <p><code>submit.sh</code> first checks the recipe on the login node (model files, libraries, data, and whether it fits
 in GPU memory), then picks the partition and submits:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>== preflight (login node, a few seconds) ==
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Preflight: recipes/qwen3-14b-qlora.yaml
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>[PASS] model weights              8 safetensors file(s) in /scratch/&lt;project&gt;/&lt;username&gt;/models/Qwen3-14B
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>[PASS] tokenizer                  Qwen2TokenizerFast, vocab 151669
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>[PASS] flash-attn                 2.7.3 imports against this torch
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>[PASS] liger-kernel               imports
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>[PASS] tokenized_path             1 parquet file(s), seq_len/model match
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>[PASS] val_tokenized_path         1 parquet file(s), seq_len/model match
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>[INFO] weights                    9.9 GB in 4-bit NF4 (QLoRA) (40 layers, ~0.17 GB per layer unit)
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>[PASS] est. per-GPU @ 16 GPUs     17.6 GiB of 80.0 GiB
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>[PASS] min GPUs (DDP)             any count (full replica fits)
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>RESULT: OK
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>submitted job &lt;jobid&gt;: qwen3-14b-qlora on 8 nodes (16 GPUs), gpu-small, 1 h
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>follow it:  tail -f logs/qwen3-14b-qlora_&lt;jobid&gt;.out | grep --line-buffered -E '\[step|eval|exit code'
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>== preflight (login node, a few seconds) ==
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Preflight: recipes/qwen3-14b-qlora.yaml
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>[PASS] model weights              8 safetensors file(s) in /scratch/&lt;project&gt;/&lt;username&gt;/models/Qwen3-14B
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>[PASS] tokenizer                  Qwen2TokenizerFast, vocab 151669
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>[PASS] flash-attn                 2.7.3 imports against this torch
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>[PASS] liger-kernel               imports
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>[PASS] tokenized_path             1 parquet file(s), seq_len/model match
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>[PASS] val_tokenized_path         1 parquet file(s), seq_len/model match
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>[INFO] weights                    9.9 GB in 4-bit NF4 (QLoRA) (40 layers, ~0.17 GB per layer unit)
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>[PASS] est. per-GPU @ 16 GPUs     17.6 GiB of 80.0 GiB
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>[PASS] min GPUs (DDP)             any count (full replica fits)
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>RESULT: OK
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>submitted job &lt;jobid&gt;: qwen3-14b-qlora on 8 nodes (16 GPUs), gpu-small, 1 h
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>follow it:  tail -f logs/qwen3-14b-qlora_&lt;jobid&gt;.out | grep --line-buffered -E '\[step|eval|exit code'
 </code></pre></div>
-<h3 id="sample-slurm-script_1">Sample SLURM script<a class="headerlink" href="#sample-slurm-script_1" title="Permanent link">&para;</a></h3>
-<p><code>train.sbatch</code> starts a Ray cluster across all nodes of the job over InfiniBand and one training worker
-per GPU:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1">#SBATCH --job-name=bhaskera</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1">#SBATCH --ntasks-per-node=1</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1">#SBATCH --gres=gpu:2</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1">#SBATCH --cpus-per-task=48</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1">#SBATCH --exclusive</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1">#SBATCH --mem=170G                     # host RAM per node; the GPU partitions default to only 20 GB</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1">#SBATCH --output=logs/%x_%j.out</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="nb">set</span><span class="w"> </span>-uo<span class="w"> </span>pipefail
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="nv">CONFIG</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">1</span><span class="p">:?usage: sbatch train.sbatch &lt;config.yaml&gt;</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BHASKERA_DIR</span><span class="p">:?export BHASKERA_DIR=/scratch/&lt;project&gt;/&lt;username&gt;/ExaAI before submitting</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="nb">export</span><span class="w"> </span><span class="nv">HF_HUB_OFFLINE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">HF_DATASETS_OFFLINE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">TRANSFORMERS_OFFLINE</span><span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="nb">export</span><span class="w"> </span><span class="nv">MLFLOW_ALLOW_FILE_STORE</span><span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BHASKERA_DIR</span><span class="s2">/bhaskera-activate.sh"</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NCCL_SOCKET_IFNAME</span><span class="o">=</span>ib0<span class="w"> </span><span class="nv">NCCL_DEBUG</span><span class="o">=</span>WARN<span class="w"> </span><span class="nv">NCCL_ASYNC_ERROR_HANDLING</span><span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NCCL_TIMEOUT</span><span class="o">=</span><span class="m">3600</span><span class="w"> </span><span class="nv">TORCH_NCCL_BLOCKING_WAIT</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">TORCH_DISTRIBUTED_TIMEOUT</span><span class="o">=</span><span class="m">3600</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PYTORCH_CUDA_ALLOC_CONF</span><span class="o">=</span>expandable_segments:True
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="k">if</span><span class="w"> </span>grep<span class="w"> </span>-qE<span class="w"> </span><span class="s1">'^[[:space:]]*strategy:[[:space:]]*"?ddp'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CONFIG</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="nv">CDMC</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="nv">CDMC</span><span class="o">=</span><span class="m">32</span><span class="p">;</span><span class="w"> </span><span class="k">fi</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CUDA_DEVICE_MAX_CONNECTIONS</span><span class="o">=</span><span class="si">${</span><span class="nv">CUDA_DEVICE_MAX_CONNECTIONS</span><span class="k">:-</span><span class="nv">$CDMC</span><span class="si">}</span>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="nv">nodes</span><span class="o">=(</span><span class="k">$(</span>scontrol<span class="w"> </span>show<span class="w"> </span>hostnames<span class="w"> </span><span class="s2">"</span><span class="nv">$SLURM_JOB_NODELIST</span><span class="s2">"</span><span class="k">)</span><span class="o">)</span>
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="nv">head_ip</span><span class="o">=</span><span class="k">$(</span>srun<span class="w"> </span>--nodes<span class="o">=</span><span class="m">1</span><span class="w"> </span>--ntasks<span class="o">=</span><span class="m">1</span><span class="w"> </span>-w<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">nodes</span><span class="p">[0]</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>ip<span class="w"> </span>-4<span class="w"> </span>addr<span class="w"> </span>show<span class="w"> </span>ib0<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/inet / {print $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d/<span class="w"> </span>-f1<span class="k">)</span>
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$head_ip</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== could not read the ib0 address of </span><span class="si">${</span><span class="nv">nodes</span><span class="p">[0]</span><span class="si">}</span><span class="s2"> (Slurm controller unreachable or ib0 down); resubmit ==="</span>
-<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="w">    </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="k">fi</span>
-<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="nv">port</span><span class="o">=</span><span class="k">$((</span><span class="w"> </span><span class="m">6379</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">SLURM_JOB_ID</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="m">1000</span><span class="w"> </span><span class="k">))</span>
-<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a><span class="nb">export</span><span class="w"> </span><span class="nv">RAY_ADDRESS</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">head_ip</span><span class="si">}</span><span class="s2">:</span><span class="si">${</span><span class="nv">port</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nv">RAY_TMPDIR</span><span class="o">=</span><span class="s2">"/tmp/ray_</span><span class="si">${</span><span class="nv">SLURM_JOB_ID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nv">RAY_raylet_start_wait_time_s</span><span class="o">=</span><span class="m">300</span>
-<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="nv">GPUS_PER_NODE</span><span class="o">=</span><span class="m">2</span>
-<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a><span class="nv">WORKERS</span><span class="o">=</span><span class="k">$((</span><span class="w"> </span><span class="nv">SLURM_NNODES</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nv">GPUS_PER_NODE</span><span class="w"> </span><span class="k">))</span>
-<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a>
-<a id="__codelineno-10-35" name="__codelineno-10-35" href="#__codelineno-10-35"></a>srun<span class="w"> </span>--nodes<span class="o">=</span><span class="s2">"</span><span class="nv">$SLURM_NNODES</span><span class="s2">"</span><span class="w"> </span>--ntasks<span class="o">=</span><span class="s2">"</span><span class="nv">$SLURM_NNODES</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a><span class="w">    </span>ray<span class="w"> </span>symmetric-run<span class="w"> </span>--address<span class="w"> </span><span class="s2">"</span><span class="nv">$RAY_ADDRESS</span><span class="s2">"</span><span class="w"> </span>--min-nodes<span class="w"> </span><span class="s2">"</span><span class="nv">$SLURM_NNODES</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a><span class="w">        </span>--num-cpus<span class="o">=</span><span class="s2">"</span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">"</span><span class="w"> </span>--num-gpus<span class="o">=</span><span class="s2">"</span><span class="nv">$GPUS_PER_NODE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-38" name="__codelineno-10-38" href="#__codelineno-10-38"></a><span class="w">        </span>--<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-39" name="__codelineno-10-39" href="#__codelineno-10-39"></a><span class="w">        </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.train<span class="w"> </span>--config<span class="w"> </span><span class="s2">"</span><span class="nv">$CONFIG</span><span class="s2">"</span><span class="w"> </span>--num-workers<span class="w"> </span><span class="s2">"</span><span class="nv">$WORKERS</span><span class="s2">"</span><span class="w"> </span>--no-dashboard
-<a id="__codelineno-10-40" name="__codelineno-10-40" href="#__codelineno-10-40"></a><span class="nv">RC</span><span class="o">=</span><span class="nv">$?</span>
-<a id="__codelineno-10-41" name="__codelineno-10-41" href="#__codelineno-10-41"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== training exit code: </span><span class="nv">$RC</span><span class="s2"> ==="</span>
-<a id="__codelineno-10-42" name="__codelineno-10-42" href="#__codelineno-10-42"></a><span class="nb">exit</span><span class="w"> </span><span class="nv">$RC</span>
-</code></pre></div>
+<h3 id="what-the-job-does">What the job does<a class="headerlink" href="#what-the-job-does" title="Permanent link">&para;</a></h3>
+<p>You never write a Slurm script: <code>submit.sh</code> submits <code>slurm/train.sbatch</code> (in your run folder) with the partition, GPUs, CPUs and host
+memory taken from the cluster profile. In order, the job:</p>
+<ol>
+<li>starts one Ray cluster over all its nodes, on the fast network (<code>ib0</code> on PARAM Rudra), and Prometheus and Grafana for the GPU charts when they are installed;</li>
+<li>checks every node in a few seconds (GPUs, network, disk) and stops early, naming the node, if one is faulty; that node is remembered and later jobs keep away from it (<code>BHASKERA_NODECHECK=0</code> skips the check);</li>
+<li>runs <code>python -m bhaskera.launcher.train --config &lt;recipe&gt;</code> with one training worker per GPU, and prints <code>=== training exit code: N ===</code> at the end;</li>
+<li>after a node fault (not an out-of-memory error or a recipe mistake) puts itself back in the queue away from that node, continuing from the last checkpoint, at most twice (<code>BHASKERA_AUTO_RESTART=0</code> turns this off).</li>
+</ol>
+<p>To submit it by hand on another cluster: <code>sbatch -A &lt;account&gt; --nodes=8 --partition=&lt;gpu partition&gt; --time=12:00:00 train.sbatch &lt;recipe.yaml&gt;</code>, with <code>BHASKERA_DIR</code> exported.</p>
 <h3 id="expected-output_1">Expected Output<a class="headerlink" href="#expected-output_1" title="Permanent link">&para;</a></h3>
 <p>The first step appears after Ray start-up and model loading (about 5 minutes for a 14 B model, 10–20
 minutes for 70 B–235 B). The last lines of a Qwen3-14B QLoRA run on 8 nodes:</p>
@@ -3293,18 +3372,19 @@ Set <code>max_steps</code> in the recipe, check <a href="../recipes/#choosing-no
 and submit:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>recipes/qwen3-14b-qlora.yaml<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">20</span>
 </code></pre></div>
-<p>A checkpoint with the trained LoRA weights and the optimizer state is written to <code>checkpoint.save_dir</code> when the
-run ends. Submitting the job again with the same <code>save_dir</code> and a larger <code>max_steps</code> continues from it.</p>
+<p>A checkpoint with the trained LoRA weights and the optimizer state is written to <code>checkpoint.save_dir</code> every 500 steps
+and when the run ends. If the job reaches its time limit or fails, <code>./submit.sh resume --run &lt;run id&gt;</code> (or <strong>Resume</strong> on the
+dashboard) continues from the last one (<a href="../resume/">Resuming a Job</a>); a node fault restarts the job by itself.</p>
 <div class="admonition note">
 <p class="admonition-title">Keep the adapter</p>
 <p>Steps 6 to 9 use the <strong>adapter</strong> the run stores, which needs <code>logging.mlflow_log_adapter: true</code>. The shipped recipes and the recipes the dashboard writes set it. A full fine-tune stores no adapter, so it has no Chat, Benchmark by run or Register.</p>
 </div>
 <p>Steps 5 to 9 need the <strong>run id</strong> of the finished training run: the 32-character id in the <strong>Runs</strong> table of the dashboard (and in MLflow's run page). Every command below can also be done with a button on the <a href="../homepage/">ExaAI dashboard</a>; the commands are shown because they work from any terminal.</p>
 <h2 id="step-5-watch-it-mlflow-ray-dashboard-grafana">Step 5: Watch It (MLflow, Ray Dashboard, Grafana)<a class="headerlink" href="#step-5-watch-it-mlflow-ray-dashboard-grafana" title="Permanent link">&para;</a></h2>
-<p>Open the dashboard on a login node. Run this on your laptop and leave it open (the command comes from <code>bhaskera-dashboard ray --info</code>; add <code>--node login01</code> to land on a login node of your choice, and see <a href="../monitoring/#ray-dashboard-charts-and-mlflow-in-one-place">Monitoring</a>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>$<span class="w"> </span>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">4422</span><span class="w"> </span>-L<span class="w"> </span><span class="m">8265</span>:localhost:&lt;port&gt;<span class="w"> </span>&lt;user&gt;@paramrudra.cdacb.in<span class="w"> </span><span class="s2">"bash -lc 'module load bhaskera/1.0.0 &amp;&amp; bhaskera-dashboard ray'"</span>
-</code></pre></div>
-<p>Then open <code>http://localhost:8265</code>.</p>
+<p>Open the dashboard. On a login node, <code>bhaskera-dashboard ray --info</code> prints the one command to run on your laptop; run it there and
+leave it open (details in <a href="../monitoring/#ray-dashboard-charts-and-mlflow-in-one-place">Monitoring</a>). Then open <code>http://localhost:8265</code>.
+The <strong>Monitor</strong> menu has one entry for each part of MLflow (runs, registry, loss curves, GPU and memory, run files) and of the running
+job's Ray Dashboard (overview, jobs, nodes, workers, metrics, logs, serve, GPU charts).</p>
 <table>
 <thead>
 <tr>
@@ -3321,7 +3401,7 @@ run ends. Submitting the job again with the same <code>save_dir</code> and a lar
 </tr>
 <tr>
 <td><strong>Ray Dashboard</strong> <em>(optional)</em></td>
-<td>While the job runs: every node's CPU, memory and GPU load, the workers and their logs. Open it on the job's card</td>
+<td>While the job runs: every node's CPU, memory and GPU load, the workers and their logs. Open it from the <strong>Monitor</strong> menu or the job's card</td>
 <td>A running job</td>
 </tr>
 <tr>
@@ -3333,34 +3413,38 @@ run ends. Submitting the job again with the same <code>save_dir</code> and a lar
 </table>
 <p>To look at MLflow alone, without the dashboard, run <code>bhaskera-dashboard start</code> on a login node and <code>bhaskera-dashboard tunnel</code> prints the command for your laptop. MLflow started this way stops when the login session that started it ends.</p>
 <h2 id="step-6-chat-with-the-trained-model">Step 6: Chat With the Trained Model<a class="headerlink" href="#step-6-chat-with-the-trained-model" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w">                 </span><span class="c1"># prints the job number</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>$<span class="w"> </span>tail<span class="w"> </span>-f<span class="w"> </span>logs/bhaskera-serve_&lt;job&gt;.out<span class="w">            </span><span class="c1"># wait for: === serving on &lt;node&gt;:&lt;port&gt; ===</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w">                 </span><span class="c1"># prints the job number</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>$<span class="w"> </span>tail<span class="w"> </span>-f<span class="w"> </span>logs/bhaskera-serve_&lt;job&gt;.out<span class="w">            </span><span class="c1"># wait for: === serving on &lt;node&gt;:&lt;port&gt; ===</span>
 </code></pre></div>
 <p>Loading takes 5 to 8 minutes for a 14 B model. On the dashboard, press <strong>Chat</strong> on the run instead: the window opens by itself when the model is ready, with <strong>Tuned</strong>, <strong>Base</strong> and <strong>Compare</strong> answers side by side. From a terminal, link to the node from the login node and ask:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$<span class="w"> </span>ssh<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span>&lt;port&gt;:localhost:&lt;port&gt;<span class="w"> </span>&lt;node&gt;<span class="w"> </span><span class="p">&amp;</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>$<span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>localhost:&lt;port&gt;/v1/chat/completions<span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">       </span>-d<span class="w"> </span><span class="s1">'{"messages": [{"role": "user", "content": "What is HPC?"}], "max_tokens": 200}'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$<span class="w"> </span>ssh<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span>&lt;port&gt;:localhost:&lt;port&gt;<span class="w"> </span>&lt;node&gt;<span class="w"> </span><span class="p">&amp;</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>$<span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>localhost:&lt;port&gt;/v1/chat/completions<span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">       </span>-d<span class="w"> </span><span class="s1">'{"messages": [{"role": "user", "content": "What is HPC?"}], "max_tokens": 200}'</span>
 </code></pre></div>
 <p>Add <code>"use_adapter": false</code> to get the base model's answer from the same weights. The server stops after two hours (<code>SERVE_HOURS</code> changes it) or with <code>scancel &lt;job&gt;</code>, which frees the GPU node.</p>
 <h2 id="step-7-evaluate-on-your-own-questions">Step 7: Evaluate on Your Own Questions<a class="headerlink" href="#step-7-evaluate-on-your-own-questions" title="Permanent link">&para;</a></h2>
 <p>Standard benchmarks say little about your own use, so test the model on examples from your work. Put them in a JSONL file, one <code>{"question": "...", "answer": "..."}</code> per line, then:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>init-task<span class="w"> </span>--name<span class="w"> </span>my_test<span class="w"> </span>--data<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/my.jsonl
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--tasks<span class="w"> </span>my_test<span class="w"> </span>--save-samples
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>review<span class="w"> </span>&lt;folder&gt;<span class="w">        </span><span class="c1"># fixed by tuning, broken by tuning, still wrong</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>init-task<span class="w"> </span>--name<span class="w"> </span>my_test<span class="w"> </span>--data<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/my.jsonl
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--tasks<span class="w"> </span>my_test<span class="w"> </span>--save-samples
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>review<span class="w"> </span>&lt;folder&gt;<span class="w">        </span><span class="c1"># fixed by tuning, broken by tuning, still wrong</span>
 </code></pre></div>
 <p><code>review</code> sorts every example into <strong>fixed by tuning</strong>, <strong>broken by tuning</strong> (the base model had it right), <strong>still wrong</strong> and <strong>still right</strong>. Fix or add training examples for what is still wrong, tokenise again, train again and run the same test: the numbers show whether it helped. More in <a href="../homepage/#test-the-model-on-your-own-questions-and-find-what-to-correct">The ExaAI Dashboard</a>.</p>
 <h2 id="step-8-benchmark-against-the-base-model">Step 8: Benchmark Against the Base Model<a class="headerlink" href="#step-8-benchmark-against-the-base-model" title="Permanent link">&para;</a></h2>
 <p>Training loss does not say what the model can still do. Download the test data once on a login node (compute nodes have no internet), then run the standard tests on the base and the tuned model:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>prepare<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w">      </span><span class="c1"># --limit: a quick check; leave it out for the real score</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>prepare<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w">      </span><span class="c1"># --limit: a quick check; leave it out for the real score</span>
 </code></pre></div>
 <p>The result shows the change per task and counts as <em>better</em> or <em>worse</em> only when it is larger than twice the standard error. It is stored with the run and shown in the <strong>Runs</strong> table; <strong>Compare models</strong> puts several side by side. Use the same tests and the same number of examples for every model you compare.</p>
 <h2 id="step-9-save-the-model">Step 9: Save the Model<a class="headerlink" href="#step-9-save-the-model" title="Permanent link">&para;</a></h2>
 <p>Give the trained model a name, a version and a note, so a colleague can find it without a run id:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.register<span class="w"> </span>add<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--name<span class="w"> </span>my-assistant<span class="w"> </span>--alias<span class="w"> </span>champion
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.register<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.register<span class="w"> </span>add<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--name<span class="w"> </span>my-assistant<span class="w"> </span>--alias<span class="w"> </span>champion
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.register<span class="w"> </span>list
 </code></pre></div>
 <p>Chat, benchmark and compare accept the registered name in place of a run id (<code>my-assistant</code>, <code>my-assistant:2</code>, <code>my-assistant@champion</code>). On the dashboard this is <strong>Register</strong>. See <a href="../registry/">Model Registry</a> for versions, aliases and notes. A run that stopped early can be continued with <code>./submit.sh resume --run &lt;run id&gt;</code> (<a href="../resume/">Resuming a Job</a>).</p>
+<h2 id="step-10-use-it-elsewhere">Step 10: Use It Elsewhere<a class="headerlink" href="#step-10-use-it-elsewhere" title="Permanent link">&para;</a></h2>
+<p><code>./submit.sh tool export merge --run my-assistant@champion --out exports/my-assistant</code> writes an ordinary Hugging Face folder with the adapter
+added in, for vLLM, other tools or a colleague. For many users at once, serve it with <code>./submit.sh serve --run &lt;run id&gt; --engine vllm</code>. See
+<a href="../export-and-serve/">Export, Recommend and Serve</a>.</p>
 
 
 

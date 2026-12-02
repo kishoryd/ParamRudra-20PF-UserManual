@@ -2810,7 +2810,7 @@
 <h1 id="exaai">ExaAI<a class="headerlink" href="#exaai" title="Permanent link">&para;</a></h1>
 <p><img alt="ExaAI, powered by Bhaskera" src="assets/exaai-logo.svg" width="330" /></p>
 <h2 id="introduction">Introduction<a class="headerlink" href="#introduction" title="Permanent link">&para;</a></h2>
-<p>ExaAI teaches a pre-trained language model something new, on a cluster of GPUs, from the command line. You give it three things: a <strong>model</strong> to start from, <strong>data</strong> to learn from, and one small file (a <em>recipe</em>) that says how. It does the rest: it checks that everything is in place, asks Slurm for the GPUs, starts the training across all of them, saves progress as it goes, and keeps a record of every run. It handles text models, and models that also read images, video and audio.</p>
+<p>ExaAI teaches a pre-trained language model something new, on a cluster of GPUs, from the command line. You give it three things: a <strong>model</strong> to start from, <strong>data</strong> to learn from, and one small file (a <em>recipe</em>) that says how. It does the rest: it checks that everything is in place, asks Slurm for the GPUs, starts the training across all of them, saves progress as it goes, and keeps a record of every run. It handles text models, models that also read images, video and audio, and image classifiers (ViT, DINOv2).</p>
 <p>This is called <strong>fine-tuning</strong>. A model such as Qwen3 or Llama has learned general language from a huge amount of text. Fine-tuning continues its training on your own examples (your support tickets, your documents, your question and answer pairs) so that it answers the way you need. ExaAI is for people who want to do that on a shared Slurm cluster without writing the distributed-training code themselves.</p>
 <p>On PARAM Rudra it is tested from 1 node up to 128 nodes (256 A100 GPUs). Most runs use <strong>LoRA</strong>: the pre-trained model stays as it is and only a small add-on (an <em>adapter</em>) is trained, which needs far less GPU memory and far less communication between nodes. <strong>Full fine-tuning</strong>, which trains every weight, is available too.</p>
 <p>Official site: <a href="https://github.com/kishoryd/Bhaskera">https://github.com/kishoryd/Bhaskera</a>. If you have never done this before, start with <a href="start-here/">Start Here: Your First Run</a>.</p>
@@ -2834,7 +2834,7 @@
 </tr>
 <tr>
 <td>Train models that see and hear</td>
-<td>Images, video and audio (Qwen3-VL, Qwen2.5-Omni) with the same recipes and commands.</td>
+<td>Images, video and audio (Qwen3-VL, Qwen2.5-Omni) with the same recipes and commands, measured from 5 to 128 nodes; image classifiers (ViT, DeiT, DINOv2) on labelled pictures.</td>
 </tr>
 <tr>
 <td>Get your data in</td>
@@ -2846,15 +2846,19 @@
 </tr>
 <tr>
 <td>Survive failures</td>
-<td>Checkpoints, and <code>resume</code> to continue from the last one, or from an earlier one after a loss spike. A failed job ends with a plain explanation of what went wrong and on which node.</td>
+<td>Checkpoints every 500 steps, an automatic restart away from a node that failed, and <code>resume</code> to continue from the last one, or from an earlier one after a loss spike. A failed job ends with a plain explanation of what went wrong and on which node.</td>
 </tr>
 <tr>
 <td>Know whether it worked</td>
-<td>Benchmark the tuned model against its base on standard tests or on your own questions, see what tuning fixed and what it broke, compare models side by side, and chat with the result.</td>
+<td>Benchmark the tuned model against its base on standard tests, on your own questions or on held-out pictures, video and audio; see what tuning fixed and what it broke; let a stronger model judge it; compare models side by side.</td>
+</tr>
+<tr>
+<td>Use the result</td>
+<td>Chat with it on Ray Serve, vLLM or SGLang (one node or several, many users at once), or export a merged Hugging Face folder for other tools.</td>
 </tr>
 <tr>
 <td>Keep track</td>
-<td>Every run, its curves, its settings, its adapter and its GPU energy in MLflow, a model registry with names, versions and hand-off notes, and a web page for all of it.</td>
+<td>Every run, its curves, its settings, its adapter and its GPU energy in MLflow, a model registry with names, versions and hand-off notes, and a web page for all of it, private to you even on a shared login node.</td>
 </tr>
 <tr>
 <td>Use it on your cluster</td>
@@ -2862,7 +2866,7 @@
 </tr>
 </tbody>
 </table>
-<p>Two ways to use it: the <strong>command line</strong> (this guide's focus: <code>./submit.sh</code>, a few small commands) and a <strong>web page</strong> that does the same things with buttons (<a href="homepage/">ExaAI Dashboard</a>). Everything the page does can be done from a terminal.</p>
+<p>Two ways to use it: the <strong>command line</strong> (this guide's focus: <code>./submit.sh</code> and a few small commands, all listed with every option in the <a href="cli/">Command Reference</a>) and a <strong>web page</strong> that does the same things with buttons (<a href="homepage/">ExaAI Dashboard</a>). Everything the page does can be done from a terminal.</p>
 <h2 id="pick-your-starting-point">Pick your starting point<a class="headerlink" href="#pick-your-starting-point" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2900,19 +2904,23 @@
 </tr>
 <tr>
 <td><strong>Tested models</strong></td>
-<td>Qwen3-14B, Llama-3.3-70B, Mistral-Large-123B (dense); Qwen3-30B-A3B, Qwen3-235B-A22B (MoE)</td>
+<td>Text: Qwen3-14B, Llama-3.3-70B, Mistral-Large-123B (dense); Qwen3-30B-A3B, Qwen3-235B-A22B (MoE). Multimodal: Qwen3-VL-2B, 8B, 32B and 30B-A3B, Qwen2.5-Omni-3B and 7B. Image classes: ViT-Base, Large and Huge, DINOv2-giant</td>
 </tr>
 <tr>
 <td><strong>Parallelism</strong></td>
-<td>QLoRA + DDP (4-bit), DDP, Pipeline, FSDP, HSDP</td>
+<td>QLoRA + DDP (4-bit), DDP, Pipeline, FSDP2, HSDP; expert parallelism and context parallelism (experimental) on DDP</td>
 </tr>
 <tr>
 <td><strong>Multimodal</strong></td>
-<td>Images, video and audio with Qwen3-VL and Qwen2.5-Omni (DDP, FSDP, HSDP)</td>
+<td>Images, video and audio with Qwen3-VL and Qwen2.5-Omni (DDP, FSDP2, HSDP); image classifiers (DDP, FSDP2, HSDP, LoRA)</td>
+</tr>
+<tr>
+<td><strong>Serving</strong></td>
+<td>Ray Serve, vLLM 0.11 (text, pictures, video, audio), SGLang (text)</td>
 </tr>
 <tr>
 <td><strong>Partitions</strong></td>
-<td><code>debug</code> (tokenising), <code>gpu-small</code>, <code>gpu-large</code>, <code>gpu-massive</code> (training)</td>
+<td><code>gpu-debug</code> (1–4 nodes, 1 hour), <code>gpu-small</code>, <code>gpu-large</code>, <code>gpu-massive</code> (training); CPU jobs (tokenising, export, cleaning) go to the default partition</td>
 </tr>
 </tbody>
 </table>
@@ -2939,6 +2947,10 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="cli/">Command Reference</a></td>
+<td>Every command and option, every recipe setting and every environment variable</td>
+</tr>
 <tr>
 <td><a href="start-here/">Start Here: Your First Run</a></td>
 <td>The words, the idea, and three step-by-step cases: no model and no data, your own model and data, benchmarking a model you have</td>
@@ -2977,7 +2989,7 @@
 </tr>
 <tr>
 <td><a href="multimodal/">Multimodal</a></td>
-<td>Fine-tuning with images, video and audio</td>
+<td>Fine-tuning with images, video and audio, image classifiers, evaluating and serving them</td>
 </tr>
 <tr>
 <td><a href="registry/">Model Registry</a></td>
@@ -3005,7 +3017,7 @@
 </tr>
 <tr>
 <td><a href="troubleshooting/">Troubleshooting</a></td>
-<td>Common errors, limitations, command reference</td>
+<td>Common errors and limitations</td>
 </tr>
 </tbody>
 </table>
@@ -3057,16 +3069,16 @@
 </thead>
 <tbody>
 <tr>
-<td><code>debug</code></td>
-<td>1 (CPU node)</td>
+<td><code>gpu-debug</code></td>
+<td>1–4</td>
 <td>01:00:00</td>
-<td>Tokenising data</td>
+<td>First tries, chat servers, benchmarks, judge</td>
 </tr>
 <tr>
 <td><code>gpu-small</code></td>
 <td>5–25</td>
 <td>24:00:00</td>
-<td>8–16-node training</td>
+<td>5–25-node training</td>
 </tr>
 <tr>
 <td><code>gpu-large</code></td>

@@ -2787,6 +2787,8 @@
 
 <h1 id="data-format">Data Format<a class="headerlink" href="#data-format" title="Permanent link">&para;</a></h1>
 <p>Tokenising reads your raw data in two steps of choice: the <strong>file type</strong> (how the rows are stored) and the <strong>column layout</strong> (<code>data.format</code>: what the columns mean). Plain text needs neither.</p>
+<p>This page is about text. Rows with pictures, video or audio (<code>llava</code>, <code>caption</code>, <code>vqa</code>, <code>transcription</code>, <code>openai</code> layouts) and labelled pictures for
+image classifiers (a JSONL of <code>{"image", "label"}</code> or a folder per class, not tokenised) are in <a href="../multimodal/">Multimodal</a>.</p>
 <h2 id="1-file-type">1. File type<a class="headerlink" href="#1-file-type" title="Permanent link">&para;</a></h2>
 <p>Give <code>train_path</code> (and <code>val_path</code>) as a file, a folder, or a pattern such as <code>/data/shards/*.csv</code>. <strong>One path holds one file type</strong> (JSON lines and JSON arrays may mix); add <code>.gz</code> to any of them.</p>
 <table>
@@ -2799,7 +2801,7 @@
 <tbody>
 <tr>
 <td><strong>JSONL</strong> <code>.jsonl</code> <code>.ndjson</code></td>
-<td>The usual choice and the best for large data. The only type the <code>data_tools</code> helpers read.</td>
+<td>The usual choice and the best for large data.</td>
 </tr>
 <tr>
 <td><strong>JSON</strong> <code>.json</code></td>
