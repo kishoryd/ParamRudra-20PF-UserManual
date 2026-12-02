@@ -109,5 +109,5 @@ Measured on Qwen3-14B, LoRA, sequences of 8,192 tokens, two A100s on one node, 1
 So it saves about a quarter of the memory here and costs about four times the speed per token. Use it only for sequences that do not fit without it; where they fit, plain DDP is faster.
 
 The loss is worked out in pieces of 4,096 tokens, so the table of scores over the whole vocabulary is never held for the full sequence at once.
-With that, Qwen3-14B LoRA at **32,768 tokens** with `context_parallel: 2` trained 10 steps at 42.7 GB per GPU (it needed 67.7 GB before
-the change). Results at 64,000 tokens, and evaluation with context parallelism, are still to come.
+With that, Qwen3-14B LoRA at **32,768 tokens** with `context_parallel: 2` trained 6 steps on 5 nodes (10 GPUs) at 42.7 GB per GPU (it needed 67.7 GB before
+the change). At **65,536 tokens** it also trained, at 56.7 GB per GPU, which still leaves room on an 80 GB card. These were short memory tests, not full training runs. Evaluation with context parallelism is still to come.

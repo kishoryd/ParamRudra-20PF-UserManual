@@ -141,25 +141,30 @@ Rows (or pictures) per second over all GPUs, and in brackets the step time. Each
 
 | Input | Model | Strategy | 5 | 8 | 16 | 32 | 64 | 128 |
 |---|---|---|---|---|---|---|---|---|
-| Image | Qwen3-VL-2B | DDP | 29/s (0.70 s) | 44/s (0.72 s) | 82/s (0.78 s) | – | – | – |
-| Image | Qwen3-VL-8B | DDP | 11/s (1.80 s) | 18/s (1.80 s) | 35/s (1.84 s) | 71/s (1.80 s) | 140/s (1.83 s) | 280/s (1.83 s) |
-| Image | Qwen3-VL-32B | DDP | 3/s (5.86 s) | 6/s (5.81 s) | 11/s (5.86 s) | – | – | – |
-| Image | Qwen3-VL-30B-A3B (MoE) | HSDP | 1/s (24.85 s) | 1/s (25.56 s) | 1/s (52.04 s) | – | – | – |
-| Video | Qwen3-VL-2B | DDP | 26/s (0.77 s) | 42/s (0.76 s) | 81/s (0.79 s) | – | – | – |
-| Video | Qwen3-VL-8B | DDP | 11/s (1.89 s) | 17/s (1.88 s) | 11/s (5.91 s) * | – | – | – |
-| Audio | Qwen2.5-Omni-3B | DDP | 27/s (0.75 s) | 43/s (0.74 s) | 85/s (0.75 s) | – | – | – |
-| Audio | Qwen2.5-Omni-7B | DDP | 25/s (0.81 s) | 40/s (0.81 s) | 75/s (0.85 s) | – | – | – |
-| Image classes | ViT-Base (86M) | DDP | 2,225/s (0.58 s) | 3,513/s (0.58 s) | 12,345/s (0.33 s) * | – | – | – |
-| Image classes | ViT-Large (304M) | DDP | 1,914/s (0.33 s) | 2,944/s (0.35 s) | 2,106/s (0.97 s) * | – | – | – |
-| Image classes | ViT-Huge (632M) | DDP | 512/s (0.62 s) | 786/s (0.65 s) | 518/s (1.98 s) * | – | – | – |
-| Image classes | DINOv2-giant (1.1B) | DDP | 1,521/s (1.12 s) | 1,465/s (1.86 s) * | 2,783/s (1.96 s) | – | – | – |
+| Image | Qwen3-VL-2B | DDP | 29/s (0.70 s) | 44/s (0.72 s) | 82/s (0.78 s) | – | 356/s (0.72 s) | 111/s (4.63 s) * |
+| Image | Qwen3-VL-8B | DDP | 11/s (1.80 s) | 18/s (1.80 s) | 35/s (1.84 s) | 71/s (1.80 s) | 141/s (1.82 s) | 275/s (1.86 s) |
+| Image | Qwen3-VL-32B | DDP | 3/s (5.86 s) | 6/s (5.81 s) | 11/s (5.86 s) | – | 43/s (5.93 s) | 85/s (6.00 s) |
+| Image | Qwen3-VL-30B-A3B (MoE) | HSDP | 1/s (24.85 s) | 1/s (25.56 s) | 1/s (52.04 s) * | – | 7/s (37.97 s) * | 12/s (41.00 s) * |
+| Video | Qwen3-VL-2B | DDP | 26/s (0.77 s) | 42/s (0.76 s) | 81/s (0.79 s) | – | 324/s (0.79 s) | 512/s (1.00 s) * |
+| Video | Qwen3-VL-8B | DDP | 11/s (1.89 s) | 17/s (1.88 s) | 11/s (5.91 s) * | – | 127/s (2.01 s) | 264/s (1.94 s) |
+| Audio | Qwen2.5-Omni-3B | DDP | 27/s (0.75 s) | 43/s (0.74 s) | 85/s (0.75 s) | – | 337/s (0.76 s) | 674/s (0.76 s) |
+| Audio | Qwen2.5-Omni-7B | DDP | 25/s (0.81 s) | 40/s (0.81 s) | 75/s (0.85 s) | – | 298/s (0.86 s) | 539/s (0.95 s) |
+| Image classes | ViT-Base (86M) | DDP | 2,225/s (0.58 s) | 3,513/s (0.58 s) | 12,345/s (0.33 s) * | – | 23,920/s (0.68 s) | 47,607/s (0.69 s) |
+| Image classes | ViT-Large (304M) | DDP | 1,914/s (0.33 s) | 2,944/s (0.35 s) | 2,106/s (0.97 s) * | – | 12,190/s (0.67 s) * | 19,253/s (0.85 s) * |
+| Image classes | ViT-Huge (632M) | DDP | 512/s (0.62 s) | 786/s (0.65 s) | 518/s (1.98 s) * | – | 2,967/s (1.38 s) * | 3,880/s (2.11 s) * |
+| Image classes | DINOv2-giant (1.1B) | DDP | 1,521/s (1.12 s) | 1,465/s (1.86 s) * | 2,783/s (1.96 s) * | – | 9,496/s (2.30 s) * | 14,391/s (3.03 s) * |
 
-\* the step time changed a lot at this node count (slower, or for ViT-Base at 16 nodes faster); not yet explained. Data loading is the main suspect.
+\* the step time is more than 25 % away from the 5-node step time (each GPU trains the same batch, so it should stay flat). Not yet explained; data loading and the network between nodes are the main suspects.
 
 - **DDP is the fastest for every multimodal model that fits on one GPU**, as for text: 2 to 4 times FSDP2, because only the small adapter's gradients
   cross the network. FSDP2 and HSDP use less memory per GPU (Qwen3-VL-32B: 27 GiB instead of 78 GiB) and are the choice when DDP runs out of memory.
-- **Step time stays flat as nodes are added**, so the work done grows with the nodes: Qwen3-VL-8B goes from 11 to 280 pictures per second between
-  5 and 128 nodes with the step time unchanged at 1.8 s (153,000 tokens per second at 128 nodes).
-- **The mixture-of-experts model (Qwen3-VL-30B-A3B) scales poorly** with every strategy here (MFU about 1 %); for it, use fewer nodes.
+- **For most models the step time stays flat up to 128 nodes**, so the work done grows with the nodes. Qwen3-VL-8B goes from 11 to 275 pictures
+  per second between 5 and 128 nodes at about 1.8 s a step (169,000 tokens per second at 128 nodes). Qwen3-VL-32B, Qwen3-VL-8B on video and
+  both Qwen2.5-Omni models behave the same way.
+- **Some runs slowed down at 64 or 128 nodes**: Qwen3-VL-2B on pictures took 4.6 s a step at 128 nodes against 0.7 s at 64, and the image
+  classifiers took up to about three times as long per step from 16 nodes up. Small models do little work per step, so any wait for data or for the network
+  shows. We have not found the cause yet; for these models, fewer nodes give more for each GPU hour.
+- **The mixture-of-experts model (Qwen3-VL-30B-A3B) scales poorly** with every strategy here (MFU about 1 % on 5 nodes, 0.4 % at 128); for it,
+  use fewer nodes.
 - **DINOv2-giant under DDP** needed a fix first (a part of the model the classifier never uses stopped DDP); the numbers above are from after it.
   The 85 % MFU of its 5-node DDP run is higher than an A100 normally reaches, so treat that one figure with care until it is repeated.

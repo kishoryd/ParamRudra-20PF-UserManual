@@ -85,8 +85,9 @@ Some login nodes have no internet (on PARAM Rudra, only login01, login02, login0
 
 ## Known Limitations
 
-- **A real hardware fault cannot be produced on demand**, so the automatic restart was tested by killing a training process and with
-  faults raised inside the job; the restart chain, the node exclusion and the resume from the last checkpoint are what was checked.
+- **A real hardware fault cannot be produced on demand.** The automatic restart was tested two ways: a GPU error raised inside the job
+  (the job named the node, was submitted again without it and resumed), and a training process killed with `kill -9` (Ray restarted
+  the processes in the same job and resumed from the last checkpoint). A GPU that really dies has not been seen yet.
 - **Image classifiers have no Chat or Register on the dashboard**: they are not chat models. Their accuracy is in the job log and MLflow, and
   the saved model is an ordinary Hugging Face folder in the checkpoint folder.
 - **MoE models are slow outside the Pipeline strategy and expert parallelism** (0.2–1.7% MFU), because the standard expert code
