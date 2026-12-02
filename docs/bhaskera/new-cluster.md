@@ -159,8 +159,8 @@ $ DRY_RUN=1 ./submit.sh recipes/qwen3-14b-qlora.yaml 1 1      # every check, not
 
 The dry run should end with `RESULT: OK`, or fail only on the placeholders in the sample recipe (`<project>/<username>`), which means the install is reading its own files. Then run something small for real:
 
-1. Download or copy the smallest model you have into a folder you own, and tokenise a few hundred examples (`./submit.sh tokenize …`, or **Prepare data** on the page).
-2. Make a recipe on the page (**New run, Create recipe**) with 10 steps, on 1 node, and **Start** it.
+1. Download or copy the smallest model you have into a folder you own, and tokenise a few hundred examples (`./submit.sh tokenize …`, or **Registry, Prepare data** on the page).
+2. Make a recipe on the page (**Train, Create recipe**) with 10 steps, on 1 node, and **Start** it.
 3. In the job log you should see `[step]` lines with a loss, and the run should finish with `training exit code: 0`.
 4. Open the page from your laptop with the SSH command the module prints (`bhaskera-dashboard ray --info`), and check that the run, its loss curve and its GPU energy are listed.
 

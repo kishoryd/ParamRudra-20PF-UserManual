@@ -169,7 +169,7 @@ Run the printed line on your laptop, as it is printed, and open <http://localhos
 Run that command on your laptop, leave it open, and open <http://localhost:8265>. That page lists your running
 jobs, and for each one a link to its **Ray Dashboard** and its **Grafana charts**, and a link to **MLflow**.
 Run the command before or after you submit a job. Jobs that start later appear on the page by themselves, and
-a job that ends is removed. The number after `-L` on the login-node side is your own port: it starts from your user id, so it differs from user to user, and it stays the same for you unless it was busy once, in which case the next free one is taken and remembered.
+a job that ends is removed. The numbers after `-L` are your own ports, worked out from your user id, so they differ from user to user and stay the same for you. The command also passes the page's port as `--hub-port`, so the page always listens where the tunnel points; a command you typed earlier keeps working.
 
 To avoid typing the command, run `bhaskera-dashboard ssh-config` on the login node and paste the block it
 prints into `~/.ssh/config` on your laptop (once). From then on:

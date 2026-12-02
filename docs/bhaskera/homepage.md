@@ -10,41 +10,43 @@ from your laptop with the one SSH command described under [Monitoring](monitorin
 
 ## Starting the page
 
-From your laptop, in a terminal you leave open. `bhaskera-dashboard ray --info` prints the exact command for you, with your port in it (your port starts from 20000 plus your user id; if something else on the login node already uses it, the next free port is taken, remembered, and shown in the command):
+From your laptop, in a terminal you leave open. `bhaskera-dashboard ray --info` prints the exact command for you. It names your port twice: once in the tunnel and once as `--hub-port`, so the page always listens on the port the tunnel forwards to:
 
 ```bash
-$ ssh -p 4422 -L 8265:localhost:<port> <user>@paramrudra.cdacb.in \
-    "bash -lc 'module load bhaskera/1.0.0 && cd /scratch/<project>/<username>/bhaskera-runs && bhaskera-dashboard ray'"
+$ ssh -p 4422 -t -t -L 8265:localhost:<hop> <user>@paramrudra.cdacb.in \
+    "ssh -t -t -o ExitOnForwardFailure=yes -L <hop>:localhost:<port> login01 \"bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'\""
 ```
+
+Keep using the same command. If an old dashboard of yours still holds the port, it is stopped; if another program holds it, the dashboard says so and prints the command that fits. The page answers within seconds; MLflow starts in the background and its link appears when it is ready. A few `channel … open failed: Connection refused` lines right after a start are the browser asking before the page listens, and stop by themselves.
 
 Then open `http://localhost:8265`. The command takes you to a login node that has internet (the page needs it to download models), so it does not matter which node the login address would have handed out; to choose the node yourself, see [Land on a login node you choose](monitoring.md#land-on-a-login-node-you-choose-login01-has-internet). The page finds `submit.sh` in the folder you start it from (your run folder). If you start it from another folder, it uses `~/bhaskera-runs`, which it makes from the shared kit the first time.
 Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one; see [Troubleshooting](troubleshooting.md#slurm-account-not-found) to choose another). `module load` is needed because a login shell started by `ssh host "command"` does not load it for you.
 
 ## The pages
 
-The page has five pages, each with its own set of cards. The names across the top are links; point at a name to see a menu of what it holds, or click it to open the page.
-Clicking the ExaAI logo returns to Home.
+The menus across the top follow the order of the work. Point at a name to see its menu, or click it to open its page. The ExaAI logo returns to Home (your running jobs and a few numbers).
 
-| Page | What is on it |
+| Menu | What is in it |
 |---|---|
-| **Home** | Four cards (a multimodal model, Chat, Benchmark, Save a model), your running jobs, and five numbers: running now, training runs, saved models, benchmarked, and the GPU energy used |
-| **Train** | Create a recipe (text or multimodal model, prepare your own data, or a custom recipe), train from a recipe, resume a stopped run, your recent runs, and your registered data with its versions |
-| **Serve** | Chat with a trained model, running chat servers, and every saved model |
-| **Evaluate** | Benchmark one or several models, test your own questions, and compare models side by side |
-| **Monitor** | MLflow (with the GPU charts under it), the Ray Dashboard while a job runs, cluster limits and node health |
+| **Train** | Create a recipe (text, multimodal or custom), train from a recipe, sweep, resume a stopped run |
+| **Serve** | Chat with a trained or saved model, and the chat servers that run |
+| **Evaluate** | Benchmark one or several models, judge a model with a stronger one, compare models |
+| **Registry** | Saved models and data versions, with **Analyse** for each; register a model, merge (export) a model; prepare data, register data, clean a data file |
+| **Monitor** | MLflow, the Ray Dashboard while a job runs, your jobs and runs, cluster limits and node health |
+| **Downloads** | Models and datasets from Hugging Face into folders you choose, several at once, and the Hugging Face sign-in (see [Downloads and Dataset Versions](downloads.md)) |
+| **Docs** | The guides |
 
-The **Tools** choice in the Start dialog (and a card on the Train, Serve and Evaluate pages) holds four small helpers: recommend a setup for a model, export a trained model as a normal Hugging Face folder, clean a data file, and judge a model with a stronger one. They are described under [Tools](#tools-recommend-export-clean-and-judge).
+Your name at the top right opens the account menu with **Log out**. Log out asks first, then stops the page; jobs you already started keep running.
 
-The **New run** button at the top right opens the same dialogs as the cards. **Downloads** in the header fetches a model or a dataset from Hugging Face into a folder you choose, and holds the Hugging Face sign-in (see [Downloads and Dataset Versions](downloads.md)). **Docs** lists the guides, including the **Guide** that explains the words used on the page.
-Your name at the top right opens the account menu, with the Guide and **Log out**. Log out asks first, then stops the page; jobs you already started keep running.
+In every dialog, the help for a field is behind the small **i** beside its name: point at it to read it. Path boxes suggest folders and files: an empty box offers your run folder, home, scratch and the shared data and model folders, and as you type it lists what is inside the folder typed so far.
 
 ## What it shows
 
-- **Jobs**: state, partition, nodes and GPUs, progress and time left, and the live numbers from the job log (loss,
+- **Jobs**: state, partition, nodes and GPUs, a labelled progress bar (once the first step is done) and a labelled time-limit bar, and the live numbers from the job log (loss,
   evaluation loss and accuracy, MFU, tokens per second, step time, and the GPU energy used so far). The GPU load of each node is one click away. Buttons
-  open the Ray Dashboard (with its charts), the log, and the run in MLflow.
+  open the Ray Dashboard, the log, and the run in MLflow. Jobs of yours that ExaAI did not start are shown as such, with their log only.
 - **Runs**: your recent MLflow runs that ExaAI made, including finished and failed ones. The table shows the latest 10; **Show 10 more**, **Show all** and **Show fewer** change that.
-  **Remove** on a row takes a finished, failed or stalled run off the list, and **Clear failed and stalled** does that for all of them at once; both ask first. Removing only marks the run deleted in MLflow, so it can be brought back with `mlflow runs restore --run-id <id>`. Only your own ExaAI runs can be removed, and never one that is still running. Runs that other tools wrote into the same MLflow store are not listed. A run that stopped writing is marked *stalled*.
+  Each row's **Actions** menu holds Chat, Benchmark, **Merge model** (offered once the run was evaluated or benchmarked) and Remove. **Remove** takes a finished, failed or stalled run off the list, and **Clear failed and stalled** does that for all of them at once; both ask first. Removing only marks the run deleted in MLflow, so it can be brought back with `mlflow runs restore --run-id <id>`. Only your own ExaAI runs can be removed, and never one that is still running. Runs that other tools wrote into the same MLflow store are not listed. A run that stopped writing is marked *stalled*.
   Runs that were benchmarked show the result, and runs that recorded GPU power show the GPU energy they used (see [Monitoring](monitoring.md#gpu-energy-used)).
 - **Cluster limits and node health** (on Monitor): your job slots in each partition, and any node a job found faulty.
   New jobs keep away from those nodes for three days.
@@ -72,7 +74,8 @@ Every card and menu entry opens one of these dialogs:
 | Chat | a trained run, or a registered model | `./submit.sh serve --run <run id>` |
 | Benchmark | one or more trained runs, the tests | `./submit.sh eval --run <run id> --tasks ...` |
 | Register | a trained run, a name, an optional alias and hand-off note | `python -m bhaskera.launcher.register add ...` (no Slurm job: it takes a second) |
-| Tools | recommend, export, clean or judge (see below) | answers at once (recommend), a CPU job (export, clean) or a one-node GPU job (judge) |
+| Prepare data | your files, the model whose tokenizer to use, the format, the sequence length | a short CPU job (`./submit.sh tokenize ...`) |
+| Merge model, Clean, Judge | see below | a CPU job (merge, clean) or a one-node GPU job (judge) |
 
 **Check first** runs the partition limits and the recipe check and submits nothing. **Start** in the dialog submits (training and resuming ask once more before they use GPU hours). The page runs the
 same `submit.sh` you would run by hand, so every check still applies, and none can be skipped from the page. A recipe that
@@ -81,30 +84,31 @@ shard size or stages do not divide the GPUs of the nodes you chose.
 
 When you press **Start**, the page answers at once and the dialog closes: `submit.sh` finishes in the background (on a busy login node it can take a minute), a message tells you the job number when it is done, and if the job is refused the reason appears when you open the dialog again.
 
-## Tools: recommend, export, clean and judge
+## Helpers: suggest, merge, clean and judge
 
-Start, then **Tools**. Pick one of four:
+- **Suggest a setup for this model** (in Create recipe, under the base model). It fills in the method and settings measured for that model, says why, and how many nodes to use. It starts nothing.
+- **Merge model** (Registry, or a run's Actions menu). Pick a trained run and a folder name. A small CPU job adds the adapter into the base model and writes `exports/<name>` in your run folder: an ordinary Hugging Face model folder that other tools can load.
+- **Clean a data file** (Registry, Data). Type the path of a data file or folder (JSONL, JSON, CSV, TSV, Parquet, Arrow or plain text, also `.gz`), pick its layout, and choose whether to hide personal data (e-mail addresses, phone numbers, card, Aadhaar and social security numbers, IP addresses, passwords and keys). A small CPU job writes `data/clean/<name>.jsonl`.
+- **Judge a model** (Evaluate). Pick a trained run, then either compare it with the base model, score each answer from 1 to 10, or run code tests. For the first two, pick a stronger judge model. This is a one-node GPU job; see [Export, Recommend and Serve](export-and-serve.md#evaluate-with-a-judge-model-and-with-code-tests) for what it does and how many questions to ask.
 
-- **Recommend a setup.** Type a model folder or a name such as `Qwen3-14B`, and optionally how many tokens of data you have. You get the method, how to split the model over the GPUs, the number of nodes and a recipe to start from, with a time estimate. It answers in a few seconds and starts nothing.
-- **Export a merged model.** Pick a trained run and a folder name. A small CPU job adds the adapter into the base model and writes `exports/<name>` in your run folder: an ordinary Hugging Face model folder that other tools can load.
-- **Clean a data file.** Type the path of a data file or folder (JSONL, JSON, CSV, TSV, Parquet, Arrow or plain text, also `.gz`), pick its layout, and choose whether to hide personal data (e-mail addresses, phone numbers, card, Aadhaar and social security numbers, IP addresses, passwords and keys). A small CPU job writes `data/clean/<name>.jsonl`.
-- **Judge or code-test a model.** Pick a trained run, then either compare it with the base model, score each answer from 1 to 10, or run code tests. For the first two, pick a stronger judge model. This is a one-node GPU job; see [Export, Recommend and Serve](export-and-serve.md#evaluate-with-a-judge-model-and-with-code-tests) for what it does and how many questions to ask.
-
-**Check first** works for export, clean and judge as for every other job.
+**Check first** works for merge, clean and judge as for every other job.
 
 ## Create a recipe
 
 A recipe is the saved list of choices for one training run: which model to teach, which examples to teach it with, and for how long. The page asks
 for what you know and fills in the rest.
 
-1. **The model.** A name for the recipe, text or multimodal (then also what the data holds: image, video, audio), and the method:
-   QLoRA + DDP (the usual start for text models), DDP, FSDP2, HSDP, Pipeline, or **Custom**. QLoRA and Pipeline are text only, and the page does not offer them for
-   multimodal models. The model is a Hugging Face folder that is already on disk.
-2. **The data.** Tokenised data already made is found by itself (in the folders your recipes point to and in `cache` next to `submit.sh`) and listed with its model,
-   sequence length and number of rows. If you only have JSONL files, open **My data is not tokenised yet**, give the files, and press **Prepare data**: a short CPU job
-   tokenises them once, and the result shows up in the list.
-3. **The training.** Steps, learning rate and LoRA rank are one click each; *More options* has batch size, gradient accumulation, how often to save a checkpoint, how often to
-   evaluate and, for HSDP and Pipeline, the shard group size or the stages.
+1. **The model.** A name for the recipe, text or multimodal (then also what the data holds: image, video, audio), the method
+   (QLoRA + DDP is the usual start for text models; DDP, FSDP2, HSDP, Pipeline or **Custom**), and what to train (a LoRA adapter or the whole model).
+   Right after that, **Name of the adapter** (or of the trained model): it names the checkpoint folder and the run in MLflow; empty means the recipe name.
+   The base model is a Hugging Face folder already on disk.
+2. **The data.** Prepared data is found by itself and listed with its model, sequence length and rows. Data made for the chosen model's family comes first;
+   data made for other models is listed apart. Data made with another tokenizer is refused, here and before any job is queued, because its token ids would be wrong
+   (they crash the GPU on the first step). For new files, press **Prepare new data** (also under Registry, Data): name it, choose the model whose tokenizer to use,
+   give the files, the format and the sequence length, and press **Prepare data**. A short CPU job prepares them once and the result shows up in the list.
+3. **The training.** Steps, learning rate and LoRA rank are one click each, or type your own value. With DDP, **Parallelism extras** offers expert parallelism
+   (mixture-of-experts models) and context parallelism (very long sequences, experimental): see [Parallelism](parallelism.md). *More options* has batch size,
+   gradient accumulation, how often to save a checkpoint, how often to evaluate and, for HSDP and Pipeline, the shard group size or the stages.
 
 The recipe is checked with the training job's own loader before it is written, so it loads without warnings, and **Check first** shows the YAML without saving it. A recipe never overwrites
 an existing file. Training and resuming then work from the **Train** tab.
@@ -171,17 +175,18 @@ Everything the page does is also a plain command, so you can use either, or both
 
 | What | On the page | In the terminal |
 |---|---|---|
-| Train a model | **New run**, Train | `./submit.sh recipes/<recipe>.yaml <nodes> <hours>` |
+| Train a model | **Train**, Train from a recipe | `./submit.sh recipes/<recipe>.yaml <nodes> <hours>` |
 | Check without submitting | **Check first** | `DRY_RUN=1 ./submit.sh recipes/<recipe>.yaml <nodes> <hours>` |
 | Chat with a trained model | **Chat** on a run | `./submit.sh serve --run <run id>`, then the steps below |
 | Benchmark a trained model | **Benchmark** on a run | `./submit.sh eval --run <run id> --tasks arc_easy,hellaswag --limit 200 --save-samples` |
 | Watch a job | the job card and **Logs** | `squeue -u $USER` and `tail -f logs/<name>_<job>.out` |
-| Make a recipe | **New run**, Create recipe | write `recipes/<name>.yaml` (see [Recipes](recipes.md)) |
+| Make a recipe | **Train**, Create recipe | write `recipes/<name>.yaml` (see [Recipes](recipes.md)) |
 | Save a trained model under a name | **Register** | `python -m bhaskera.launcher.register add --run <run id> --name <model> --alias champion` (see [Model Registry](registry.md)) |
-| Recommend a setup for a model | **Tools**, Recommend | `./submit.sh recommend <model folder or name>` |
-| Export a merged model | **Tools**, Export | `./submit.sh tool export merge --run <run id> --out <folder>` |
-| Clean a data file | **Tools**, Clean | `./submit.sh tool data_tools clean <input> <output.jsonl> --mask-pii` |
-| Judge a model, or run code tests | **Tools**, Judge | `./submit.sh judge --run <run id> --judge-model <folder> --mode pairwise` |
+| Suggest a setup for a model | **Suggest a setup** in Create recipe | `./submit.sh recommend <model folder or name>` |
+| Merge (export) a model | **Merge model** (Registry, or a run's Actions) | `./submit.sh tool export merge --run <run id> --out <folder>` |
+| Prepare data | **Prepare data** (Registry, Data) | `./submit.sh tokenize recipes/tokenize-chatml.yaml` |
+| Clean a data file | **Clean a data file** (Registry, Data) | `./submit.sh tool data_tools clean <input> <output.jsonl> --mask-pii` |
+| Judge a model, or run code tests | **Judge** (Evaluate) | `./submit.sh judge --run <run id> --judge-model <folder> --mode pairwise` |
 | Continue a run that stopped | **Resume** on the run | `./submit.sh resume --run <run id>` (see [Resuming a Job](resume.md)) |
 | Stop a job | **Cancel job** on its card (two clicks); **Close server** for a chat server | `scancel <job>` |
 | Look at runs and curves | the **Runs** table, **MLflow** | `bhaskera-dashboard start` |
@@ -223,7 +228,7 @@ During training, `logging.mlflow_eval_samples: <n>` also stores example predicti
 
 ## Models
 
-The **Models** section (on the Serve page) lists every registered model version: the model, its version, the run it came from, its aliases and its evaluation loss, with **Chat** and **Benchmark**
+The **Registry** page lists every registered model version: the model, its version, the run it came from, its aliases and its evaluation loss, with **Chat** and **Benchmark**
 buttons. Only versions that ExaAI registered are listed. It is read from the registry directly, so it works with no job running and does not need MLflow's own page. A pencil next to the name means a hand-off note is kept with the
 version; hover over the row to read it. See [Saving and Finding Your Models](registry.md).
 
@@ -241,4 +246,4 @@ refused is stopped with a clear message. On an account that several people share
 
 ## Sweep: try several values and compare
 
-Start menu, **Sweep**: pick a base recipe, name the sweep, and list the options to vary with the values to try (`training.lr`: `5e-5, 1e-4, 2e-4`; `lora.r`: `8, 16`). *Every combination* makes one training job per combination (3 x 2 = 6); *a random sample* draws that many (values can be ranges: `loguniform 1e-5 1e-3`). **Check first** writes the trial recipes into `sweeps/<name>/` and lists them, submitting nothing; a mistyped option is refused. **Queue the trials** submits one job each, as many as the partition's job limit allows (press it again later for the rest). The trials are runs named `<name>-01`, `-02` … that share the tag `group = <name>`, so they sit side by side under Training runs and in MLflow, and `python -m bhaskera.launcher.sweep report <name>` ranks them. The page starts at most 12 jobs an hour; use the terminal for larger sweeps.
+**Train**, **Sweep**: pick a base recipe, name the sweep, and list the options to vary with the values to try (`training.lr`: `5e-5, 1e-4, 2e-4`; `lora.r`: `8, 16`). *Every combination* makes one training job per combination (3 x 2 = 6); *a random sample* draws that many (values can be ranges: `loguniform 1e-5 1e-3`). **Check first** writes the trial recipes into `sweeps/<name>/` and lists them, submitting nothing; a mistyped option is refused. **Queue the trials** submits one job each, as many as the partition's job limit allows (press it again later for the rest). The trials are runs named `<name>-01`, `-02` … that share the tag `group = <name>`, so they sit side by side under Training runs and in MLflow, and `python -m bhaskera.launcher.sweep report <name>` ranks them. The page starts at most 12 jobs an hour; use the terminal for larger sweeps.

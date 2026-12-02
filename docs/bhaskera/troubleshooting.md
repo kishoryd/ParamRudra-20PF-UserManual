@@ -51,11 +51,19 @@ export SLURM_ACCOUNT=<account>
 
 To see which account ExaAI would use, run `python -m bhaskera.launcher.account` (it prints the account and says why). If Slurm lists no account for you at all, ask the cluster administrators to add you to a project.
 
+## Connection refused or reset in the tunnel window
+
+- `channel 3: open failed: connect failed: Connection refused` right after a start: the browser asked before the page was listening. It stops by itself within seconds.
+- If it goes on, the port in your command and the page's port differ: run `bhaskera-dashboard ray --info` on the login node and use the command it prints.
+- `client_loop: send disconnect: Connection reset by peer`: the network dropped the SSH connection. Run the same command again.
+
 ## Port already in use
 
-Many people share one login node, so the dashboard picks ports that are yours. Each user gets a port worked out from their user id, and if something else already uses it the next free port is taken and remembered in `~/.bhaskera/ports.json`. The command printed for your laptop always uses the port that was chosen, and says so when it had to move.
+The page listens on the port named by `--hub-port` in your command. An old dashboard of yours on that port is stopped by itself. If another program holds it, the dashboard says so and prints the command that fits the free port.
 
-If you still see "address already in use", an earlier `bhaskera-dashboard` of yours is probably still running on that login node. Press Ctrl-C in its window, or stop the MLflow page with `bhaskera-dashboard stop`. Do not kill processes you did not start: they belong to someone else.
+## Training crashes at the first step with "device-side assert triggered"
+
+The data was prepared with another model's tokenizer, so its token ids do not match the model (for example data made for Param-1-2.9B used with Qwen3-30B-A3B). Recipes are now checked when they are made and before a job is queued, and such data is refused with both model names. For an older recipe, prepare the data again for its model (**Registry, Prepare data**).
 
 ## The tunnel command looks different in screen or tmux
 
