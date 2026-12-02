@@ -1392,6 +1392,36 @@
   
   
     <li class="md-nav__item">
+      <a href="../export-and-serve/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 10.96a.985.985 0 0 1-.37-1.37L3.13 7c.11-.2.28-.34.47-.42l7.83-4.4c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.19.1.35.26.44.46l1.45 2.52c.28.48.11 1.09-.36 1.36l-1 .58v4.96c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-5.54c-.3.17-.68.18-1 0m10-6.81v6.7l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-3.22l-5 2.9c-.33.18-.7.17-1 .01v3.69zm-5.15-2.55 6.28-3.63-.58-1.01-6.28 3.63z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Export, Recommend and Serve
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../installation/" class="md-nav__link">
         
   
@@ -2960,11 +2990,11 @@ them, and puts everything behind one address.</p>
 </code></pre></div>
 <p>The port in the command (20029 here) is your own: <code>bhaskera-dashboard ray --info</code> prints the command with the right one.</p>
 <h3 id="land-on-a-login-node-you-choose-login01-has-internet">Land on a login node you choose (login01 has internet)<a class="headerlink" href="#land-on-a-login-node-you-choose-login01-has-internet" title="Permanent link">&para;</a></h3>
-<p>The command above starts the page on whichever login node you are given. That is fine for everything except downloads from Hugging Face, which need internet, and on PARAM Rudra only login01, login02, login03 and login05 have it. (The page already sends a download to a node that has internet when it runs on one that does not, so this is only needed if you want to be on login01 yourself.) To start the page on a given node, add <code>--node</code>:</p>
+<p>The printed command already takes you to a login node that has internet, because downloads from Hugging Face need it and on PARAM Rudra only login01, login02, login03 and login05 have it. Which of them depends on your user id, so people spread over the nodes and you always get the same one. (If you start the page yourself on a node without internet, for example inside <code>screen</code>, it moves you to one that has it; <code>--stay</code> keeps you where you are.) To choose the node yourself, add <code>--node</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>$<span class="w"> </span>bhaskera-dashboard<span class="w"> </span>ray<span class="w"> </span>--info<span class="w"> </span>--node<span class="w"> </span>login01
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">4422</span><span class="w"> </span>-t<span class="w"> </span>-t<span class="w"> </span>-L<span class="w"> </span><span class="m">8265</span>:localhost:18265<span class="w"> </span>&lt;user&gt;@paramrudra.cdacb.in<span class="w"> </span><span class="s2">"ssh -t -t -L 18265:localhost:20029 login01 \"bash -lc 'module load bhaskera/1.0.0 &amp;&amp; bhaskera-dashboard ray'\""</span>
 </code></pre></div>
-<p>Run the printed line on your laptop, as it is printed, and open <a href="http://localhost:8265">http://localhost:8265</a>. Only one copy of the page can run per user on a node: if it says the port is in use, stop the old one (<code>Ctrl-C</code> in its terminal).</p>
+<p>Run the printed line on your laptop, as it is printed, and open <a href="http://localhost:8265">http://localhost:8265</a>. Only one copy of the page can run per user on a node: if it says the port is in use, an older copy of yours is still running, so stop it (<code>Ctrl-C</code> in its terminal). Ports that someone else is using are skipped automatically; see <a href="../troubleshooting/#port-already-in-use">Troubleshooting</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">If the connection hangs: \"timed out during banner exchange\"</p>
 <p>The login nodes slow down when many connections arrive in a short time (several <code>ssh</code> and <code>scp</code> commands in a row, for example). Wait a minute and try again, and open one connection at a time. Nothing is wrong with your account.</p>
@@ -2976,8 +3006,7 @@ them, and puts everything behind one address.</p>
 <p>Run that command on your laptop, leave it open, and open <a href="http://localhost:8265">http://localhost:8265</a>. That page lists your running
 jobs, and for each one a link to its <strong>Ray Dashboard</strong> and its <strong>Grafana charts</strong>, and a link to <strong>MLflow</strong>.
 Run the command before or after you submit a job. Jobs that start later appear on the page by themselves, and
-a job that ends is removed. The number after <code>-L</code> on the login-node side is reserved for your user name, so it
-differs from user to user and stays the same for you.</p>
+a job that ends is removed. The numbers after <code>-L</code> are your own ports, worked out from your user id, so they differ from user to user and stay the same for you. The command also passes the page's port as <code>--hub-port</code>, so the page always listens where the tunnel points; a command you typed earlier keeps working.</p>
 <p>To avoid typing the command, run <code>bhaskera-dashboard ssh-config</code> on the login node and paste the block it
 prints into <code>~/.ssh/config</code> on your laptop (once). From then on:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>$<span class="w"> </span>ssh<span class="w"> </span>bhaskera-ray

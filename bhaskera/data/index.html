@@ -1098,6 +1098,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cleaning-data-of-any-file-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleaning data of any file type
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#data-you-tokenised-yourself" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1344,6 +1355,36 @@
     
   
     Model Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export-and-serve/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 10.96a.985.985 0 0 1-.37-1.37L3.13 7c.11-.2.28-.34.47-.42l7.83-4.4c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.19.1.35.26.44.46l1.45 2.52c.28.48.11 1.09-.36 1.36l-1 .58v4.96c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-5.54c-.3.17-.68.18-1 0m10-6.81v6.7l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-3.22l-5 2.9c-.33.18-.7.17-1 .01v3.69zm-5.15-2.55 6.28-3.63-.58-1.01-6.28 3.63z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Export, Recommend and Serve
   
 
     
@@ -2651,6 +2692,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cleaning-data-of-any-file-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleaning data of any file type
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#data-you-tokenised-yourself" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2721,7 +2773,7 @@
 </tr>
 <tr>
 <td><strong>JSON</strong> <code>.json</code></td>
-<td>One row per line, or one array <code>[{...}]</code>. An array is read whole into memory, so prefer JSONL when large.</td>
+<td>One row per line, or one array <code>[{...}]</code>. Both are read a row at a time, so memory stays small.</td>
 </tr>
 <tr>
 <td><strong>CSV / TSV</strong> <code>.csv</code> <code>.tsv</code></td>
@@ -2829,6 +2881,22 @@
 <li><code>chunk: true</code> cuts each example into <code>seq_len</code> pieces ending in the end-of-text token. Without it a long example is cut after <code>seq_len</code> tokens, which for a book loses almost all of it.</li>
 <li>One file is read by one worker, so split a very large file. Files are read as UTF-8. These two keys go in the recipe file; Create recipe does not ask for them.</li>
 </ul>
+<h2 id="cleaning-data-of-any-file-type">Cleaning data of any file type<a class="headerlink" href="#cleaning-data-of-any-file-type" title="Permanent link">&para;</a></h2>
+<p>Before tokenising, look at the data and clean it. Every tool reads every file type above (and <code>.gz</code>, and a folder or pattern of files), so a Parquet or CSV file needs no conversion first. Output is JSONL, which the trainer reads too.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>inspect<span class="w"> </span>raw.parquet<span class="w"> </span>--format<span class="w"> </span>chatml<span class="w"> </span>--seq-len<span class="w"> </span><span class="m">4096</span><span class="w">      </span><span class="c1"># what is in it, and what is wrong</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>clean<span class="w">   </span>raw.parquet<span class="w"> </span>clean.jsonl<span class="w"> </span>--format<span class="w"> </span>chatml<span class="w"> </span>--mask-pii<span class="w"> </span>--max-tokens<span class="w"> </span><span class="m">4096</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>clean<span class="w">   </span>books/<span class="w"> </span>clean.jsonl<span class="w"> </span>--format<span class="w"> </span>text<span class="w"> </span>--text-split<span class="w"> </span>paragraphs<span class="w">        </span><span class="c1"># plain text</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>convert<span class="w"> </span>data.csv.gz<span class="w"> </span>data.jsonl<span class="w">                                           </span><span class="c1"># just change the type</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>split<span class="w">   </span>clean.jsonl<span class="w"> </span>--val-fraction<span class="w"> </span><span class="m">0</span>.02<span class="w">                                  </span><span class="c1"># train and validation files</span>
+</code></pre></div>
+<p><code>clean</code> makes one pass and says what it dropped and why:</p>
+<ul>
+<li><strong>repairs</strong> the text: control and zero-width characters, odd Unicode forms, spaces at line ends, runs of blank lines;</li>
+<li><strong>drops</strong> rows that cannot be read, are empty, have encoding damage (many <code>\ufffd</code> characters), have no reply to learn from, or are too short or too long (<code>--min-tokens</code>, <code>--max-tokens</code>; exact with <code>--tokenizer &lt;model folder&gt;</code>);</li>
+<li><strong>removes duplicates</strong>, ignoring case and spacing (<code>--keep-duplicates</code> keeps them);</li>
+<li><strong>masks personal data</strong> with <code>--mask-pii</code>: e-mail addresses, phone numbers (international, American and Indian mobile numbers, also at the end of a sentence), card numbers (only those that start like a real card and pass the Luhn check), Aadhaar numbers (they must pass their check digit), US social security numbers, IP addresses (both kinds), passwords and keys (<code>password=…</code>, <code>api_key: …</code>, <code>Bearer …</code>, <code>sk-…</code>, <code>hf_…</code>, <code>AKIA…</code>) become <code>[EMAIL]</code>, <code>[PHONE]</code>, <code>[CARD]</code>, <code>[AADHAAR]</code>, <code>[SSN]</code>, <code>[IP]</code>, <code>[SECRET]</code>. This is pattern matching: it misses names and street addresses, and a version number such as <code>1.22.15.159</code> looks like an IP address, so it lowers the risk and does not remove it. A 3.2 GB JSONL file took about 12 minutes to clean on 8 CPUs, and a 1.5 GB Parquet file about 6 minutes in 2 GB of memory (it is read in pieces). Big files can run as a job: <code>./submit.sh tool data_tools clean &lt;input&gt; &lt;output.jsonl&gt; --mask-pii</code>.</li>
+</ul>
+<p><code>--format</code> is any of the nine layouts, or <code>text</code> for plain text rows (<code>{"text": "..."}</code>). Parquet and Arrow need <code>pyarrow</code>, which the training environment has.</p>
 <h2 id="data-you-tokenised-yourself">Data you tokenised yourself<a class="headerlink" href="#data-you-tokenised-yourself" title="Permanent link">&para;</a></h2>
 <p>A folder of Parquet files with <code>input_ids</code> and <code>labels</code> (and <code>attention_mask</code>, or set <code>data.pack_sequences: true</code>) works as <code>data.tokenized_path</code>, without ExaAI's tokenise step. Rename columns with <code>data.column_map</code>. Write a <code>metadata.json</code> (<code>{"model_name": "&lt;model folder&gt;", "seq_len": 4096}</code>) next to the files: without it ExaAI cannot check that the length and tokenizer match, and the dashboard does not list the folder. Rows are never re-padded, so <code>data.seq_len</code> must equal their length.</p>
 <p>Getting data in from Hugging Face, and naming and versioning it: <a href="../downloads/">Downloads and Dataset Versions</a>.</p>

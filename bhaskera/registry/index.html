@@ -18,7 +18,7 @@
         <link rel="prev" href="../resume/">
       
       
-        <link rel="next" href="../installation/">
+        <link rel="next" href="../export-and-serve/">
       
       
         
@@ -1363,6 +1363,36 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export-and-serve/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 10.96a.985.985 0 0 1-.37-1.37L3.13 7c.11-.2.28-.34.47-.42l7.83-4.4c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.19.1.35.26.44.46l1.45 2.52c.28.48.11 1.09-.36 1.36l-1 .58v4.96c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-5.54c-.3.17-.68.18-1 0m10-6.81v6.7l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-3.22l-5 2.9c-.33.18-.7.17-1 .01v3.69zm-5.15-2.55 6.28-3.63-.58-1.01-6.28 3.63z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Export, Recommend and Serve
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2734,7 +2764,7 @@ MLflow, which ExaAI already writes to, so there is nothing to set up. The ExaAI 
 format and stored with the MLflow run. Without it there is nothing to register, and neither Chat nor Benchmark can use the run.</p>
 <p>To register at the end of training, add <code>logging.mlflow_register_model: &lt;name&gt;</code> too. Most people prefer to look at the results first:</p>
 <h2 id="register-after-you-have-looked-at-the-results">Register after you have looked at the results<a class="headerlink" href="#register-after-you-have-looked-at-the-results" title="Permanent link">&para;</a></h2>
-<p>On the dashboard press <strong>New run</strong> and choose <strong>Register</strong>: pick the run, give it a name (or pick a name that exists to add a
+<p>On the dashboard open <strong>Registry</strong> and choose <strong>Register a model</strong>: pick the run, give it a name (or pick a name that exists to add a
 new version) and, if you like, an alias of your choice and a hand-off note. In the terminal:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.register<span class="w"> </span>add<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--name<span class="w"> </span>my-assistant<span class="w"> </span>--alias<span class="w"> </span>champion<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>--note<span class="w"> </span><span class="s2">"For support questions. Weak on legal text."</span>
@@ -2824,13 +2854,13 @@ where it is wrong, train again, and register the version that is better as <code
         
         
           
-          <a href="../installation/" class="md-footer__link md-footer__link--next" aria-label="Next: Installation">
+          <a href="../export-and-serve/" class="md-footer__link md-footer__link--next" aria-label="Next: Export, Recommend and Serve">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Installation
+                Export, Recommend and Serve
               </div>
             </div>
             <div class="md-footer__button md-icon">

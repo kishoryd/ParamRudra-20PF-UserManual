@@ -1271,6 +1271,36 @@
   
   
     <li class="md-nav__item">
+      <a href="../export-and-serve/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 10.96a.985.985 0 0 1-.37-1.37L3.13 7c.11-.2.28-.34.47-.42l7.83-4.4c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.19.1.35.26.44.46l1.45 2.52c.28.48.11 1.09-.36 1.36l-1 .58v4.96c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-5.54c-.3.17-.68.18-1 0m10-6.81v6.7l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-3.22l-5 2.9c-.33.18-.7.17-1 .01v3.69zm-5.15-2.55 6.28-3.63-.58-1.01-6.28 3.63z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Export, Recommend and Serve
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../installation/" class="md-nav__link">
         
   
@@ -2933,8 +2963,9 @@ Compute nodes without internet are fine, and are the usual case: ExaAI switches 
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$<span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/kishoryd/Bhaskera.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>Bhaskera
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>$<span class="w"> </span><span class="nv">REF</span><span class="o">=</span>main<span class="w"> </span><span class="nv">PREFIX</span><span class="o">=</span>/apps/bhaskera/1.0.0<span class="w"> </span>bash<span class="w"> </span>slurm/install-bhaskera.sh
 </code></pre></div>
-<p><code>REF</code> is the version to install (a tag, branch or commit). The script's default is the tag <code>v1.0.0</code>, which was made before the newest features; use <code>REF=main</code>, or a newer tag, to get the page described in this guide.
-<code>PREFIX</code> is the install folder. <code>WITH_CHARTS=0</code> skips Prometheus and Grafana (the time-series charts of the Ray Dashboard; the dashboard still lists nodes and GPUs without them), and <code>WITH_EVAL=0</code> skips the benchmark package.</p>
+<p><code>REF</code> is what to install (a branch, a tag or a commit); the script's default is <code>main</code>, the latest code. <code>PREFIX</code> is the install folder. <code>WITH_CHARTS=0</code> skips Prometheus and Grafana (the time-series charts of the Ray Dashboard; the dashboard still lists nodes and GPUs without them), <code>WITH_EVAL=0</code> skips the benchmark package, and <code>WITH_ENGINES=1</code> also installs vLLM and SGLang as chat engines (each in its own environment, a few GB).</p>
+<p>Once the first install works, later updates are one command: <code>bash scripts/update_central.sh</code>, run as the account that owns the install folder. It downloads the latest code (or a branch or tag you name), checks that it needs the same packages as the installed one, keeps a dated backup, switches the code, job scripts, recipes and modulefile in place, leaves the default version alone, and checks that the new module loads. It refuses while ExaAI jobs are running. If the new code needs different packages, build the environment again with <code>install-bhaskera.sh</code> into a new folder and point the modulefile's <code>root</code> at it.</p>
+<p>Two lines of the cluster profile matter for the engines and the dashboard: <code>download_hosts</code> names the login nodes that have internet (the dashboard moves to one of them, and downloads run there), and <code>cuda_home</code> names a CUDA toolkit with <code>nvcc</code> (SGLang compiles its kernels with it).</p>
 <p>The script makes, under <code>PREFIX</code>:</p>
 <table>
 <thead>
@@ -3047,8 +3078,8 @@ Check what ExaAI reads from it:</p>
 </code></pre></div>
 <p>The dry run should end with <code>RESULT: OK</code>, or fail only on the placeholders in the sample recipe (<code>&lt;project&gt;/&lt;username&gt;</code>), which means the install is reading its own files. Then run something small for real:</p>
 <ol>
-<li>Download or copy the smallest model you have into a folder you own, and tokenise a few hundred examples (<code>./submit.sh tokenize …</code>, or <strong>Prepare data</strong> on the page).</li>
-<li>Make a recipe on the page (<strong>New run, Create recipe</strong>) with 10 steps, on 1 node, and <strong>Start</strong> it.</li>
+<li>Download or copy the smallest model you have into a folder you own, and tokenise a few hundred examples (<code>./submit.sh tokenize …</code>, or <strong>Registry, Prepare data</strong> on the page).</li>
+<li>Make a recipe on the page (<strong>Train, Create recipe</strong>) with 10 steps, on 1 node, and <strong>Start</strong> it.</li>
 <li>In the job log you should see <code>[step]</code> lines with a loss, and the run should finish with <code>training exit code: 0</code>.</li>
 <li>Open the page from your laptop with the SSH command the module prints (<code>bhaskera-dashboard ray --info</code>), and check that the run, its loss curve and its GPU energy are listed.</li>
 </ol>

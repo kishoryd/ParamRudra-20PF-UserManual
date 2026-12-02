@@ -1163,6 +1163,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#other-data-layouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other data layouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1344,6 +1361,36 @@
     
   
     Model Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export-and-serve/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 10.96a.985.985 0 0 1-.37-1.37L3.13 7c.11-.2.28-.34.47-.42l7.83-4.4c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.19.1.35.26.44.46l1.45 2.52c.28.48.11 1.09-.36 1.36l-1 .58v4.96c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-5.54c-.3.17-.68.18-1 0m10-6.81v6.7l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-3.22l-5 2.9c-.33.18-.7.17-1 .01v3.69zm-5.15-2.55 6.28-3.63-.58-1.01-6.28 3.63z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Export, Recommend and Serve
   
 
     
@@ -2626,6 +2673,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#other-data-layouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other data layouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2744,6 +2808,48 @@ models; the run is refused before it starts, with the reason.</p>
 </code></pre></div>
 <p><code>{"type": "video", "video": path}</code> and <code>{"type": "audio", "audio": path}</code> work the same way. Images, video and audio stay
 on disk; only their paths and token counts are cached, and they are decoded while training.</p>
+<h3 id="other-data-layouts">Other data layouts<a class="headerlink" href="#other-data-layouts" title="Permanent link">&para;</a></h3>
+<p>Datasets rarely come as chat messages. Set <code>data.format</code> to the layout you have; each row is turned into the form above before tokenising:</p>
+<table>
+<thead>
+<tr>
+<th><code>data.format</code></th>
+<th>A row looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chatml</code> (default)</td>
+<td><code>{"messages": [{"role": "user", "content": [{"type": "image", "image": path}, {"type": "text", ...}]}, ...]}</code></td>
+</tr>
+<tr>
+<td><code>llava</code></td>
+<td><code>{"image": path, "conversations": [{"from": "human", "value": "&lt;image&gt;\nWhat is this?"}, {"from": "gpt", "value": "A cat."}]}</code> (LLaVA / ShareGPT style)</td>
+</tr>
+<tr>
+<td><code>caption</code></td>
+<td><code>{"image": path, "caption": "a green dragon"}</code> (works for <code>video</code> and <code>audio</code> too)</td>
+</tr>
+<tr>
+<td><code>vqa</code></td>
+<td><code>{"image": path, "question": "How many?", "answer": "Two"}</code> (optional <code>context</code>)</td>
+</tr>
+<tr>
+<td><code>transcription</code></td>
+<td><code>{"audio": path, "text": "what was said"}</code> (speech to text)</td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td><code>{"messages": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": path}}, {"type": "text", ...}]}, ...]}</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A media column is <code>image</code>, <code>video</code> or <code>audio</code> (one path) or <code>images</code>, <code>videos</code>, <code>audios</code> (a list; in a CSV or TSV cell, JSON text). Relative paths are resolved against <code>data.media_root</code>.</li>
+<li>In <code>llava</code>, a <code>&lt;image&gt;</code>, <code>&lt;video&gt;</code> or <code>&lt;audio&gt;</code> marker in the first human turn says where the file goes; without a marker the files come first.</li>
+<li><code>data.format_options</code> renames columns (<code>image_field</code>, <code>video_field</code>, <code>audio_field</code>, <code>question_field</code>, <code>answer_field</code>, <code>caption_field</code>, <code>text_field</code>, <code>conversations_field</code>, <code>messages_field</code>) and sets the question for captioning and transcription (<code>prompt</code>, default "Describe this image." / "Transcribe the audio.") and a <code>system</code> message.</li>
+<li>Every layout can be stored as JSONL, JSON, CSV, TSV, Parquet or Arrow. Embedded base64 media (<code>data:</code> URLs) are not supported: keep the files on disk. <strong>Prepare data</strong> on the dashboard offers these layouts when the model reads images, video or audio.</li>
+</ul>
 <h2 id="chat-with-images-video-and-audio">Chat with images, video and audio<a class="headerlink" href="#chat-with-images-video-and-audio" title="Permanent link">&para;</a></h2>
 <p>Once a multimodal run has finished with its adapter stored, <strong>Chat</strong> on the dashboard starts a server that reads files too, and the chat window
 gets an <strong>Attach</strong> button. Over the API, a message's <code>content</code> can be a list of parts (<code>text</code>, <code>image</code>, <code>video</code>, <code>audio</code>, with the files as base64).
