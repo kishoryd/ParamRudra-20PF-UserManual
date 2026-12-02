@@ -3078,8 +3078,9 @@
 <p>Some login nodes have no internet (on PARAM Rudra, only login01, login02, login03 and login05 have it). The dashboard needs internet to download models and datasets. The command printed for your laptop therefore goes to one of the login nodes that have it (the ones listed as <code>download_hosts</code> in the cluster profile; which one depends on your user id, so people spread out and you always get the same). If you start <code>bhaskera-dashboard ray</code> on a node without internet, it moves you to one that has it and tells you. <code>--stay</code> keeps you where you are.</p>
 <h2 id="known-limitations">Known Limitations<a class="headerlink" href="#known-limitations" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>A real hardware fault cannot be produced on demand</strong>, so the automatic restart was tested by killing a training process and with
-  faults raised inside the job; the restart chain, the node exclusion and the resume from the last checkpoint are what was checked.</li>
+<li><strong>A real hardware fault cannot be produced on demand.</strong> The automatic restart was tested two ways: a GPU error raised inside the job
+  (the job named the node, was submitted again without it and resumed), and a training process killed with <code>kill -9</code> (Ray restarted
+  the processes in the same job and resumed from the last checkpoint). A GPU that really dies has not been seen yet.</li>
 <li><strong>Image classifiers have no Chat or Register on the dashboard</strong>: they are not chat models. Their accuracy is in the job log and MLflow, and
   the saved model is an ordinary Hugging Face folder in the checkpoint folder.</li>
 <li><strong>MoE models are slow outside the Pipeline strategy and expert parallelism</strong> (0.2–1.7% MFU), because the standard expert code

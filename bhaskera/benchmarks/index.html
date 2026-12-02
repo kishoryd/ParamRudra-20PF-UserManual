@@ -3511,8 +3511,8 @@ that strategy on 80 GB GPUs.</p>
 <td>44/s (0.72 s)</td>
 <td>82/s (0.78 s)</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>356/s (0.72 s)</td>
+<td>111/s (4.63 s) *</td>
 </tr>
 <tr>
 <td>Image</td>
@@ -3522,8 +3522,8 @@ that strategy on 80 GB GPUs.</p>
 <td>18/s (1.80 s)</td>
 <td>35/s (1.84 s)</td>
 <td>71/s (1.80 s)</td>
-<td>140/s (1.83 s)</td>
-<td>280/s (1.83 s)</td>
+<td>141/s (1.82 s)</td>
+<td>275/s (1.86 s)</td>
 </tr>
 <tr>
 <td>Image</td>
@@ -3533,8 +3533,8 @@ that strategy on 80 GB GPUs.</p>
 <td>6/s (5.81 s)</td>
 <td>11/s (5.86 s)</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>43/s (5.93 s)</td>
+<td>85/s (6.00 s)</td>
 </tr>
 <tr>
 <td>Image</td>
@@ -3542,10 +3542,10 @@ that strategy on 80 GB GPUs.</p>
 <td>HSDP</td>
 <td>1/s (24.85 s)</td>
 <td>1/s (25.56 s)</td>
-<td>1/s (52.04 s)</td>
+<td>1/s (52.04 s) *</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>7/s (37.97 s) *</td>
+<td>12/s (41.00 s) *</td>
 </tr>
 <tr>
 <td>Video</td>
@@ -3555,8 +3555,8 @@ that strategy on 80 GB GPUs.</p>
 <td>42/s (0.76 s)</td>
 <td>81/s (0.79 s)</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>324/s (0.79 s)</td>
+<td>512/s (1.00 s) *</td>
 </tr>
 <tr>
 <td>Video</td>
@@ -3566,8 +3566,8 @@ that strategy on 80 GB GPUs.</p>
 <td>17/s (1.88 s)</td>
 <td>11/s (5.91 s) *</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>127/s (2.01 s)</td>
+<td>264/s (1.94 s)</td>
 </tr>
 <tr>
 <td>Audio</td>
@@ -3577,8 +3577,8 @@ that strategy on 80 GB GPUs.</p>
 <td>43/s (0.74 s)</td>
 <td>85/s (0.75 s)</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>337/s (0.76 s)</td>
+<td>674/s (0.76 s)</td>
 </tr>
 <tr>
 <td>Audio</td>
@@ -3588,8 +3588,8 @@ that strategy on 80 GB GPUs.</p>
 <td>40/s (0.81 s)</td>
 <td>75/s (0.85 s)</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>298/s (0.86 s)</td>
+<td>539/s (0.95 s)</td>
 </tr>
 <tr>
 <td>Image classes</td>
@@ -3599,8 +3599,8 @@ that strategy on 80 GB GPUs.</p>
 <td>3,513/s (0.58 s)</td>
 <td>12,345/s (0.33 s) *</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>23,920/s (0.68 s)</td>
+<td>47,607/s (0.69 s)</td>
 </tr>
 <tr>
 <td>Image classes</td>
@@ -3610,8 +3610,8 @@ that strategy on 80 GB GPUs.</p>
 <td>2,944/s (0.35 s)</td>
 <td>2,106/s (0.97 s) *</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>12,190/s (0.67 s) *</td>
+<td>19,253/s (0.85 s) *</td>
 </tr>
 <tr>
 <td>Image classes</td>
@@ -3621,8 +3621,8 @@ that strategy on 80 GB GPUs.</p>
 <td>786/s (0.65 s)</td>
 <td>518/s (1.98 s) *</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>2,967/s (1.38 s) *</td>
+<td>3,880/s (2.11 s) *</td>
 </tr>
 <tr>
 <td>Image classes</td>
@@ -3630,20 +3630,25 @@ that strategy on 80 GB GPUs.</p>
 <td>DDP</td>
 <td>1,521/s (1.12 s)</td>
 <td>1,465/s (1.86 s) *</td>
-<td>2,783/s (1.96 s)</td>
+<td>2,783/s (1.96 s) *</td>
 <td>–</td>
-<td>–</td>
-<td>–</td>
+<td>9,496/s (2.30 s) *</td>
+<td>14,391/s (3.03 s) *</td>
 </tr>
 </tbody>
 </table>
-<p>* the step time changed a lot at this node count (slower, or for ViT-Base at 16 nodes faster); not yet explained. Data loading is the main suspect.</p>
+<p>* the step time is more than 25 % away from the 5-node step time (each GPU trains the same batch, so it should stay flat). Not yet explained; data loading and the network between nodes are the main suspects.</p>
 <ul>
 <li><strong>DDP is the fastest for every multimodal model that fits on one GPU</strong>, as for text: 2 to 4 times FSDP2, because only the small adapter's gradients
   cross the network. FSDP2 and HSDP use less memory per GPU (Qwen3-VL-32B: 27 GiB instead of 78 GiB) and are the choice when DDP runs out of memory.</li>
-<li><strong>Step time stays flat as nodes are added</strong>, so the work done grows with the nodes: Qwen3-VL-8B goes from 11 to 280 pictures per second between
-  5 and 128 nodes with the step time unchanged at 1.8 s (153,000 tokens per second at 128 nodes).</li>
-<li><strong>The mixture-of-experts model (Qwen3-VL-30B-A3B) scales poorly</strong> with every strategy here (MFU about 1 %); for it, use fewer nodes.</li>
+<li><strong>For most models the step time stays flat up to 128 nodes</strong>, so the work done grows with the nodes. Qwen3-VL-8B goes from 11 to 275 pictures
+  per second between 5 and 128 nodes at about 1.8 s a step (169,000 tokens per second at 128 nodes). Qwen3-VL-32B, Qwen3-VL-8B on video and
+  both Qwen2.5-Omni models behave the same way.</li>
+<li><strong>Some runs slowed down at 64 or 128 nodes</strong>: Qwen3-VL-2B on pictures took 4.6 s a step at 128 nodes against 0.7 s at 64, and the image
+  classifiers took up to about three times as long per step from 16 nodes up. Small models do little work per step, so any wait for data or for the network
+  shows. We have not found the cause yet; for these models, fewer nodes give more for each GPU hour.</li>
+<li><strong>The mixture-of-experts model (Qwen3-VL-30B-A3B) scales poorly</strong> with every strategy here (MFU about 1 % on 5 nodes, 0.4 % at 128); for it,
+  use fewer nodes.</li>
 <li><strong>DINOv2-giant under DDP</strong> needed a fix first (a part of the model the classifier never uses stopped DDP); the numbers above are from after it.
   The 85 % MFU of its 5-node DDP run is higher than an A100 normally reaches, so treat that one figure with care until it is repeated.</li>
 </ul>
