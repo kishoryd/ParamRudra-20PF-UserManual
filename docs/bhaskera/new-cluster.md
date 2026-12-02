@@ -135,7 +135,7 @@ Compute nodes have no internet, so models and data must be on disk first. A shar
 $ mkdir -p $(dirname $PREFIX)/models $(dirname $PREFIX)/data
 ```
 
-The ExaAI dashboard lists anything in `models/` and `data/` next to the install folder, or in the folders named by `BHASKERA_MODELS` and `BHASKERA_DATA`, under *Shared on this cluster*. Put Hugging Face model folders in `models/` (users can also fetch their own from the **Downloads** menu of the page). Put tokenised data in `data/` in folders named `<dataset>_<model>_seq<length>_train` and `…_val`: a tokenised folder only fits the model whose tokenizer made it. `chmod -R a+rX` both folders.
+The ExaAI dashboard lists anything in `models/` and `data/` next to the install folder, or in the folders named by `BHASKERA_MODELS` and `BHASKERA_DATA`, under *Shared on this cluster*. Put Hugging Face model folders in `models/` (users can also fetch their own from the **Registry** menu of the page (Download a model)). Put tokenised data in `data/` in folders named `<dataset>_<model>_seq<length>_train` and `…_val`: a tokenised folder only fits the model whose tokenizer made it. `chmod -R a+rX` both folders.
 
 ## Step 5: Tune what depends on your GPUs
 

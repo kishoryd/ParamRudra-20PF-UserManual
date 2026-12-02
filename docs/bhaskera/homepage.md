@@ -31,9 +31,8 @@ The menus across the top follow the order of the work. Point at a name to see it
 | **Train** | Create a recipe (text, multimodal or custom), train from a recipe, sweep, resume a stopped run |
 | **Serve** | Chat with a trained or saved model, and the chat servers that run |
 | **Evaluate** | Benchmark one or several models, judge a model with a stronger one, compare models |
-| **Registry** | Saved models and data versions, with **Analyse** for each; register a model, merge (export) a model; prepare data, register data, clean a data file |
+| **Registry** | Everything about models and data in one place: saved models and data versions with **Analyse**; download a model or a dataset from Hugging Face (several at once) and the Hugging Face sign-in (see [Downloads and Dataset Versions](downloads.md)); register or merge a model; prepare, register or clean data |
 | **Monitor** | MLflow, the Ray Dashboard while a job runs, your jobs and runs, cluster limits and node health |
-| **Downloads** | Models and datasets from Hugging Face into folders you choose, several at once, and the Hugging Face sign-in (see [Downloads and Dataset Versions](downloads.md)) |
 | **Docs** | The guides |
 
 Your name at the top right opens the account menu with **Log out**. Log out asks first, then stops the page; jobs you already started keep running.

@@ -34,7 +34,7 @@ Run `get` again to continue an interrupted download. A model that asks you to ac
 
 ## From the dashboard
 
-Open **Downloads** in the header, choose *Download a model* or *Download a dataset*, then:
+Open **Registry**, choose *Download a model* or *Download a dataset*, then:
 
 1. Type the repository as on huggingface.co (for example `Qwen/Qwen3-14B`); a revision is optional.
 2. Type a folder you can write to; it is created if missing.
