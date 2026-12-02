@@ -3045,7 +3045,7 @@
   processes experts one at a time. Use the Pipeline recipes for MoE models, or <code>expert_parallel</code> with DDP and LoRA
   (see <a href="../parallelism/#expert-parallelism-mixture-of-experts-ddp">Parallelism</a>).</li>
 <li><strong>Context parallelism is experimental</strong> and slower per token than plain DDP; it is for sequences that do not fit otherwise.</li>
-<li><strong>vLLM and SGLang serve text only.</strong> A model that reads images, video or audio is served with Ray Serve.</li>
+<li><strong>SGLang serves text only.</strong> A model that reads images, video or audio is served with Ray Serve or vLLM (0.11 or newer for Qwen3-VL).</li>
 </ul>
 <h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
 <table>

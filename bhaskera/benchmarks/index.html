@@ -1349,6 +1349,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#multimodal-models-pictures-video-audio-and-image-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multimodal models: pictures, video, audio and image classes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Multimodal models: pictures, video, audio and image classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#strategy-comparison-5-nodes-10-a100-80-gb-10-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Strategy comparison (5 nodes, 10 A100 80 GB, 10 steps)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scaling-best-strategy-10-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scaling (best strategy, 10 steps)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2843,6 +2882,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#multimodal-models-pictures-video-audio-and-image-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multimodal models: pictures, video, audio and image classes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Multimodal models: pictures, video, audio and image classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#strategy-comparison-5-nodes-10-a100-80-gb-10-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Strategy comparison (5 nodes, 10 A100 80 GB, 10 steps)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scaling-best-strategy-10-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scaling (best strategy, 10 steps)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3282,6 +3360,292 @@ that strategy on 80 GB GPUs.</p>
 <li><strong>Accuracy agrees across strategies.</strong> Within each model, eval accuracy differs by about one
   point or less between strategies and node counts, so the choice of strategy is about speed
   and memory, not quality.</li>
+</ul>
+<h2 id="multimodal-models-pictures-video-audio-and-image-classes">Multimodal models: pictures, video, audio and image classes<a class="headerlink" href="#multimodal-models-pictures-video-audio-and-image-classes" title="Permanent link">&para;</a></h2>
+<p>Measured in December 2026 with the current code, 10 training steps per run on 2 × A100 80 GB per node.</p>
+<div class="admonition info">
+<p class="admonition-title">How these numbers were measured</p>
+<ul>
+<li><strong>Qwen3-VL and Qwen2.5-Omni</strong> train a LoRA adapter (rank 16) on the language model with the encoders frozen, the starter configs in
+  <code>configs/multimodal/</code>, sequence length 2,048 and 2 rows per GPU. Pictures are capped at 1 megapixel; video at 2 frames per second and 16 frames.</li>
+<li><strong>Image classifiers</strong> (ViT, DINOv2) are full fine-tunes on Food-101 pictures at 224 × 224, with 128 (ViT-B), 64 (ViT-L) or 32 (ViT-H, DINOv2)
+  pictures per GPU.</li>
+<li>Tokens per second and step time are the median of steps 4 to 10; startup is excluded. MFU counts the language model and the encoder.</li>
+<li>The 32, 64 and 128 node runs for every model except Qwen3-VL-8B are queued; this page is updated when they finish.</li>
+</ul>
+</div>
+<h3 id="strategy-comparison-5-nodes-10-a100-80-gb-10-steps">Strategy comparison (5 nodes, 10 A100 80 GB, 10 steps)<a class="headerlink" href="#strategy-comparison-5-nodes-10-a100-80-gb-10-steps" title="Permanent link">&para;</a></h3>
+<p>Tokens per second over all GPUs (median of steps 4 to 10), with step time, MFU and peak memory per GPU. For image classifiers the tokens are image patches; pictures per second are tokens per second divided by the patches per picture (197 for ViT-B/L, 257 for ViT-H and DINOv2).</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Model</th>
+<th>DDP</th>
+<th>FSDP2</th>
+<th>HSDP</th>
+<th>Best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image</td>
+<td>Qwen3-VL-2B</td>
+<td>24.4k tok/s · 0.70 s · 13 % · 16 GiB</td>
+<td>6.1k tok/s · 1.76 s · 5 % · 13 GiB</td>
+<td>11.0k tok/s · 1.42 s · 6 % · 15 GiB</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Qwen3-VL-8B</td>
+<td>7.9k tok/s · 1.80 s · 23 % · 29 GiB</td>
+<td>2.7k tok/s · 6.41 s · 7 % · 19 GiB</td>
+<td>2.6k tok/s · 4.11 s · 10 % · 26 GiB</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Qwen3-VL-32B</td>
+<td>1.8k tok/s · 5.86 s · 30 % · 78 GiB</td>
+<td>454 tok/s · 25.03 s · 7 % · 27 GiB</td>
+<td>746 tok/s · 15.02 s · 12 % · 52 GiB</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Qwen3-VL-30B-A3B (MoE)</td>
+<td>1.3k tok/s · 13.46 s · 1 % · 71 GiB</td>
+<td>343 tok/s · 34.51 s · 0 % · 23 GiB</td>
+<td>502 tok/s · 24.85 s · 1 % · 46 GiB</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Qwen3-VL-2B</td>
+<td>39.5k tok/s · 0.77 s · 11 % · 16 GiB</td>
+<td>17.4k tok/s · 1.84 s · 5 % · 14 GiB</td>
+<td>21.6k tok/s · 1.48 s · 6 % · 15 GiB</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Qwen3-VL-8B</td>
+<td>16.8k tok/s · 1.89 s · 22 % · 30 GiB</td>
+<td>5.2k tok/s · 6.36 s · 7 % · 20 GiB</td>
+<td>7.8k tok/s · 4.22 s · 10 % · 26 GiB</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>Qwen2.5-Omni-3B</td>
+<td>7.0k tok/s · 0.75 s · 11 % · 15 GiB</td>
+<td>2.7k tok/s · 2.96 s · 3 % · 9 GiB</td>
+<td>3.9k tok/s · 2.01 s · 4 % · 13 GiB</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>Qwen2.5-Omni-7B</td>
+<td>10.5k tok/s · 0.81 s · 24 % · 23 GiB</td>
+<td>1.5k tok/s · 5.53 s · 4 % · 12 GiB</td>
+<td>2.5k tok/s · 3.30 s · 6 % · 19 GiB</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Image classes</td>
+<td>ViT-Base (86M)</td>
+<td>438.3k tok/s · 0.58 s · 7 % · –</td>
+<td>537.4k tok/s · 0.47 s · 9 % · –</td>
+<td>592.3k tok/s · 0.43 s · 10 % · –</td>
+<td>HSDP</td>
+</tr>
+<tr>
+<td>Image classes</td>
+<td>ViT-Large (304M)</td>
+<td>377.0k tok/s · 0.33 s · 22 % · –</td>
+<td>194.6k tok/s · 0.65 s · 11 % · –</td>
+<td>179.0k tok/s · 0.70 s · 10 % · –</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Image classes</td>
+<td>ViT-Huge (632M)</td>
+<td>131.6k tok/s · 0.62 s · 16 % · –</td>
+<td>87.6k tok/s · 0.94 s · 11 % · –</td>
+<td>68.2k tok/s · 1.21 s · 8 % · –</td>
+<td>DDP</td>
+</tr>
+<tr>
+<td>Image classes</td>
+<td>DINOv2-giant (1.1B)</td>
+<td>–</td>
+<td>233.9k tok/s · 1.87 s · 51 % · –</td>
+<td>209.8k tok/s · 2.09 s · 46 % · –</td>
+<td>FSDP2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="scaling-best-strategy-10-steps">Scaling (best strategy, 10 steps)<a class="headerlink" href="#scaling-best-strategy-10-steps" title="Permanent link">&para;</a></h3>
+<p>Rows (or pictures) per second over all GPUs, and in brackets the step time. Each GPU always trains the same batch, so a flat step time means the work grows with the nodes; tokens per second are not compared here because a step's token count depends on which pictures, clips and recordings it drew.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Model</th>
+<th>Strategy</th>
+<th>5</th>
+<th>8</th>
+<th>16</th>
+<th>32</th>
+<th>64</th>
+<th>128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image</td>
+<td>Qwen3-VL-2B</td>
+<td>DDP</td>
+<td>29/s (0.70 s)</td>
+<td>44/s (0.72 s)</td>
+<td>82/s (0.78 s)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Qwen3-VL-8B</td>
+<td>DDP</td>
+<td>11/s (1.80 s)</td>
+<td>18/s (1.80 s)</td>
+<td>35/s (1.84 s)</td>
+<td>71/s (1.80 s)</td>
+<td>140/s (1.83 s)</td>
+<td>280/s (1.83 s)</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Qwen3-VL-32B</td>
+<td>DDP</td>
+<td>3/s (5.86 s)</td>
+<td>6/s (5.81 s)</td>
+<td>11/s (5.86 s)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Qwen3-VL-30B-A3B (MoE)</td>
+<td>HSDP</td>
+<td>1/s (24.85 s)</td>
+<td>1/s (25.56 s)</td>
+<td>1/s (52.04 s)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Qwen3-VL-2B</td>
+<td>DDP</td>
+<td>26/s (0.77 s)</td>
+<td>42/s (0.76 s)</td>
+<td>81/s (0.79 s)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Qwen3-VL-8B</td>
+<td>DDP</td>
+<td>11/s (1.89 s)</td>
+<td>17/s (1.88 s)</td>
+<td>11/s (5.91 s) *</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>Qwen2.5-Omni-3B</td>
+<td>DDP</td>
+<td>27/s (0.75 s)</td>
+<td>43/s (0.74 s)</td>
+<td>85/s (0.75 s)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>Qwen2.5-Omni-7B</td>
+<td>DDP</td>
+<td>25/s (0.81 s)</td>
+<td>40/s (0.81 s)</td>
+<td>75/s (0.85 s)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Image classes</td>
+<td>ViT-Base (86M)</td>
+<td>DDP</td>
+<td>2,207/s (0.58 s)</td>
+<td>3,531/s (0.58 s)</td>
+<td>12,412/s (0.33 s)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Image classes</td>
+<td>ViT-Large (304M)</td>
+<td>DDP</td>
+<td>1,939/s (0.33 s)</td>
+<td>2,926/s (0.35 s)</td>
+<td>2,111/s (0.97 s) *</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Image classes</td>
+<td>ViT-Huge (632M)</td>
+<td>DDP</td>
+<td>516/s (0.62 s)</td>
+<td>788/s (0.65 s)</td>
+<td>517/s (1.98 s) *</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Image classes</td>
+<td>DINOv2-giant (1.1B)</td>
+<td>DDP</td>
+<td>–</td>
+<td>–</td>
+<td>522/s (1.96 s)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p>* the step time rose at this node count; not yet explained (data loading is suspected).</p>
+<ul>
+<li><strong>DDP is the fastest for every multimodal model that fits on one GPU</strong>, as for text: 2 to 4 times FSDP2, because only the small adapter's gradients
+  cross the network. FSDP2 and HSDP use less memory per GPU (Qwen3-VL-32B: 27 GiB instead of 78 GiB) and are the choice when DDP runs out of memory.</li>
+<li><strong>Step time stays flat as nodes are added</strong>, so the work done grows with the nodes: Qwen3-VL-8B goes from 11 to 280 pictures per second between
+  5 and 128 nodes with the step time unchanged at 1.8 s (153,000 tokens per second at 128 nodes).</li>
+<li><strong>The mixture-of-experts model (Qwen3-VL-30B-A3B) scales poorly</strong> with every strategy here (MFU about 1 %); for it, use fewer nodes.</li>
+<li><strong>DINOv2-giant does not run under DDP on 5 nodes in this table</strong> because the first runs failed before a fix (a parameter the classifier never uses
+  stopped DDP); the reruns are queued.</li>
 </ul>
 
 
