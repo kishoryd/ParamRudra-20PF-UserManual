@@ -142,19 +142,19 @@ $ bhaskera-dashboard ray                  # or: bhaskera-dashboard ray --job <jo
 From your laptop, this one command logs in and keeps everything open
 (the command is always the same; it finds your jobs and their nodes by itself):
 
-    ssh -p 4422 -t -t -L 8265:<home>/.bhaskera/sockets/hop-<port>.sock <user>@paramrudra.cdacb.in "mkdir -p -m 700 ~/.bhaskera/sockets && ssh -t -t -o ExitOnForwardFailure=yes -o StreamLocalBindUnlink=yes -L <home>/.bhaskera/sockets/hop-<port>.sock:localhost:<port> login02 \"bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'\""
+    ssh -p 4422 -t -L 8265:localhost:<port> <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'"
 
 Then open http://localhost:8265 in a browser: your running jobs, with their Ray Dashboards,
 charts and MLflow, are linked from that page.
 ```
 
-`<home>` is your home folder and `<port>` your own port: `bhaskera-dashboard ray --info` prints the command with both filled in. The middle hop is a
-socket file in `~/.bhaskera/sockets`, a folder only you can open, so no other user of the login node can reach your page, MLflow, Ray Dashboards
-or chat servers through it.
+`<port>` is your own port: `bhaskera-dashboard ray --info` prints the command with it filled in. The page starts on the login node you land
+on, so the tunnel needs only one `ssh`. The page answers only you, and its MLflow, Ray Dashboards and chat servers sit behind socket files in
+`~/.bhaskera/sockets`, a folder only you can open, so other users of the login node cannot reach them.
 
 ### Land on a login node you choose
 
-The printed command already takes you to a login node that has internet, because downloads from Hugging Face need it and on PARAM Rudra only login01, login02, login03 and login05 have it. Which of them depends on your user id, so people spread over the nodes and you always get the same one. (If you start the page yourself on a node without internet, for example inside `screen`, it moves you to one that has it; `--stay` keeps you where you are.) To choose the node yourself, add `--node`:
+The printed command lands on whichever login node the address hands out. That is fine for the page: when the node has no internet, downloads run on one that has it (on PARAM Rudra login01, login02, login03 and login05). To always land on the same node, add `--node`; the command then gets a second hop to reach it:
 
 ```bash
 $ bhaskera-dashboard ray --info --node login03

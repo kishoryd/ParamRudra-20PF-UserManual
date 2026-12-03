@@ -125,7 +125,7 @@ Some login nodes have no internet (on PARAM Rudra, only login01, login02, login0
 The page's links to MLflow and to each job's Ray Dashboard use addresses like `mlflow.localhost:8265`, which go through the same SSH tunnel as the page itself.
 
 - If the page opens but `mlflow.localhost` is refused, the browser may be trying the IPv6 address (`::1`) while your tunnel listens on IPv4 only. Add a second forward to the
-  SSH command, `-L [::1]:8265:<home>/.bhaskera/sockets/hop-<port>.sock` (the same socket path as the first `-L`), or use Chrome or Firefox, which resolve `*.localhost` themselves.
+  SSH command, `-L [::1]:8265:localhost:<port>` (the same port as the first `-L`), or use Chrome or Firefox, which resolve `*.localhost` themselves.
 - If the MLflow entries are greyed out, MLflow is still starting (the page starts it in the background); wait a few seconds. Restart the page if it does not come.
 - The ExaAI dashboard's **Models** and **Runs** sections do not need MLflow's page: they read the same files directly.
 ## "module bhaskera is unknown"

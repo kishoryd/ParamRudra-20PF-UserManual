@@ -10,24 +10,22 @@ from your laptop with the one SSH command described under [Monitoring](monitorin
 
 ## Starting the page
 
-From your laptop, in a terminal you leave open. `bhaskera-dashboard ray --info` prints the exact command for you. It fills in your home folder and your port (the port appears in the tunnel and as `--hub-port`, so the page always listens where the tunnel points):
+Run this on your laptop, in a terminal you leave open. `bhaskera-dashboard ray --info` prints it with your own port filled in (the port appears twice, so the page always listens where the tunnel points):
 
 ```bash
-$ ssh -p 4422 -t -t -L 8265:<home>/.bhaskera/sockets/hop-<port>.sock <user>@paramrudra.cdacb.in \
-    "mkdir -p -m 700 ~/.bhaskera/sockets && ssh -t -t -o ExitOnForwardFailure=yes -o StreamLocalBindUnlink=yes \
-     -L <home>/.bhaskera/sockets/hop-<port>.sock:localhost:<port> login02 \"bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'\""
+$ ssh -p 4422 -t -L 8265:localhost:<port> <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'"
 ```
 
 Keep using the same command. If an old dashboard of yours still holds the port, it is stopped; if another program holds it, the dashboard says so and prints the command that fits. The page answers within seconds; MLflow starts in the background and its link appears when it is ready. A few `channel … open failed: Connection refused` lines right after a start are the browser asking before the page listens, and stop by themselves.
 
-Then open `http://localhost:8265`. The command takes you to a login node that has internet (the page needs it to download models), so it does not matter which node the login address would have handed out; to choose the node yourself, see [Land on a login node you choose](monitoring.md#land-on-a-login-node-you-choose). The page finds `submit.sh` in the folder you start it from (your run folder). If you start it from another folder, it uses `~/bhaskera-runs`, which it makes from the shared kit the first time.
+Then open `http://localhost:8265`. The page starts on whichever login node you land on, and the tunnel ends on that same node, so one `ssh` is enough. If that node has no internet, downloads from the page still work: they run on a login node that has it. To choose the node yourself, see [Land on a login node you choose](monitoring.md#land-on-a-login-node-you-choose). The page finds `submit.sh` in the folder you start it from (your run folder). If you start it from another folder, it uses `~/bhaskera-runs`, which it makes from the shared kit the first time.
 Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one; see [Troubleshooting](troubleshooting.md#slurm-account-not-found) to choose another). `module load` is needed because a login shell started by `ssh host "command"` does not load it for you.
 
 ### Private to you
 
 The page answers only you: another user of the same login node gets "This page is private to the user who started it". The page's MLflow,
 the Ray Dashboards of your jobs and your chat servers are reached through socket files in `~/.bhaskera/sockets`, a folder only you can open,
-and the laptop command's middle hop is a socket file too, so no other user of a login node can open them. (`bhaskera-dashboard start`, MLflow on its own,
+so no other user of a login node can open them. (`bhaskera-dashboard start`, MLflow on its own,
 still listens on a port; use `bhaskera-dashboard ray` on shared login nodes.)
 
 ## The pages
