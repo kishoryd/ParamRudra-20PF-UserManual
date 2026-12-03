@@ -3371,7 +3371,6 @@ that strategy on 80 GB GPUs.</p>
 <li><strong>Image classifiers</strong> (ViT, DINOv2) are full fine-tunes on Food-101 pictures at 224 × 224, with a fixed number of pictures per GPU for each model;
   pictures per second are measured, not worked out from the batch size.</li>
 <li>Tokens per second and step time are the median of steps 4 to 10; startup is excluded. MFU counts the language model and the encoder.</li>
-<li>The 32, 64 and 128 node runs for every model except Qwen3-VL-8B are queued; this page is updated when they finish.</li>
 </ul>
 </div>
 <h3 id="strategy-comparison-5-nodes-10-a100-80-gb-10-steps">Strategy comparison (5 nodes, 10 A100 80 GB, 10 steps)<a class="headerlink" href="#strategy-comparison-5-nodes-10-a100-80-gb-10-steps" title="Permanent link">&para;</a></h3>
@@ -3510,7 +3509,7 @@ that strategy on 80 GB GPUs.</p>
 <td>29/s (0.70 s)</td>
 <td>44/s (0.72 s)</td>
 <td>82/s (0.78 s)</td>
-<td>–</td>
+<td>166/s (0.77 s)</td>
 <td>356/s (0.72 s)</td>
 <td>111/s (4.63 s) *</td>
 </tr>
@@ -3532,7 +3531,7 @@ that strategy on 80 GB GPUs.</p>
 <td>3/s (5.86 s)</td>
 <td>6/s (5.81 s)</td>
 <td>11/s (5.86 s)</td>
-<td>–</td>
+<td>22/s (5.89 s)</td>
 <td>43/s (5.93 s)</td>
 <td>85/s (6.00 s)</td>
 </tr>
@@ -3543,7 +3542,7 @@ that strategy on 80 GB GPUs.</p>
 <td>1/s (24.85 s)</td>
 <td>1/s (25.56 s)</td>
 <td>1/s (52.04 s) *</td>
-<td>–</td>
+<td>4/s (35.77 s) *</td>
 <td>7/s (37.97 s) *</td>
 <td>12/s (41.00 s) *</td>
 </tr>
@@ -3554,7 +3553,7 @@ that strategy on 80 GB GPUs.</p>
 <td>26/s (0.77 s)</td>
 <td>42/s (0.76 s)</td>
 <td>81/s (0.79 s)</td>
-<td>–</td>
+<td>154/s (0.83 s)</td>
 <td>324/s (0.79 s)</td>
 <td>512/s (1.00 s) *</td>
 </tr>
@@ -3565,7 +3564,7 @@ that strategy on 80 GB GPUs.</p>
 <td>11/s (1.89 s)</td>
 <td>17/s (1.88 s)</td>
 <td>11/s (5.91 s) *</td>
-<td>–</td>
+<td>67/s (1.92 s)</td>
 <td>127/s (2.01 s)</td>
 <td>264/s (1.94 s)</td>
 </tr>
@@ -3576,7 +3575,7 @@ that strategy on 80 GB GPUs.</p>
 <td>27/s (0.75 s)</td>
 <td>43/s (0.74 s)</td>
 <td>85/s (0.75 s)</td>
-<td>–</td>
+<td>168/s (0.76 s)</td>
 <td>337/s (0.76 s)</td>
 <td>674/s (0.76 s)</td>
 </tr>
@@ -3587,7 +3586,7 @@ that strategy on 80 GB GPUs.</p>
 <td>25/s (0.81 s)</td>
 <td>40/s (0.81 s)</td>
 <td>75/s (0.85 s)</td>
-<td>–</td>
+<td>145/s (0.88 s)</td>
 <td>298/s (0.86 s)</td>
 <td>539/s (0.95 s)</td>
 </tr>
@@ -3598,7 +3597,7 @@ that strategy on 80 GB GPUs.</p>
 <td>2,225/s (0.58 s)</td>
 <td>3,513/s (0.58 s)</td>
 <td>12,345/s (0.33 s) *</td>
-<td>–</td>
+<td>13,760/s (0.60 s)</td>
 <td>23,920/s (0.68 s)</td>
 <td>47,607/s (0.69 s)</td>
 </tr>
@@ -3609,7 +3608,7 @@ that strategy on 80 GB GPUs.</p>
 <td>1,914/s (0.33 s)</td>
 <td>2,944/s (0.35 s)</td>
 <td>2,106/s (0.97 s) *</td>
-<td>–</td>
+<td>7,075/s (0.58 s) *</td>
 <td>12,190/s (0.67 s) *</td>
 <td>19,253/s (0.85 s) *</td>
 </tr>
@@ -3620,7 +3619,7 @@ that strategy on 80 GB GPUs.</p>
 <td>512/s (0.62 s)</td>
 <td>786/s (0.65 s)</td>
 <td>518/s (1.98 s) *</td>
-<td>–</td>
+<td>1,784/s (1.15 s) *</td>
 <td>2,967/s (1.38 s) *</td>
 <td>3,880/s (2.11 s) *</td>
 </tr>
@@ -3631,7 +3630,7 @@ that strategy on 80 GB GPUs.</p>
 <td>1,521/s (1.12 s)</td>
 <td>1,465/s (1.86 s) *</td>
 <td>2,783/s (1.96 s) *</td>
-<td>–</td>
+<td>5,498/s (1.99 s) *</td>
 <td>9,496/s (2.30 s) *</td>
 <td>14,391/s (3.03 s) *</td>
 </tr>
