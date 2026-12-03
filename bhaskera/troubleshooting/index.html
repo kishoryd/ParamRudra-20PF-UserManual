@@ -3180,7 +3180,7 @@
 <p>The page's links to MLflow and to each job's Ray Dashboard use addresses like <code>mlflow.localhost:8265</code>, which go through the same SSH tunnel as the page itself.</p>
 <ul>
 <li>If the page opens but <code>mlflow.localhost</code> is refused, the browser may be trying the IPv6 address (<code>::1</code>) while your tunnel listens on IPv4 only. Add a second forward to the
-  SSH command, <code>-L [::1]:8265:&lt;home&gt;/.bhaskera/sockets/hop-&lt;port&gt;.sock</code> (the same socket path as the first <code>-L</code>), or use Chrome or Firefox, which resolve <code>*.localhost</code> themselves.</li>
+  SSH command, <code>-L [::1]:8265:localhost:&lt;port&gt;</code> (the same port as the first <code>-L</code>), or use Chrome or Firefox, which resolve <code>*.localhost</code> themselves.</li>
 <li>If the MLflow entries are greyed out, MLflow is still starting (the page starts it in the background); wait a few seconds. Restart the page if it does not come.</li>
 <li>The ExaAI dashboard's <strong>Models</strong> and <strong>Runs</strong> sections do not need MLflow's page: they read the same files directly.</li>
 </ul>
