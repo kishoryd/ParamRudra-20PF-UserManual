@@ -114,7 +114,6 @@ Measured in December 2026 with the current code, 10 training steps per run on 2 
     - **Image classifiers** (ViT, DINOv2) are full fine-tunes on Food-101 pictures at 224 × 224, with a fixed number of pictures per GPU for each model;
       pictures per second are measured, not worked out from the batch size.
     - Tokens per second and step time are the median of steps 4 to 10; startup is excluded. MFU counts the language model and the encoder.
-    - The 32, 64 and 128 node runs for every model except Qwen3-VL-8B are queued; this page is updated when they finish.
 
 ### Strategy comparison (5 nodes, 10 A100 80 GB, 10 steps)
 
@@ -141,18 +140,18 @@ Rows (or pictures) per second over all GPUs, and in brackets the step time. Each
 
 | Input | Model | Strategy | 5 | 8 | 16 | 32 | 64 | 128 |
 |---|---|---|---|---|---|---|---|---|
-| Image | Qwen3-VL-2B | DDP | 29/s (0.70 s) | 44/s (0.72 s) | 82/s (0.78 s) | – | 356/s (0.72 s) | 111/s (4.63 s) * |
+| Image | Qwen3-VL-2B | DDP | 29/s (0.70 s) | 44/s (0.72 s) | 82/s (0.78 s) | 166/s (0.77 s) | 356/s (0.72 s) | 111/s (4.63 s) * |
 | Image | Qwen3-VL-8B | DDP | 11/s (1.80 s) | 18/s (1.80 s) | 35/s (1.84 s) | 71/s (1.80 s) | 141/s (1.82 s) | 275/s (1.86 s) |
-| Image | Qwen3-VL-32B | DDP | 3/s (5.86 s) | 6/s (5.81 s) | 11/s (5.86 s) | – | 43/s (5.93 s) | 85/s (6.00 s) |
-| Image | Qwen3-VL-30B-A3B (MoE) | HSDP | 1/s (24.85 s) | 1/s (25.56 s) | 1/s (52.04 s) * | – | 7/s (37.97 s) * | 12/s (41.00 s) * |
-| Video | Qwen3-VL-2B | DDP | 26/s (0.77 s) | 42/s (0.76 s) | 81/s (0.79 s) | – | 324/s (0.79 s) | 512/s (1.00 s) * |
-| Video | Qwen3-VL-8B | DDP | 11/s (1.89 s) | 17/s (1.88 s) | 11/s (5.91 s) * | – | 127/s (2.01 s) | 264/s (1.94 s) |
-| Audio | Qwen2.5-Omni-3B | DDP | 27/s (0.75 s) | 43/s (0.74 s) | 85/s (0.75 s) | – | 337/s (0.76 s) | 674/s (0.76 s) |
-| Audio | Qwen2.5-Omni-7B | DDP | 25/s (0.81 s) | 40/s (0.81 s) | 75/s (0.85 s) | – | 298/s (0.86 s) | 539/s (0.95 s) |
-| Image classes | ViT-Base (86M) | DDP | 2,225/s (0.58 s) | 3,513/s (0.58 s) | 12,345/s (0.33 s) * | – | 23,920/s (0.68 s) | 47,607/s (0.69 s) |
-| Image classes | ViT-Large (304M) | DDP | 1,914/s (0.33 s) | 2,944/s (0.35 s) | 2,106/s (0.97 s) * | – | 12,190/s (0.67 s) * | 19,253/s (0.85 s) * |
-| Image classes | ViT-Huge (632M) | DDP | 512/s (0.62 s) | 786/s (0.65 s) | 518/s (1.98 s) * | – | 2,967/s (1.38 s) * | 3,880/s (2.11 s) * |
-| Image classes | DINOv2-giant (1.1B) | DDP | 1,521/s (1.12 s) | 1,465/s (1.86 s) * | 2,783/s (1.96 s) * | – | 9,496/s (2.30 s) * | 14,391/s (3.03 s) * |
+| Image | Qwen3-VL-32B | DDP | 3/s (5.86 s) | 6/s (5.81 s) | 11/s (5.86 s) | 22/s (5.89 s) | 43/s (5.93 s) | 85/s (6.00 s) |
+| Image | Qwen3-VL-30B-A3B (MoE) | HSDP | 1/s (24.85 s) | 1/s (25.56 s) | 1/s (52.04 s) * | 4/s (35.77 s) * | 7/s (37.97 s) * | 12/s (41.00 s) * |
+| Video | Qwen3-VL-2B | DDP | 26/s (0.77 s) | 42/s (0.76 s) | 81/s (0.79 s) | 154/s (0.83 s) | 324/s (0.79 s) | 512/s (1.00 s) * |
+| Video | Qwen3-VL-8B | DDP | 11/s (1.89 s) | 17/s (1.88 s) | 11/s (5.91 s) * | 67/s (1.92 s) | 127/s (2.01 s) | 264/s (1.94 s) |
+| Audio | Qwen2.5-Omni-3B | DDP | 27/s (0.75 s) | 43/s (0.74 s) | 85/s (0.75 s) | 168/s (0.76 s) | 337/s (0.76 s) | 674/s (0.76 s) |
+| Audio | Qwen2.5-Omni-7B | DDP | 25/s (0.81 s) | 40/s (0.81 s) | 75/s (0.85 s) | 145/s (0.88 s) | 298/s (0.86 s) | 539/s (0.95 s) |
+| Image classes | ViT-Base (86M) | DDP | 2,225/s (0.58 s) | 3,513/s (0.58 s) | 12,345/s (0.33 s) * | 13,760/s (0.60 s) | 23,920/s (0.68 s) | 47,607/s (0.69 s) |
+| Image classes | ViT-Large (304M) | DDP | 1,914/s (0.33 s) | 2,944/s (0.35 s) | 2,106/s (0.97 s) * | 7,075/s (0.58 s) * | 12,190/s (0.67 s) * | 19,253/s (0.85 s) * |
+| Image classes | ViT-Huge (632M) | DDP | 512/s (0.62 s) | 786/s (0.65 s) | 518/s (1.98 s) * | 1,784/s (1.15 s) * | 2,967/s (1.38 s) * | 3,880/s (2.11 s) * |
+| Image classes | DINOv2-giant (1.1B) | DDP | 1,521/s (1.12 s) | 1,465/s (1.86 s) * | 2,783/s (1.96 s) * | 5,498/s (1.99 s) * | 9,496/s (2.30 s) * | 14,391/s (3.03 s) * |
 
 \* the step time is more than 25 % away from the 5-node step time (each GPU trains the same batch, so it should stay flat). Not yet explained; data loading and the network between nodes are the main suspects.
 
