@@ -110,26 +110,6 @@ nav:
       - Batch System (SLURM): batch.md
       - Job Script Examples: examples.md
 
-  - ExaAI:
-      - Overview: bhaskera/index.md
-      - Why ExaAI: bhaskera/why.md
-      - Start Here (First Run): bhaskera/start-here.md
-      - Command Reference: bhaskera/cli.md
-      - ExaAI Dashboard: bhaskera/homepage.md
-      - End-to-end Example: bhaskera/workflow.md
-      - Data Format: bhaskera/data.md
-      - Downloads and Dataset Versions: bhaskera/downloads.md
-      - Recipes: bhaskera/recipes.md
-      - Multimodal: bhaskera/multimodal.md
-      - Parallelism Strategies: bhaskera/parallelism.md
-      - Benchmarks: bhaskera/benchmarks.md
-      - Monitoring: bhaskera/monitoring.md
-      - Resuming a Job: bhaskera/resume.md
-      - Model Registry: bhaskera/registry.md
-      - Export, Recommend and Serve: bhaskera/export-and-serve.md
-      - Installation: bhaskera/installation.md
-      - Setting Up on Another Cluster: bhaskera/new-cluster.md
-      - Troubleshooting: bhaskera/troubleshooting.md
   - Software:
       - Modules & Conda: modules.md
       - Spack Packages: spack.md
@@ -145,6 +125,26 @@ nav:
       - GPU Computing: gpu.md
       - Machine Learning / DL: machine-learning.md
       - GPU Containers: enroot.md
+      - ExaAI:
+          - Overview: bhaskera/index.md
+          - Why ExaAI: bhaskera/why.md
+          - Start Here (First Run): bhaskera/start-here.md
+          - Command Reference: bhaskera/cli.md
+          - ExaAI Dashboard: bhaskera/homepage.md
+          - End-to-end Example: bhaskera/workflow.md
+          - Data Format: bhaskera/data.md
+          - Downloads and Dataset Versions: bhaskera/downloads.md
+          - Recipes: bhaskera/recipes.md
+          - Multimodal: bhaskera/multimodal.md
+          - Parallelism Strategies: bhaskera/parallelism.md
+          - Benchmarks: bhaskera/benchmarks.md
+          - Monitoring: bhaskera/monitoring.md
+          - Resuming a Job: bhaskera/resume.md
+          - Model Registry: bhaskera/registry.md
+          - Export, Recommend and Serve: bhaskera/export-and-serve.md
+          - Installation: bhaskera/installation.md
+          - Setting Up on Another Cluster: bhaskera/new-cluster.md
+          - Troubleshooting: bhaskera/troubleshooting.md
 
   - Applications:
       - Overview: applications/index.md
