@@ -1,10 +1,9 @@
 ---
 icon: material/brain
+title: ExaAI
 ---
 
-# ExaAI
-
-![ExaAI, powered by Bhaskera](assets/exaai-logo.svg){ width="330" }
+# ![ExaAI, powered by Bhaskera](assets/exaai-logo.svg){ width="330" }
 
 ## Introduction
 
