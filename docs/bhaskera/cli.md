@@ -861,15 +861,17 @@ Model-as-judge evaluation.
 #### python -m bhaskera.launcher.judge run
 
 ```
-judge.py run [-h] --prompts PROMPTS [--url URL] [--tuned-url TUNED_URL] [--base-url BASE_URL] [--answers ANSWERS] --judge-url JUDGE_URL [--judge-model JUDGE_MODEL] [--judge-key JUDGE_KEY] [--rubric] [--limit LIMIT] [--max-tokens MAX_TOKENS] [--out OUT] [--mlflow-run MLFLOW_RUN]
+judge.py run [-h] --prompts PROMPTS [--url URL] [--a-url TUNED_URL] [--b-url BASE_URL] [--a-name A_NAME] [--b-name B_NAME] [--answers ANSWERS] --judge-url JUDGE_URL [--judge-model JUDGE_MODEL] [--judge-key JUDGE_KEY] [--rubric] [--limit LIMIT] [--max-tokens MAX_TOKENS] [--out OUT] [--mlflow-run MLFLOW_RUN]
 ```
 
 | Option | Meaning |
 |---|---|
 | `--prompts PROMPTS` | JSONL file of questions |
 | `--url URL` | ExaAI chat server of the tuned model (the base answer is the same server, adapter off) |
-| `--tuned-url TUNED_URL` | chat server of the tuned model |
-| `--base-url BASE_URL` | chat server of the base model |
+| `--a-url TUNED_URL`, `--tuned-url` | chat server of model A (any model: another checkpoint, size or family) |
+| `--b-url BASE_URL`, `--base-url` | chat server of model B, compared with model A |
+| `--a-name A_NAME` | what to call model A in the report (default: model A, or tuned model with `--url`) |
+| `--b-name B_NAME` | what to call model B in the report (default: model B, or base model with `--url`) |
 | `--answers ANSWERS` | a file with prompt, base and tuned fields instead of servers |
 | `--judge-url JUDGE_URL` | chat server of the judge model |
 | `--judge-model JUDGE_MODEL` | the judge's model name, if its server needs one |
