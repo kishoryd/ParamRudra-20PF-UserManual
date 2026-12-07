@@ -13,7 +13,7 @@ and SLURM configuration.
 
 ## What's inside
 
-- **Getting Access** — Visit the PARAM Rudra Open OnDemand (OOD) portal.
+- **Getting Access** — first login, password, OTP and passkey setup
 - **System Configuration** — 3,074 nodes, InfiniBand NDR, Lustre
 - **Environment / Modules & Conda** — shell, modules, Miniconda, `$HOME` & `$SCRATCH` (1 TiB)
 - **Spack Packages** — the primary package manager (`spack load`, environments, hashes)

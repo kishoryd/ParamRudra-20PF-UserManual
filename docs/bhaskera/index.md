@@ -15,7 +15,7 @@ On PARAM Rudra it is tested from 1 node up to 128 nodes (256 A100 GPUs). Most ru
 
 Official site: <https://github.com/kishoryd/Bhaskera>. If you have never done this before, start with [Start Here: Your First Run](start-here.md).
 
-## What ExaAI brings to the table
+## Features
 
 Fine-tuning a large model on a cluster is not one hard step but many small ones, and each can fail in its own way. ExaAI is the work around the training, as well as the training itself.
 
