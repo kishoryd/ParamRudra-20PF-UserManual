@@ -480,8 +480,6 @@
       
         
       
-        
-      
     
     
     
@@ -540,34 +538,6 @@
     
   
     Getting Access
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../ondemand/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Use Open OnDemand Web Portal
   
 
     
@@ -2295,8 +2265,6 @@
       
         
       
-        
-      
     
     
     
@@ -2358,34 +2326,6 @@
     
   
     Best Practices & Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../important-facts.md" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Important Facts
   
 
     
@@ -3007,8 +2947,6 @@
 <li>Description box — explain the issue in detail: what you were trying to do, what happened instead, and any error messages you saw.</li>
 <li>Attachments (optional) — drag and drop files, or use “choose them”, to attach screenshots, logs, or scripts that help explain the issue.</li>
 </ul>
-<p><img alt="help" loading="lazy" src="assets/img/help5.png" /></p>
-<p><strong>Figure 5: Completing the Issue Summary and Description before submitting a ticket.</strong></p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>Include exact error messages, job IDs, and the date/time the issue occurred — this is the single biggest factor in getting a fast, accurate resolution.</p>
@@ -3076,7 +3014,7 @@ down/drained. See <a href="../batch/#monitoring-and-control">Monitoring</a>.</p>
 <summary><code>sbatch</code> rejects my job about the account.</summary>
 <p>Every job needs a valid <code>#SBATCH -A &lt;account&gt;</code>. List yours with
 <code>sacctmgr show assoc user=$USER format=account,partition -p</code>. See
-<a href="../batch/#your-account--a-is-mandatory">Your account</a>.</p>
+<a href="../batch/#your-account-a-is-mandatory">Your account</a>.</p>
 </details>
 <details class="question">
 <summary>How do I know how many cores / how much memory a node has?</summary>
@@ -3099,7 +3037,7 @@ See <a href="../modules/">Software Modules</a>.</p>
 <details class="question">
 <summary><code>scp</code> fails but <code>ssh</code> works (or vice-versa).</summary>
 <p>Port flags differ: <code>ssh</code>/<code>rsync -e ssh</code> use lowercase <code>-p 4422</code>; <code>scp</code>/<code>sftp</code>
-use uppercase <code>-P 4422</code>. See <a href="../access/#copying-files-in-and-out">Getting Access</a>.</p>
+use uppercase <code>-P 4422</code>. See <a href="../data/">Data Management</a>.</p>
 </details>
 <details class="question">
 <summary>My CUDA program says 'no kernel image is available for execution'.</summary>

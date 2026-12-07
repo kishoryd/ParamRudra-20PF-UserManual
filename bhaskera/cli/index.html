@@ -480,8 +480,6 @@
       
         
       
-        
-      
     
     
     
@@ -540,34 +538,6 @@
     
   
     Getting Access
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../ondemand/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Use Open OnDemand Web Portal
   
 
     
@@ -3418,8 +3388,6 @@
       
         
       
-        
-      
     
     
     
@@ -3478,34 +3446,6 @@
     
   
     Best Practices & Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../important-facts.md" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Important Facts
   
 
     
@@ -6894,7 +6834,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </code></pre></div>
 <p>Model-as-judge evaluation.</p>
 <h4 id="python-m-bhaskeralauncherjudge-run">python -m bhaskera.launcher.judge run<a class="headerlink" href="#python-m-bhaskeralauncherjudge-run" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>judge.py run [-h] --prompts PROMPTS [--url URL] [--tuned-url TUNED_URL] [--base-url BASE_URL] [--answers ANSWERS] --judge-url JUDGE_URL [--judge-model JUDGE_MODEL] [--judge-key JUDGE_KEY] [--rubric] [--limit LIMIT] [--max-tokens MAX_TOKENS] [--out OUT] [--mlflow-run MLFLOW_RUN]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>judge.py run [-h] --prompts PROMPTS [--url URL] [--a-url TUNED_URL] [--b-url BASE_URL] [--a-name A_NAME] [--b-name B_NAME] [--answers ANSWERS] --judge-url JUDGE_URL [--judge-model JUDGE_MODEL] [--judge-key JUDGE_KEY] [--rubric] [--limit LIMIT] [--max-tokens MAX_TOKENS] [--out OUT] [--mlflow-run MLFLOW_RUN]
 </code></pre></div>
 <table>
 <thead>
@@ -6913,12 +6853,20 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <td>ExaAI chat server of the tuned model (the base answer is the same server, adapter off)</td>
 </tr>
 <tr>
-<td><code>--tuned-url TUNED_URL</code></td>
-<td>chat server of the tuned model</td>
+<td><code>--a-url TUNED_URL</code>, <code>--tuned-url</code></td>
+<td>chat server of model A (any model: another checkpoint, size or family)</td>
 </tr>
 <tr>
-<td><code>--base-url BASE_URL</code></td>
-<td>chat server of the base model</td>
+<td><code>--b-url BASE_URL</code>, <code>--base-url</code></td>
+<td>chat server of model B, compared with model A</td>
+</tr>
+<tr>
+<td><code>--a-name A_NAME</code></td>
+<td>what to call model A in the report (default: model A, or tuned model with <code>--url</code>)</td>
+</tr>
+<tr>
+<td><code>--b-name B_NAME</code></td>
+<td>what to call model B in the report (default: model B, or base model with <code>--url</code>)</td>
 </tr>
 <tr>
 <td><code>--answers ANSWERS</code></td>

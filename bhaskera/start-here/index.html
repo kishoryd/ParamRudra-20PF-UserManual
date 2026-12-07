@@ -480,8 +480,6 @@
       
         
       
-        
-      
     
     
     
@@ -540,34 +538,6 @@
     
   
     Getting Access
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../ondemand/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Use Open OnDemand Web Portal
   
 
     
@@ -2515,8 +2485,6 @@
       
         
       
-        
-      
     
     
     
@@ -2575,34 +2543,6 @@
     
   
     Best Practices & Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../important-facts.md" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Important Facts
   
 
     
@@ -3169,7 +3109,7 @@
 <p>Everything below is run from this folder. Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one); <code>export SLURM_ACCOUNT=&lt;account&gt;</code> chooses another. Use a folder on <code>/scratch</code>: checkpoints can be large, and home folders fill up quickly.</p>
 <div class="admonition tip">
 <p class="admonition-title">Already on PARAM Rudra: models and data are waiting</p>
-<p>The administrators keep ready-to-use models in <code>/home/apps/bhaskera/models</code> (Qwen3-14B, Qwen3-30B-A3B, Qwen2.5-72B-Instruct, Param2-17B-A2.4B-Thinking, and the multimodal Qwen3-VL-2B, Qwen3-VL-8B and Qwen2.5-Omni-3B) and tokenised data in <code>/home/apps/bhaskera/data</code> (<code>nemotron-chat_&lt;model&gt;_seq4096_train</code> and <code>_val</code> for Qwen3-14B, Param-1-2.9B and Param2-17B, with a <code>README.txt</code>, and small picture, video and audio samples in <code>samples/</code>). The dashboard's <strong>Registry</strong> menu downloads more from Hugging Face. You can point a recipe straight at them.</p>
+<p>The administrators keep ready-to-use models in <code>/home/apps/bhaskera/models/text</code> (Qwen3-14B, Qwen3-30B-A3B, Qwen2.5-72B-Instruct, Param2-17B-A2.4B-Thinking, with the multimodal Qwen3-VL-2B, Qwen3-VL-8B and Qwen2.5-Omni-3B in <code>/home/apps/bhaskera/models/multimodal</code>) and tokenised data in <code>/home/apps/bhaskera/data/text</code> (<code>nemotron-chat_&lt;model&gt;_seq4096_train</code> and <code>_val</code> for Qwen3-14B, Param-1-2.9B and Param2-17B, with a <code>README.txt</code>; the multimodal data and the small picture, video and audio samples are in <code>/home/apps/bhaskera/data/multimodal</code>). The dashboard's <strong>Registry</strong> menu downloads more from Hugging Face. You can point a recipe straight at them.</p>
 </div>
 <h2 id="case-1-i-have-no-model-and-no-dataset">Case 1: I have no model and no dataset<a class="headerlink" href="#case-1-i-have-no-model-and-no-dataset" title="Permanent link">&para;</a></h2>
 <p>Two ways. Option A needs no download at all; option B shows how to use any public model and dataset by name.</p>
@@ -3178,10 +3118,10 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>$<span class="w"> </span>cp<span class="w"> </span>recipes/qwen3-14b-qlora.yaml<span class="w"> </span>recipes/my-first-run.yaml
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">model</span><span class="p">:</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/home/apps/bhaskera/models/Qwen3-14B</span><span class="w">                                       </span><span class="c1"># the shared model</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/home/apps/bhaskera/models/text/Qwen3-14B</span><span class="w">                                       </span><span class="c1"># the shared model</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">data</span><span class="p">:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">tokenized_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/home/apps/bhaskera/data/nemotron-chat_qwen3-14b_seq4096_train</span><span class="w">   </span><span class="c1"># the shared, already tokenised data</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">val_tokenized_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/home/apps/bhaskera/data/nemotron-chat_qwen3-14b_seq4096_val</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">tokenized_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/home/apps/bhaskera/data/text/nemotron-chat_qwen3-14b_seq4096_train</span><span class="w">   </span><span class="c1"># the shared, already tokenised data</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">val_tokenized_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/home/apps/bhaskera/data/text/nemotron-chat_qwen3-14b_seq4096_val</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nt">checkpoint</span><span class="p">:</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">save_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs/checkpoints/my-first-run</span><span class="w">   </span><span class="c1"># your own folder</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nt">logging</span><span class="p">:</span>
@@ -3190,7 +3130,7 @@
 <p>Check it first. This runs every check and submits nothing:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>$<span class="w"> </span><span class="nv">DRY_RUN</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>./submit.sh<span class="w"> </span>recipes/my-first-run.yaml<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="nv">1</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="o">==</span><span class="w"> </span>preflight<span class="w"> </span><span class="o">(</span>login<span class="w"> </span>node,<span class="w"> </span>a<span class="w"> </span>few<span class="w"> </span>seconds<span class="o">)</span><span class="w"> </span><span class="o">==</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="o">[</span>PASS<span class="o">]</span><span class="w"> </span>model<span class="w"> </span>weights<span class="w">              </span><span class="m">8</span><span class="w"> </span>safetensors<span class="w"> </span>file<span class="o">(</span>s<span class="o">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>/home/apps/bhaskera/models/Qwen3-14B
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="o">[</span>PASS<span class="o">]</span><span class="w"> </span>model<span class="w"> </span>weights<span class="w">              </span><span class="m">8</span><span class="w"> </span>safetensors<span class="w"> </span>file<span class="o">(</span>s<span class="o">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>/home/apps/bhaskera/models/text/Qwen3-14B
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="o">[</span>PASS<span class="o">]</span><span class="w"> </span>tokenizer<span class="w">                  </span>Qwen2TokenizerFast,<span class="w"> </span>vocab<span class="w"> </span><span class="m">151669</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>...
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="o">[</span>PASS<span class="o">]</span><span class="w"> </span>est.<span class="w"> </span>per-GPU<span class="w"> </span>@<span class="w"> </span><span class="m">2</span><span class="w"> </span>GPUs<span class="w">      </span><span class="m">17</span>.6<span class="w"> </span>GiB<span class="w"> </span>of<span class="w"> </span><span class="m">80</span>.0<span class="w"> </span>GiB
@@ -3350,7 +3290,7 @@
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="k">done</span>:<span class="w"> </span>the<span class="w"> </span>datasets<span class="w"> </span>are<span class="w"> </span><span class="k">in</span><span class="w"> </span>the<span class="w"> </span>Hugging<span class="w"> </span>Face<span class="w"> </span>cache
 </code></pre></div>
 <p><strong>2. Run the benchmark</strong> on a GPU node:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--model<span class="w"> </span>/home/apps/bhaskera/models/Qwen3-14B<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w"> </span>--out<span class="w"> </span>qwen3-14b.json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--model<span class="w"> </span>/home/apps/bhaskera/models/text/Qwen3-14B<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w"> </span>--out<span class="w"> </span>qwen3-14b.json
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>submitted<span class="w"> </span>job<span class="w"> </span>&lt;id&gt;:<span class="w"> </span>evaluation,<span class="w"> </span>gpu-debug,<span class="w"> </span><span class="m">1</span><span class="w"> </span>h
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>$<span class="w"> </span>tail<span class="w"> </span>-f<span class="w"> </span>logs/bhaskera-eval_&lt;id&gt;.out
 </code></pre></div>
@@ -3361,7 +3301,7 @@
 <a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>=== evaluation exit code: 0 ===
 </code></pre></div>
 <p><strong>3. Compare models.</strong> Run it again for another model with another <code>--out</code>, then read both:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--model<span class="w"> </span>/home/apps/bhaskera/models/Param-1-7B<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w"> </span>--out<span class="w"> </span>param-1-7b.json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--model<span class="w"> </span>/home/apps/bhaskera/models/text/Param-1-7B<span class="w"> </span>--tasks<span class="w"> </span>arc_easy,hellaswag<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w"> </span>--out<span class="w"> </span>param-1-7b.json
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>show<span class="w"> </span>qwen3-14b.json
 <a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>show<span class="w"> </span>param-1-7b.json
 </code></pre></div>
