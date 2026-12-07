@@ -3798,12 +3798,12 @@ including CPUs and GPUs.</p>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>If the avail list is too long consider trying:
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>&quot;module --default avail&quot; or &quot;ml -d av&quot; to just list the default modules.
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>&quot;module overview&quot; or &quot;ml ov&quot; to display the number of modules for each name.
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>"module --default avail" or "ml -d av" to just list the default modules.
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>"module overview" or "ml ov" to display the number of modules for each name.
 <a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Use &quot;module spider&quot; to find all possible modules and extensions.
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Use &quot;module keyword key1 key2 ...&quot; to search for all possible modules matching
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>any of the &quot;keys&quot;.
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Use "module spider" to find all possible modules and extensions.
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Use "module keyword key1 key2 ..." to search for all possible modules matching
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>any of the "keys".
 </code></pre></div>
 <h3 id="load-the-sycl-environment">Load the SYCL environment:<a class="headerlink" href="#load-the-sycl-environment" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>module<span class="w"> </span>load<span class="w"> </span>sycl/cpu_gpu
@@ -3991,15 +3991,15 @@ backend.</p>
 <a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="w">    </span><span class="n">sycl</span><span class="o">::</span><span class="n">queue</span><span class="w"> </span><span class="n">q</span><span class="p">;</span>
 <a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Running on: &quot;</span>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Running on: "</span>
 <a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">get_device</span><span class="p">().</span><span class="n">get_info</span><span class="o">&lt;</span><span class="n">sycl</span><span class="o">::</span><span class="n">info</span><span class="o">::</span><span class="n">device</span><span class="o">::</span><span class="n">name</span><span class="o">&gt;</span><span class="p">()</span>
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">;</span>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
 <a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>
 <a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="w">    </span><span class="n">q</span><span class="p">.</span><span class="n">single_task</span><span class="p">([]()</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a><span class="w">        </span><span class="c1">// SYCL kernel</span>
 <a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a><span class="w">    </span><span class="p">}).</span><span class="n">wait</span><span class="p">();</span>
 <a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>
-<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Hello World from SYCL!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">;</span>
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Hello World from SYCL!</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
 <a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>
 <a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a><span class="p">}</span>
@@ -4043,7 +4043,7 @@ and selector used by the application.</p>
 <a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>
 <a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">get_device</span><span class="p">();</span>
 <a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>
-<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;CPU Device: &quot;</span>
+<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"CPU Device: "</span>
 <a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">device</span><span class="p">.</span><span class="n">get_info</span><span class="o">&lt;</span>
 <a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a><span class="w">                        </span><span class="n">sycl</span><span class="o">::</span><span class="n">info</span><span class="o">::</span><span class="n">device</span><span class="o">::</span><span class="n">name</span><span class="o">&gt;</span><span class="p">()</span>
 <a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
@@ -4097,17 +4097,17 @@ and selector used by the application.</p>
 <a id="__codelineno-41-7" name="__codelineno-41-7" href="#__codelineno-41-7"></a>
 <a id="__codelineno-41-8" name="__codelineno-41-8" href="#__codelineno-41-8"></a><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">get_device</span><span class="p">();</span>
 <a id="__codelineno-41-9" name="__codelineno-41-9" href="#__codelineno-41-9"></a>
-<a id="__codelineno-41-10" name="__codelineno-41-10" href="#__codelineno-41-10"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Device : &quot;</span>
+<a id="__codelineno-41-10" name="__codelineno-41-10" href="#__codelineno-41-10"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Device : "</span>
 <a id="__codelineno-41-11" name="__codelineno-41-11" href="#__codelineno-41-11"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">device</span><span class="p">.</span><span class="n">get_info</span><span class="o">&lt;</span>
 <a id="__codelineno-41-12" name="__codelineno-41-12" href="#__codelineno-41-12"></a><span class="w">                        </span><span class="n">sycl</span><span class="o">::</span><span class="n">info</span><span class="o">::</span><span class="n">device</span><span class="o">::</span><span class="n">name</span><span class="o">&gt;</span><span class="p">()</span>
 <a id="__codelineno-41-13" name="__codelineno-41-13" href="#__codelineno-41-13"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <a id="__codelineno-41-14" name="__codelineno-41-14" href="#__codelineno-41-14"></a>
-<a id="__codelineno-41-15" name="__codelineno-41-15" href="#__codelineno-41-15"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Vendor : &quot;</span>
+<a id="__codelineno-41-15" name="__codelineno-41-15" href="#__codelineno-41-15"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Vendor : "</span>
 <a id="__codelineno-41-16" name="__codelineno-41-16" href="#__codelineno-41-16"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">device</span><span class="p">.</span><span class="n">get_info</span><span class="o">&lt;</span>
 <a id="__codelineno-41-17" name="__codelineno-41-17" href="#__codelineno-41-17"></a><span class="w">                        </span><span class="n">sycl</span><span class="o">::</span><span class="n">info</span><span class="o">::</span><span class="n">device</span><span class="o">::</span><span class="n">vendor</span><span class="o">&gt;</span><span class="p">()</span>
 <a id="__codelineno-41-18" name="__codelineno-41-18" href="#__codelineno-41-18"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <a id="__codelineno-41-19" name="__codelineno-41-19" href="#__codelineno-41-19"></a>
-<a id="__codelineno-41-20" name="__codelineno-41-20" href="#__codelineno-41-20"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Driver : &quot;</span>
+<a id="__codelineno-41-20" name="__codelineno-41-20" href="#__codelineno-41-20"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Driver : "</span>
 <a id="__codelineno-41-21" name="__codelineno-41-21" href="#__codelineno-41-21"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">device</span><span class="p">.</span><span class="n">get_info</span><span class="o">&lt;</span>
 <a id="__codelineno-41-22" name="__codelineno-41-22" href="#__codelineno-41-22"></a><span class="w">                        </span><span class="n">sycl</span><span class="o">::</span><span class="n">info</span><span class="o">::</span><span class="n">device</span><span class="o">::</span><span class="n">driver_version</span><span class="o">&gt;</span><span class="p">()</span>
 <a id="__codelineno-41-23" name="__codelineno-41-23" href="#__codelineno-41-23"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
@@ -4156,23 +4156,23 @@ and selector used by the application.</p>
 <a id="__codelineno-44-11" name="__codelineno-44-11" href="#__codelineno-44-11"></a>
 <a id="__codelineno-44-12" name="__codelineno-44-12" href="#__codelineno-44-12"></a>module<span class="w"> </span>load<span class="w"> </span>syc/cpu_gpu
 <a id="__codelineno-44-13" name="__codelineno-44-13" href="#__codelineno-44-13"></a>
-<a id="__codelineno-44-14" name="__codelineno-44-14" href="#__codelineno-44-14"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;========================================&quot;</span>
-<a id="__codelineno-44-15" name="__codelineno-44-15" href="#__codelineno-44-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SYCL GPU JOB&quot;</span>
-<a id="__codelineno-44-16" name="__codelineno-44-16" href="#__codelineno-44-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;========================================&quot;</span>
+<a id="__codelineno-44-14" name="__codelineno-44-14" href="#__codelineno-44-14"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"========================================"</span>
+<a id="__codelineno-44-15" name="__codelineno-44-15" href="#__codelineno-44-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SYCL GPU JOB"</span>
+<a id="__codelineno-44-16" name="__codelineno-44-16" href="#__codelineno-44-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"========================================"</span>
 <a id="__codelineno-44-17" name="__codelineno-44-17" href="#__codelineno-44-17"></a>
 <a id="__codelineno-44-18" name="__codelineno-44-18" href="#__codelineno-44-18"></a>hostname
 <a id="__codelineno-44-19" name="__codelineno-44-19" href="#__codelineno-44-19"></a>nvidia-smi
 <a id="__codelineno-44-20" name="__codelineno-44-20" href="#__codelineno-44-20"></a>
 <a id="__codelineno-44-21" name="__codelineno-44-21" href="#__codelineno-44-21"></a><span class="nb">echo</span>
-<a id="__codelineno-44-22" name="__codelineno-44-22" href="#__codelineno-44-22"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SLURM_JOB_ID      = </span><span class="nv">$SLURM_JOB_ID</span><span class="s2">&quot;</span>
-<a id="__codelineno-44-23" name="__codelineno-44-23" href="#__codelineno-44-23"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SLURM_CPUS_PER_TASK = </span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">&quot;</span>
+<a id="__codelineno-44-22" name="__codelineno-44-22" href="#__codelineno-44-22"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SLURM_JOB_ID      = </span><span class="nv">$SLURM_JOB_ID</span><span class="s2">"</span>
+<a id="__codelineno-44-23" name="__codelineno-44-23" href="#__codelineno-44-23"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SLURM_CPUS_PER_TASK = </span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">"</span>
 <a id="__codelineno-44-24" name="__codelineno-44-24" href="#__codelineno-44-24"></a>
 <a id="__codelineno-44-25" name="__codelineno-44-25" href="#__codelineno-44-25"></a><span class="nb">echo</span>
-<a id="__codelineno-44-26" name="__codelineno-44-26" href="#__codelineno-44-26"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SYCL Devices:&quot;</span>
+<a id="__codelineno-44-26" name="__codelineno-44-26" href="#__codelineno-44-26"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SYCL Devices:"</span>
 <a id="__codelineno-44-27" name="__codelineno-44-27" href="#__codelineno-44-27"></a>sycl-ls
 <a id="__codelineno-44-28" name="__codelineno-44-28" href="#__codelineno-44-28"></a>
 <a id="__codelineno-44-29" name="__codelineno-44-29" href="#__codelineno-44-29"></a><span class="nb">echo</span>
-<a id="__codelineno-44-30" name="__codelineno-44-30" href="#__codelineno-44-30"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Running GPU executable...&quot;</span>
+<a id="__codelineno-44-30" name="__codelineno-44-30" href="#__codelineno-44-30"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Running GPU executable..."</span>
 <a id="__codelineno-44-31" name="__codelineno-44-31" href="#__codelineno-44-31"></a>
 <a id="__codelineno-44-32" name="__codelineno-44-32" href="#__codelineno-44-32"></a>./<span class="nv">$1</span>
 </code></pre></div>
@@ -4198,22 +4198,22 @@ and selector used by the application.</p>
 <a id="__codelineno-47-11" name="__codelineno-47-11" href="#__codelineno-47-11"></a>
 <a id="__codelineno-47-12" name="__codelineno-47-12" href="#__codelineno-47-12"></a><span class="nb">source</span><span class="w"> </span>/home/apps/softwares/sycl-stack/setup-env.sh
 <a id="__codelineno-47-13" name="__codelineno-47-13" href="#__codelineno-47-13"></a>
-<a id="__codelineno-47-14" name="__codelineno-47-14" href="#__codelineno-47-14"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;========================================&quot;</span>
-<a id="__codelineno-47-15" name="__codelineno-47-15" href="#__codelineno-47-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SYCL CPU JOB&quot;</span>
-<a id="__codelineno-47-16" name="__codelineno-47-16" href="#__codelineno-47-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;========================================&quot;</span>
+<a id="__codelineno-47-14" name="__codelineno-47-14" href="#__codelineno-47-14"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"========================================"</span>
+<a id="__codelineno-47-15" name="__codelineno-47-15" href="#__codelineno-47-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SYCL CPU JOB"</span>
+<a id="__codelineno-47-16" name="__codelineno-47-16" href="#__codelineno-47-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"========================================"</span>
 <a id="__codelineno-47-17" name="__codelineno-47-17" href="#__codelineno-47-17"></a>
 <a id="__codelineno-47-18" name="__codelineno-47-18" href="#__codelineno-47-18"></a>hostname
 <a id="__codelineno-47-19" name="__codelineno-47-19" href="#__codelineno-47-19"></a>
 <a id="__codelineno-47-20" name="__codelineno-47-20" href="#__codelineno-47-20"></a><span class="nb">echo</span>
-<a id="__codelineno-47-21" name="__codelineno-47-21" href="#__codelineno-47-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SLURM_JOB_ID      = </span><span class="nv">$SLURM_JOB_ID</span><span class="s2">&quot;</span>
-<a id="__codelineno-47-22" name="__codelineno-47-22" href="#__codelineno-47-22"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SLURM_CPUS_PER_TASK = </span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">&quot;</span>
+<a id="__codelineno-47-21" name="__codelineno-47-21" href="#__codelineno-47-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SLURM_JOB_ID      = </span><span class="nv">$SLURM_JOB_ID</span><span class="s2">"</span>
+<a id="__codelineno-47-22" name="__codelineno-47-22" href="#__codelineno-47-22"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SLURM_CPUS_PER_TASK = </span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">"</span>
 <a id="__codelineno-47-23" name="__codelineno-47-23" href="#__codelineno-47-23"></a>
 <a id="__codelineno-47-24" name="__codelineno-47-24" href="#__codelineno-47-24"></a><span class="nb">echo</span>
-<a id="__codelineno-47-25" name="__codelineno-47-25" href="#__codelineno-47-25"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SYCL Devices:&quot;</span>
+<a id="__codelineno-47-25" name="__codelineno-47-25" href="#__codelineno-47-25"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SYCL Devices:"</span>
 <a id="__codelineno-47-26" name="__codelineno-47-26" href="#__codelineno-47-26"></a>sycl-ls
 <a id="__codelineno-47-27" name="__codelineno-47-27" href="#__codelineno-47-27"></a>
 <a id="__codelineno-47-28" name="__codelineno-47-28" href="#__codelineno-47-28"></a><span class="nb">echo</span>
-<a id="__codelineno-47-29" name="__codelineno-47-29" href="#__codelineno-47-29"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Running CPU executable...&quot;</span>
+<a id="__codelineno-47-29" name="__codelineno-47-29" href="#__codelineno-47-29"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Running CPU executable..."</span>
 <a id="__codelineno-47-30" name="__codelineno-47-30" href="#__codelineno-47-30"></a>
 <a id="__codelineno-47-31" name="__codelineno-47-31" href="#__codelineno-47-31"></a>./<span class="nv">$1</span>
 </code></pre></div>
@@ -4237,23 +4237,23 @@ and selector used by the application.</p>
 <a id="__codelineno-50-11" name="__codelineno-50-11" href="#__codelineno-50-11"></a>
 <a id="__codelineno-50-12" name="__codelineno-50-12" href="#__codelineno-50-12"></a>module<span class="w"> </span>load<span class="w"> </span>syc/cpu_gpu
 <a id="__codelineno-50-13" name="__codelineno-50-13" href="#__codelineno-50-13"></a>
-<a id="__codelineno-50-14" name="__codelineno-50-14" href="#__codelineno-50-14"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;========================================&quot;</span>
-<a id="__codelineno-50-15" name="__codelineno-50-15" href="#__codelineno-50-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SYCL GPU JOB&quot;</span>
-<a id="__codelineno-50-16" name="__codelineno-50-16" href="#__codelineno-50-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;========================================&quot;</span>
+<a id="__codelineno-50-14" name="__codelineno-50-14" href="#__codelineno-50-14"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"========================================"</span>
+<a id="__codelineno-50-15" name="__codelineno-50-15" href="#__codelineno-50-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SYCL GPU JOB"</span>
+<a id="__codelineno-50-16" name="__codelineno-50-16" href="#__codelineno-50-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"========================================"</span>
 <a id="__codelineno-50-17" name="__codelineno-50-17" href="#__codelineno-50-17"></a>
 <a id="__codelineno-50-18" name="__codelineno-50-18" href="#__codelineno-50-18"></a>hostname
 <a id="__codelineno-50-19" name="__codelineno-50-19" href="#__codelineno-50-19"></a>nvidia-smi
 <a id="__codelineno-50-20" name="__codelineno-50-20" href="#__codelineno-50-20"></a>
 <a id="__codelineno-50-21" name="__codelineno-50-21" href="#__codelineno-50-21"></a><span class="nb">echo</span>
-<a id="__codelineno-50-22" name="__codelineno-50-22" href="#__codelineno-50-22"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SLURM_JOB_ID      = </span><span class="nv">$SLURM_JOB_ID</span><span class="s2">&quot;</span>
-<a id="__codelineno-50-23" name="__codelineno-50-23" href="#__codelineno-50-23"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SLURM_CPUS_PER_TASK = </span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">&quot;</span>
+<a id="__codelineno-50-22" name="__codelineno-50-22" href="#__codelineno-50-22"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SLURM_JOB_ID      = </span><span class="nv">$SLURM_JOB_ID</span><span class="s2">"</span>
+<a id="__codelineno-50-23" name="__codelineno-50-23" href="#__codelineno-50-23"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SLURM_CPUS_PER_TASK = </span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">"</span>
 <a id="__codelineno-50-24" name="__codelineno-50-24" href="#__codelineno-50-24"></a>
 <a id="__codelineno-50-25" name="__codelineno-50-25" href="#__codelineno-50-25"></a><span class="nb">echo</span>
-<a id="__codelineno-50-26" name="__codelineno-50-26" href="#__codelineno-50-26"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;SYCL Devices:&quot;</span>
+<a id="__codelineno-50-26" name="__codelineno-50-26" href="#__codelineno-50-26"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"SYCL Devices:"</span>
 <a id="__codelineno-50-27" name="__codelineno-50-27" href="#__codelineno-50-27"></a>sycl-ls
 <a id="__codelineno-50-28" name="__codelineno-50-28" href="#__codelineno-50-28"></a>
 <a id="__codelineno-50-29" name="__codelineno-50-29" href="#__codelineno-50-29"></a><span class="nb">echo</span>
-<a id="__codelineno-50-30" name="__codelineno-50-30" href="#__codelineno-50-30"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Running GPU executable...&quot;</span>
+<a id="__codelineno-50-30" name="__codelineno-50-30" href="#__codelineno-50-30"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Running GPU executable..."</span>
 <a id="__codelineno-50-31" name="__codelineno-50-31" href="#__codelineno-50-31"></a>
 <a id="__codelineno-50-32" name="__codelineno-50-32" href="#__codelineno-50-32"></a>./<span class="nv">$1</span>
 </code></pre></div>
@@ -4284,8 +4284,8 @@ and selector used by the application.</p>
 <a id="__codelineno-53-18" name="__codelineno-53-18" href="#__codelineno-53-18"></a>
 <a id="__codelineno-53-19" name="__codelineno-53-19" href="#__codelineno-53-19"></a>
 <a id="__codelineno-53-20" name="__codelineno-53-20" href="#__codelineno-53-20"></a>mpirun<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-53-21" name="__codelineno-53-21" href="#__codelineno-53-21"></a><span class="w">    </span>-np<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SLURM_NTASKS</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-53-22" name="__codelineno-53-22" href="#__codelineno-53-22"></a><span class="w">    </span>./<span class="s2">&quot;</span><span class="nv">$1</span><span class="s2">&quot;</span>
+<a id="__codelineno-53-21" name="__codelineno-53-21" href="#__codelineno-53-21"></a><span class="w">    </span>-np<span class="w"> </span><span class="s2">"</span><span class="nv">$SLURM_NTASKS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-53-22" name="__codelineno-53-22" href="#__codelineno-53-22"></a><span class="w">    </span>./<span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span>
 </code></pre></div>
 <p>Submit:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>sbatch<span class="w"> </span>gpu.sh<span class="w"> </span>device_info_gpu
@@ -4328,7 +4328,7 @@ environment.</p>
 <a id="__codelineno-56-30" name="__codelineno-56-30" href="#__codelineno-56-30"></a>
 <a id="__codelineno-56-31" name="__codelineno-56-31" href="#__codelineno-56-31"></a><span class="w">    </span><span class="n">q</span><span class="p">.</span><span class="n">memcpy</span><span class="p">(</span><span class="n">C</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">d_C</span><span class="p">,</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">float</span><span class="p">)).</span><span class="n">wait</span><span class="p">();</span>
 <a id="__codelineno-56-32" name="__codelineno-56-32" href="#__codelineno-56-32"></a>
-<a id="__codelineno-56-33" name="__codelineno-56-33" href="#__codelineno-56-33"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;C[0] = &quot;</span>
+<a id="__codelineno-56-33" name="__codelineno-56-33" href="#__codelineno-56-33"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"C[0] = "</span>
 <a id="__codelineno-56-34" name="__codelineno-56-34" href="#__codelineno-56-34"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">C</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-56-35" name="__codelineno-56-35" href="#__codelineno-56-35"></a><span class="w">                </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <a id="__codelineno-56-36" name="__codelineno-56-36" href="#__codelineno-56-36"></a>
@@ -4482,12 +4482,12 @@ uses MPI to combine the results from all MPI ranks.</p>
 <a id="__codelineno-67-72" name="__codelineno-67-72" href="#__codelineno-67-72"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rank</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-67-73" name="__codelineno-67-73" href="#__codelineno-67-73"></a>
 <a id="__codelineno-67-74" name="__codelineno-67-74" href="#__codelineno-67-74"></a><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span>
-<a id="__codelineno-67-75" name="__codelineno-67-75" href="#__codelineno-67-75"></a><span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;MPI ranks : &quot;</span>
+<a id="__codelineno-67-75" name="__codelineno-67-75" href="#__codelineno-67-75"></a><span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"MPI ranks : "</span>
 <a id="__codelineno-67-76" name="__codelineno-67-76" href="#__codelineno-67-76"></a><span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">size</span>
 <a id="__codelineno-67-77" name="__codelineno-67-77" href="#__codelineno-67-77"></a><span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <a id="__codelineno-67-78" name="__codelineno-67-78" href="#__codelineno-67-78"></a>
 <a id="__codelineno-67-79" name="__codelineno-67-79" href="#__codelineno-67-79"></a><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span>
-<a id="__codelineno-67-80" name="__codelineno-67-80" href="#__codelineno-67-80"></a><span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Global sum : &quot;</span>
+<a id="__codelineno-67-80" name="__codelineno-67-80" href="#__codelineno-67-80"></a><span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Global sum : "</span>
 <a id="__codelineno-67-81" name="__codelineno-67-81" href="#__codelineno-67-81"></a><span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">global_sum</span>
 <a id="__codelineno-67-82" name="__codelineno-67-82" href="#__codelineno-67-82"></a><span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <a id="__codelineno-67-83" name="__codelineno-67-83" href="#__codelineno-67-83"></a><span class="w">    </span><span class="p">}</span>
@@ -4546,8 +4546,8 @@ SLURM before launching MPI.</p>
 <a id="__codelineno-71-18" name="__codelineno-71-18" href="#__codelineno-71-18"></a>
 <a id="__codelineno-71-19" name="__codelineno-71-19" href="#__codelineno-71-19"></a>
 <a id="__codelineno-71-20" name="__codelineno-71-20" href="#__codelineno-71-20"></a>mpirun<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-71-21" name="__codelineno-71-21" href="#__codelineno-71-21"></a><span class="w">    </span>-np<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SLURM_NTASKS</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-71-22" name="__codelineno-71-22" href="#__codelineno-71-22"></a><span class="w">    </span>./<span class="s2">&quot;</span><span class="nv">$1</span><span class="s2">&quot;</span>
+<a id="__codelineno-71-21" name="__codelineno-71-21" href="#__codelineno-71-21"></a><span class="w">    </span>-np<span class="w"> </span><span class="s2">"</span><span class="nv">$SLURM_NTASKS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-71-22" name="__codelineno-71-22" href="#__codelineno-71-22"></a><span class="w">    </span>./<span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span>
 </code></pre></div>
 <p>Submit:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-72-1" name="__codelineno-72-1" href="#__codelineno-72-1"></a>sbatch<span class="w"> </span>multinode.sh<span class="w"> </span>mpi_sycl_cpu
@@ -4584,10 +4584,10 @@ cluster.</p>
 <p><a id="org0cfe4e1"></a></p>
 <h2 id="checking-the-environment-inside-a-job">Checking the Environment Inside a Job<a class="headerlink" href="#checking-the-environment-inside-a-job" title="Permanent link">&para;</a></h2>
 <p>Always verify the environment inside the allocated job.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-76-1" name="__codelineno-76-1" href="#__codelineno-76-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SYCL_STACK</span><span class="s2">&quot;</span>
-<a id="__codelineno-76-2" name="__codelineno-76-2" href="#__codelineno-76-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SYCL_ROOT</span><span class="s2">&quot;</span>
-<a id="__codelineno-76-3" name="__codelineno-76-3" href="#__codelineno-76-3"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$MPI_ROOT</span><span class="s2">&quot;</span>
-<a id="__codelineno-76-4" name="__codelineno-76-4" href="#__codelineno-76-4"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CUDA_HOME</span><span class="s2">&quot;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-76-1" name="__codelineno-76-1" href="#__codelineno-76-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SYCL_STACK</span><span class="s2">"</span>
+<a id="__codelineno-76-2" name="__codelineno-76-2" href="#__codelineno-76-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SYCL_ROOT</span><span class="s2">"</span>
+<a id="__codelineno-76-3" name="__codelineno-76-3" href="#__codelineno-76-3"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$MPI_ROOT</span><span class="s2">"</span>
+<a id="__codelineno-76-4" name="__codelineno-76-4" href="#__codelineno-76-4"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CUDA_HOME</span><span class="s2">"</span>
 </code></pre></div>
 <p>Check executables:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-77-1" name="__codelineno-77-1" href="#__codelineno-77-1"></a>which<span class="w"> </span>clang++
@@ -4740,8 +4740,8 @@ cluster.</p>
 <a id="__codelineno-96-19" name="__codelineno-96-19" href="#__codelineno-96-19"></a>
 <a id="__codelineno-96-20" name="__codelineno-96-20" href="#__codelineno-96-20"></a>
 <a id="__codelineno-96-21" name="__codelineno-96-21" href="#__codelineno-96-21"></a>mpirun<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-96-22" name="__codelineno-96-22" href="#__codelineno-96-22"></a><span class="w">    </span>-np<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SLURM_NTASKS</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-96-23" name="__codelineno-96-23" href="#__codelineno-96-23"></a><span class="w">    </span>./<span class="s2">&quot;</span><span class="nv">$1</span><span class="s2">&quot;</span><span class="w"> </span><span class="nv">$2</span>
+<a id="__codelineno-96-22" name="__codelineno-96-22" href="#__codelineno-96-22"></a><span class="w">    </span>-np<span class="w"> </span><span class="s2">"</span><span class="nv">$SLURM_NTASKS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-96-23" name="__codelineno-96-23" href="#__codelineno-96-23"></a><span class="w">    </span>./<span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span><span class="nv">$2</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-97-1" name="__codelineno-97-1" href="#__codelineno-97-1"></a>sbatch<span class="w"> </span>multinode_gpu.sh<span class="w"> </span>matmul_mpi_sycl_gpu<span class="w"> </span><span class="m">70000</span>
 </code></pre></div>

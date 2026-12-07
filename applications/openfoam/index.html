@@ -2838,7 +2838,7 @@ been developing and releasing OpenFOAM since its debut in 2004.</p>
 <p>Copy it to your working directory:</p>
 <p>or</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">#SBATCH --job-name=&quot;rfm_job&quot;</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">#SBATCH --job-name="rfm_job"</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1">#SBATCH --ntasks=96</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1">#SBATCH --ntasks-per-node=48</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1">#SBATCH --output=rfm_job.out</span>
@@ -2869,18 +2869,18 @@ been developing and releasing OpenFOAM since its debut in 2004.</p>
 <a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>./Allclean
 <a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a>
 <a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="c1"># Patch for ESI OpenFOAM v2512 Compatibility</span>
-<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">&#39;s/surfaceFeatures/surfaceFeatureExtract/g&#39;</span><span class="w"> </span>Allmesh
-<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">&#39;s/surfaceFeatures/surfaceFeatureExtract/g&#39;</span><span class="w"> </span>Allmesh_serial
+<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/surfaceFeatures/surfaceFeatureExtract/g'</span><span class="w"> </span>Allmesh
+<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/surfaceFeatures/surfaceFeatureExtract/g'</span><span class="w"> </span>Allmesh_serial
 <a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span>system/surfaceFeaturesDict<span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
 <a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="w">    </span>mv<span class="w"> </span>system/surfaceFeaturesDict<span class="w"> </span>system/surfaceFeatureExtractDict
 <a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a><span class="k">fi</span>
 <a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a>
 <a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a><span class="c1"># Configure decomposing and system files</span>
-<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s2">&quot;s/method .*/method          scotch;/g&quot;</span><span class="w"> </span>system/decomposeParDict
-<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s2">&quot;s/numberOfSubdomains .*/numberOfSubdomains 96;/g&quot;</span><span class="w"> </span>system/decomposeParDict
-<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s1">&#39;s/    #include &quot;streamLines&quot;//g&#39;</span><span class="w"> </span>system/controlDict
-<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s1">&#39;s/    #include &quot;wallBoundedStreamLines&quot;//g&#39;</span><span class="w"> </span>system/controlDict
-<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s1">&#39;s|caseDicts|caseDicts/mesh/generation|&#39;</span><span class="w"> </span>system/meshQualityDict
+<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s2">"s/method .*/method          scotch;/g"</span><span class="w"> </span>system/decomposeParDict
+<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s2">"s/numberOfSubdomains .*/numberOfSubdomains 96;/g"</span><span class="w"> </span>system/decomposeParDict
+<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s1">'s/    #include "streamLines"//g'</span><span class="w"> </span>system/controlDict
+<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s1">'s/    #include "wallBoundedStreamLines"//g'</span><span class="w"> </span>system/controlDict
+<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a>sed<span class="w"> </span>-i<span class="w"> </span>--<span class="w"> </span><span class="s1">'s|caseDicts|caseDicts/mesh/generation|'</span><span class="w"> </span>system/meshQualityDict
 <a id="__codelineno-4-45" name="__codelineno-4-45" href="#__codelineno-4-45"></a>
 <a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a><span class="c1"># Execute meshing</span>
 <a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a>./Allmesh

@@ -2611,10 +2611,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-exaai-brings-to-the-table" class="md-nav__link">
+  <a href="#features" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What ExaAI brings to the table
+        Features
       
     </span>
   </a>
@@ -2713,7 +2713,7 @@
 <p>This is called <strong>fine-tuning</strong>. A model such as Qwen3 or Llama has learned general language from a huge amount of text. Fine-tuning continues its training on your own examples (your support tickets, your documents, your question and answer pairs) so that it answers the way you need. ExaAI is for people who want to do that on a shared Slurm cluster without writing the distributed-training code themselves.</p>
 <p>On PARAM Rudra it is tested from 1 node up to 128 nodes (256 A100 GPUs). Most runs use <strong>LoRA</strong>: the pre-trained model stays as it is and only a small add-on (an <em>adapter</em>) is trained, which needs far less GPU memory and far less communication between nodes. <strong>Full fine-tuning</strong>, which trains every weight, is available too.</p>
 <p>Official site: <a href="https://github.com/kishoryd/Bhaskera">https://github.com/kishoryd/Bhaskera</a>. If you have never done this before, start with <a href="start-here/">Start Here: Your First Run</a>.</p>
-<h2 id="what-exaai-brings-to-the-table">What ExaAI brings to the table<a class="headerlink" href="#what-exaai-brings-to-the-table" title="Permanent link">&para;</a></h2>
+<h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
 <p>Fine-tuning a large model on a cluster is not one hard step but many small ones, and each can fail in its own way. ExaAI is the work around the training, as well as the training itself.</p>
 <table>
 <thead>
@@ -2830,7 +2830,7 @@
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>tokenize<span class="w"> </span>recipes/tokenize-chatml.yaml<span class="w">        </span><span class="c1"># once: tokenise your data</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>$<span class="w"> </span>./submit.sh<span class="w"> </span>recipes/qwen3-14b-qlora.yaml<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">12</span><span class="w">             </span><span class="c1"># recipe, nodes, hours</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>$<span class="w"> </span>tail<span class="w"> </span>-f<span class="w"> </span>logs/qwen3-14b-qlora_&lt;jobid&gt;.out<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>--line-buffered<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;\[step|eval|exit code&#39;</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>$<span class="w"> </span>tail<span class="w"> </span>-f<span class="w"> </span>logs/qwen3-14b-qlora_&lt;jobid&gt;.out<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>--line-buffered<span class="w"> </span>-E<span class="w"> </span><span class="s1">'\[step|eval|exit code'</span>
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>

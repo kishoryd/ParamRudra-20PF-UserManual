@@ -4258,7 +4258,7 @@ SLURM_NTASKS_PER_NODE
 SLURM_CPUS_ON_NODE
 </code></pre></div>
 <p>Allocated nodes can be displayed using:</p>
-<div class="highlight"><pre><span></span><code>scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+<div class="highlight"><pre><span></span><code>scontrol show hostnames "${SLURM_JOB_NODELIST}"
 </code></pre></div>
 <p><a id="org39d99e7"></a></p>
 <h2 id="knit-installation-on-param-rudra">Knit Installation on PARAM Rudra<a class="headerlink" href="#knit-installation-on-param-rudra" title="Permanent link">&para;</a></h2>
@@ -4317,9 +4317,9 @@ cd ~/knit
 source /home/apps/software/knit/knit.sh
 
 knit_set_program_description \
-    &quot;Description of the experiment.&quot;
+    "Description of the experiment."
 
-@job &quot;job-name&quot; &quot;Description of the job.&quot;
+@job "job-name" "Description of the job."
 
 job_function()
 {
@@ -4328,7 +4328,7 @@ job_function()
 
 @done
 
-knit &quot;$@&quot;
+knit "$@"
 </code></pre></div>
 <p>The important parts are:</p>
 <ul>
@@ -4491,35 +4491,35 @@ paths based on the original shell directory.</p>
 <div class="highlight"><pre><span></span><code>jobs/&lt;job-id&gt;/
 </code></pre></div>
 <p>Therefore this is unsafe:</p>
-<div class="highlight"><pre><span></span><code>INPUT=&quot;$PWD/in.lj.txt&quot;
+<div class="highlight"><pre><span></span><code>INPUT="$PWD/in.lj.txt"
 </code></pre></div>
 <p>Instead define the real experiment directory explicitly:</p>
-<div class="highlight"><pre><span></span><code>EXPERIMENT_DIR=&quot;/path/to/experiment&quot;
-INPUT=&quot;${EXPERIMENT_DIR}/in.lj.txt&quot;
+<div class="highlight"><pre><span></span><code>EXPERIMENT_DIR="/path/to/experiment"
+INPUT="${EXPERIMENT_DIR}/in.lj.txt"
 </code></pre></div>
 <p>For applications with multiple input files, change to the application directory
 before running the application:</p>
-<div class="highlight"><pre><span></span><code>cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+<div class="highlight"><pre><span></span><code>cd "${EXPERIMENT_DIR}" || return 1
 </code></pre></div>
 <p>This was required for the LAMMPS and GROMACS experiments.</p>
 <p><a id="org34e9548"></a></p>
 <h2 id="lammps-experiment">LAMMPS Experiment<a class="headerlink" href="#lammps-experiment" title="Permanent link">&para;</a></h2>
 <p>The LAMMPS experiment uses the installed LAMMPS MPI executable.</p>
 <p>The experiment defines:</p>
-<div class="highlight"><pre><span></span><code>EXPERIMENT_DIR=&quot;/path/to/lammps/experiment&quot;
+<div class="highlight"><pre><span></span><code>EXPERIMENT_DIR="/path/to/lammps/experiment"
 
-LAMMPS_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/lammps-20250722.3-4dwl4bkyshwzbrou5ylumnf5mmu7dl3t/bin/lmp&quot;
+LAMMPS_EXECUTABLE="/home/apps/spack/opt/spack/linux-cascadelake/lammps-20250722.3-4dwl4bkyshwzbrou5ylumnf5mmu7dl3t/bin/lmp"
 </code></pre></div>
 <p>The LAMMPS environment is loaded separately:</p>
-<div class="highlight"><pre><span></span><code>source &quot;/home/apps/knit/loadLammps.sh&quot;
+<div class="highlight"><pre><span></span><code>source "/home/apps/knit/loadLammps.sh"
 </code></pre></div>
 <p>The experiment changes into the experiment directory before execution:</p>
-<div class="highlight"><pre><span></span><code>cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+<div class="highlight"><pre><span></span><code>cd "${EXPERIMENT_DIR}" || return 1
 </code></pre></div>
 <p>LAMMPS is then launched using MPI:</p>
 <div class="highlight"><pre><span></span><code>mpirun \
-    -np &quot;${SLURM_NTASKS}&quot; \
-    &quot;${LAMMPS_EXECUTABLE}&quot; \
+    -np "${SLURM_NTASKS}" \
+    "${LAMMPS_EXECUTABLE}" \
     -in in.lj.txt
 </code></pre></div>
 <p><a id="org0c0e1e3"></a></p>
@@ -4537,26 +4537,26 @@ LAMMPS_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/lammps-2025
 <div class="highlight"><pre><span></span><code>SLURM_NTASKS
 </code></pre></div>
 <p>The allocated nodes can be displayed using:</p>
-<div class="highlight"><pre><span></span><code>scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+<div class="highlight"><pre><span></span><code>scontrol show hostnames "${SLURM_JOB_NODELIST}"
 </code></pre></div>
 <p><a id="orgfefae76"></a></p>
 <h2 id="gromacs-experiment">GROMACS Experiment<a class="headerlink" href="#gromacs-experiment" title="Permanent link">&para;</a></h2>
 <p>The GROMACS experiment uses the MPI version of GROMACS.</p>
 <p>The experiment defines:</p>
-<div class="highlight"><pre><span></span><code>EXPERIMENT_DIR=&quot;/path/to/water-cut1.0_GMX50_bare/3072&quot;
+<div class="highlight"><pre><span></span><code>EXPERIMENT_DIR="/path/to/water-cut1.0_GMX50_bare/3072"
 
-GMX_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.1-pvlg3o7p2vjfv6v6rfwnk6pvbsnsr2n4/bin/gmx_mpi&quot;
+GMX_EXECUTABLE="/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.1-pvlg3o7p2vjfv6v6rfwnk6pvbsnsr2n4/bin/gmx_mpi"
 </code></pre></div>
 <p>The GROMACS environment is loaded using:</p>
-<div class="highlight"><pre><span></span><code>source &quot;/home/apps/knit/loadGromacs.sh&quot;
+<div class="highlight"><pre><span></span><code>source "/home/apps/knit/loadGromacs.sh"
 </code></pre></div>
 <p>The experiment then changes to the benchmark directory:</p>
-<div class="highlight"><pre><span></span><code>cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+<div class="highlight"><pre><span></span><code>cd "${EXPERIMENT_DIR}" || return 1
 </code></pre></div>
 <p><a id="orga0d9f3d"></a></p>
 <h2 id="gromacs-input-generation">GROMACS Input Generation<a class="headerlink" href="#gromacs-input-generation" title="Permanent link">&para;</a></h2>
 <p>The GROMACS input file is generated using:</p>
-<div class="highlight"><pre><span></span><code>&quot;${GMX_EXECUTABLE}&quot; grompp \
+<div class="highlight"><pre><span></span><code>"${GMX_EXECUTABLE}" grompp \
     -f pme.mdp \
     -c conf.gro \
     -p topol.top \
@@ -4571,8 +4571,8 @@ topol.top
 <h2 id="gromacs-mpi-execution">GROMACS MPI Execution<a class="headerlink" href="#gromacs-mpi-execution" title="Permanent link">&para;</a></h2>
 <p>The simulation is executed using:</p>
 <div class="highlight"><pre><span></span><code>mpirun \
-    -np &quot;${SLURM_NTASKS}&quot; \
-    &quot;${GMX_EXECUTABLE}&quot; \
+    -np "${SLURM_NTASKS}" \
+    "${GMX_EXECUTABLE}" \
     mdrun \
     -nsteps 5000 \
     -s water_pme.tpr
@@ -4580,7 +4580,7 @@ topol.top
 <p>For the single-node test, the experiment can use 48 MPI ranks:</p>
 <div class="highlight"><pre><span></span><code>mpirun \
     -np 48 \
-    &quot;${GMX_EXECUTABLE}&quot; \
+    "${GMX_EXECUTABLE}" \
     mdrun \
     -nsteps 5000 \
     -s water_pme.tpr
@@ -4598,8 +4598,8 @@ topol.top
 </code></pre></div>
 <p>The multi-node experiment uses the Slurm allocation:</p>
 <div class="highlight"><pre><span></span><code>mpirun \
-    -np &quot;${SLURM_NTASKS}&quot; \
-    &quot;${GMX_EXECUTABLE}&quot; \
+    -np "${SLURM_NTASKS}" \
+    "${GMX_EXECUTABLE}" \
     mdrun \
     -nsteps 5000 \
     -s water_pme.tpr
@@ -4626,7 +4626,7 @@ topol.top
 </code></pre></div></p>
 <p>The experiment uses GPU acceleration with GROMACS:</p>
 <div class="highlight"><pre><span></span><code>srun \
-    &quot;${GMX_EXECUTABLE}&quot; \
+    "${GMX_EXECUTABLE}" \
     mdrun \
     -s water_pme.tpr \
     -nb gpu \
@@ -4642,7 +4642,7 @@ topol.top
 END_TIME=$(date +%s)
 WALL_TIME=$((END_TIME - START_TIME))
 
-echo &quot;Wall time : ${WALL_TIME} seconds&quot;
+echo "Wall time : ${WALL_TIME} seconds"
 </code></pre></div>
 <p>This provides an application-level execution time in the job output.</p>
 <p><a id="org1916eb5"></a></p>
@@ -4805,37 +4805,37 @@ ls jobs/
 <h3 id="save-the-knit-job-id">Save the Knit Job ID<a class="headerlink" href="#save-the-knit-job-id" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>id=$(./experiment.sh submit -- pi-test)
 
-echo &quot;$id&quot;
+echo "$id"
 </code></pre></div>
 <p>Check the job:</p>
-<div class="highlight"><pre><span></span><code>./experiment.sh job status --id &quot;$id&quot;
+<div class="highlight"><pre><span></span><code>./experiment.sh job status --id "$id"
 </code></pre></div>
 <h3 id="job-status">Job Status<a class="headerlink" href="#job-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>./experiment.sh job status --id &quot;$id&quot;
+<div class="highlight"><pre><span></span><code>./experiment.sh job status --id "$id"
 </code></pre></div>
 <h3 id="wait-for-a-job">Wait for a Job<a class="headerlink" href="#wait-for-a-job" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>./experiment.sh job wait --id &quot;$id&quot;
+<div class="highlight"><pre><span></span><code>./experiment.sh job wait --id "$id"
 </code></pre></div>
 <h3 id="show-job-information">Show Job Information<a class="headerlink" href="#show-job-information" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>./experiment.sh job show --id &quot;$id&quot;
+<div class="highlight"><pre><span></span><code>./experiment.sh job show --id "$id"
 
-./experiment.sh job show --id &quot;$id&quot; --json
+./experiment.sh job show --id "$id" --json
 </code></pre></div>
 <h3 id="read-job-output">Read Job Output<a class="headerlink" href="#read-job-output" title="Permanent link">&para;</a></h3>
 <ol>
 <li>
 <p>Standard output</p>
-<div class="highlight"><pre><span></span><code>./experiment.sh job show:stdout --id &quot;$id&quot;
+<div class="highlight"><pre><span></span><code>./experiment.sh job show:stdout --id "$id"
 </code></pre></div>
 </li>
 <li>
 <p>Standard error</p>
-<div class="highlight"><pre><span></span><code>./experiment.sh job show:stderr --id &quot;$id&quot;
+<div class="highlight"><pre><span></span><code>./experiment.sh job show:stderr --id "$id"
 </code></pre></div>
 </li>
 <li>
 <p>Generated Slurm script</p>
-<div class="highlight"><pre><span></span><code>./experiment.sh job show:script --id &quot;$id&quot;
+<div class="highlight"><pre><span></span><code>./experiment.sh job show:script --id "$id"
 </code></pre></div>
 </li>
 </ol>
@@ -4848,21 +4848,21 @@ echo &quot;$id&quot;
     --walltime 00:05:00 \
     -- pi-test)
 
-echo &quot;Knit Job ID: $id&quot;
+echo "Knit Job ID: $id"
 
-./experiment.sh job status --id &quot;$id&quot;
+./experiment.sh job status --id "$id"
 
-./experiment.sh job wait --id &quot;$id&quot;
+./experiment.sh job wait --id "$id"
 
-./experiment.sh job status --id &quot;$id&quot;
+./experiment.sh job status --id "$id"
 
-./experiment.sh job show --id &quot;$id&quot;
+./experiment.sh job show --id "$id"
 
-./experiment.sh job show:stdout --id &quot;$id&quot;
+./experiment.sh job show:stdout --id "$id"
 
-./experiment.sh job show:stderr --id &quot;$id&quot;
+./experiment.sh job show:stderr --id "$id"
 
-./experiment.sh job show:script --id &quot;$id&quot;
+./experiment.sh job show:script --id "$id"
 </code></pre></div>
 <h3 id="knit-job-directory">Knit Job Directory<a class="headerlink" href="#knit-job-directory" title="Permanent link">&para;</a></h3>
 <p>List all jobs:</p>
@@ -4884,10 +4884,10 @@ cat .stderr
 <div class="highlight"><pre><span></span><code>cat .job.sh
 </code></pre></div>
 <p>Show only Slurm directives:</p>
-<div class="highlight"><pre><span></span><code>grep &#39;^#SBATCH&#39; .job.sh
+<div class="highlight"><pre><span></span><code>grep '^#SBATCH' .job.sh
 </code></pre></div>
 <p>Find the command executed by Knit:</p>
-<div class="highlight"><pre><span></span><code>grep &#39;experiment&#39; .job.sh
+<div class="highlight"><pre><span></span><code>grep 'experiment' .job.sh
 </code></pre></div>
 <p>Show the Slurm job ID:</p>
 <div class="highlight"><pre><span></span><code>cat .job.id
@@ -4896,7 +4896,7 @@ cat .stderr
 <ol>
 <li>
 <p>Show my jobs</p>
-<div class="highlight"><pre><span></span><code>squeue -u &quot;$USER&quot;
+<div class="highlight"><pre><span></span><code>squeue -u "$USER"
 </code></pre></div>
 </li>
 <li>
@@ -4927,25 +4927,25 @@ cat .stderr
 </li>
 </ol>
 <h3 id="slurm-variables-inside-a-job">Slurm Variables Inside a Job<a class="headerlink" href="#slurm-variables-inside-a-job" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>echo &quot;$SLURM_JOB_ID&quot;
-echo &quot;$SLURM_JOB_NAME&quot;
-echo &quot;$SLURM_JOB_PARTITION&quot;
-echo &quot;$SLURM_JOB_NUM_NODES&quot;
-echo &quot;$SLURM_JOB_NODELIST&quot;
-echo &quot;$SLURM_NTASKS&quot;
-echo &quot;$SLURM_CPUS_ON_NODE&quot;
-echo &quot;$SLURM_NTASKS_PER_NODE&quot;
-echo &quot;$SLURM_NNODES&quot;
+<div class="highlight"><pre><span></span><code>echo "$SLURM_JOB_ID"
+echo "$SLURM_JOB_NAME"
+echo "$SLURM_JOB_PARTITION"
+echo "$SLURM_JOB_NUM_NODES"
+echo "$SLURM_JOB_NODELIST"
+echo "$SLURM_NTASKS"
+echo "$SLURM_CPUS_ON_NODE"
+echo "$SLURM_NTASKS_PER_NODE"
+echo "$SLURM_NNODES"
 </code></pre></div>
 <p>Show allocated nodes:</p>
-<div class="highlight"><pre><span></span><code>scontrol show hostnames &quot;$SLURM_JOB_NODELIST&quot;
+<div class="highlight"><pre><span></span><code>scontrol show hostnames "$SLURM_JOB_NODELIST"
 </code></pre></div>
 <h3 id="knit-variables-inside-a-job">Knit Variables Inside a Job<a class="headerlink" href="#knit-variables-inside-a-job" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>echo &quot;$KNIT_JOB_PREFIX&quot;
-echo &quot;$KNIT_SOURCE_ID&quot;
-echo &quot;$KNIT_SOURCE_COMMAND&quot;
-echo &quot;$KNIT_SETUP_PREFIX&quot;
-echo &quot;$_KNIT_PREFIX&quot;
+<div class="highlight"><pre><span></span><code>echo "$KNIT_JOB_PREFIX"
+echo "$KNIT_SOURCE_ID"
+echo "$KNIT_SOURCE_COMMAND"
+echo "$KNIT_SETUP_PREFIX"
+echo "$_KNIT_PREFIX"
 </code></pre></div>
 <h3 id="query-knit-information">Query Knit Information<a class="headerlink" href="#query-knit-information" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>./experiment.sh query catalog
@@ -4956,10 +4956,10 @@ echo &quot;$_KNIT_PREFIX&quot;
 </code></pre></div>
 <h3 id="query-knit-database">Query Knit Database<a class="headerlink" href="#query-knit-database" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>./experiment.sh query sql \
-    --exec &quot;SELECT * FROM jobs&quot;
+    --exec "SELECT * FROM jobs"
 
 ./experiment.sh query sql \
-    --exec &quot;SELECT id,state FROM jobs&quot;
+    --exec "SELECT id,state FROM jobs"
 </code></pre></div>
 <h3 id="mpi-experiments">MPI Experiments<a class="headerlink" href="#mpi-experiments" title="Permanent link">&para;</a></h3>
 <ol>
@@ -4997,19 +4997,19 @@ echo &quot;$_KNIT_PREFIX&quot;
     --walltime 01:00:00 \
     -- pi-multinode)
 
-echo &quot;Knit Job ID: $id&quot;
+echo "Knit Job ID: $id"
 
-./experiment.sh job status --id &quot;$id&quot;
+./experiment.sh job status --id "$id"
 
-./experiment.sh job wait --id &quot;$id&quot;
+./experiment.sh job wait --id "$id"
 
-./experiment.sh job status --id &quot;$id&quot;
+./experiment.sh job status --id "$id"
 
-./experiment.sh job show:stdout --id &quot;$id&quot;
+./experiment.sh job show:stdout --id "$id"
 
-./experiment.sh job show:stderr --id &quot;$id&quot;
+./experiment.sh job show:stderr --id "$id"
 
-./experiment.sh job show:script --id &quot;$id&quot;
+./experiment.sh job show:script --id "$id"
 </code></pre></div>
 <h3 id="logging-and-debugging">Logging and Debugging<a class="headerlink" href="#logging-and-debugging" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>KNIT_LOG_LEVEL=trace ./experiment.sh pi-test
@@ -5145,17 +5145,17 @@ KNIT_LOG_LEVEL=error ./experiment.sh pi-test
 source /home/apps/softwares/knit/knit.sh
 
 knit_set_program_description \
-    &quot;Description of the experiment.&quot;
+    "Description of the experiment."
 
 # Configuration
-EXPERIMENT_DIR=&quot;/absolute/path/to/experiment&quot;
-MPI_EXECUTABLE=&quot;/absolute/path/to/application&quot;
+EXPERIMENT_DIR="/absolute/path/to/experiment"
+MPI_EXECUTABLE="/absolute/path/to/application"
 
 # Environment
-source &quot;/absolute/path/to/loadEnv.sh&quot;
+source "/absolute/path/to/loadEnv.sh"
 
 # Job
-@job &quot;experiment-name&quot; &quot;Experiment description.&quot;
+@job "experiment-name" "Experiment description."
 
 experiment_function()
 {
@@ -5164,7 +5164,7 @@ experiment_function()
 
 @done
 
-knit &quot;$@&quot;
+knit "$@"
 </code></pre></div>
 <h3 id="2-load-knit">2. Load Knit<a class="headerlink" href="#2-load-knit" title="Permanent link">&para;</a></h3>
 <p>Always load Knit at the beginning:</p>
@@ -5172,7 +5172,7 @@ knit &quot;$@&quot;
 </code></pre></div>
 <p>Set a description for the experiment:</p>
 <div class="highlight"><pre><span></span><code>knit_set_program_description \
-    &quot;PARAM Rudra MPI experiment.&quot;
+    "PARAM Rudra MPI experiment."
 </code></pre></div>
 <h3 id="3-use-absolute-paths">3. Use Absolute Paths<a class="headerlink" href="#3-use-absolute-paths" title="Permanent link">&para;</a></h3>
 <p>Knit changes the working directory to the generated job directory:</p>
@@ -5184,15 +5184,15 @@ knit &quot;$@&quot;
 ./input
 </code></pre></div>
 <p>Instead use the actual experiment directory:</p>
-<div class="highlight"><pre><span></span><code>EXPERIMENT_DIR=&quot;/home/nsmapplication/cdacapp01/rAbhishek/test/my-experiment&quot;
+<div class="highlight"><pre><span></span><code>EXPERIMENT_DIR="/home/nsmapplication/cdacapp01/rAbhishek/test/my-experiment"
 </code></pre></div>
 <p>Then explicitly enter it before running the application:</p>
-<div class="highlight"><pre><span></span><code>cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+<div class="highlight"><pre><span></span><code>cd "${EXPERIMENT_DIR}" || return 1
 </code></pre></div>
 <h3 id="4-load-application-environment">4. Load Application Environment<a class="headerlink" href="#4-load-application-environment" title="Permanent link">&para;</a></h3>
 <p>If the application requires a custom environment, load it using an absolute path.</p>
 <p>Example:</p>
-<div class="highlight"><pre><span></span><code>source &quot;/home/nsmapplication/cdacapp01/rAbhishek/test/loadGromacs.sh&quot;
+<div class="highlight"><pre><span></span><code>source "/home/nsmapplication/cdacapp01/rAbhishek/test/loadGromacs.sh"
 </code></pre></div>
 <p>For example, the environment script may configure:</p>
 <ul>
@@ -5204,22 +5204,22 @@ knit &quot;$@&quot;
 </ul>
 <h3 id="5-define-the-application">5. Define the Application<a class="headerlink" href="#5-define-the-application" title="Permanent link">&para;</a></h3>
 <p>Define the actual executable using an absolute path:</p>
-<div class="highlight"><pre><span></span><code>MPI_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.1-*/bin/gmx_mpi&quot;
+<div class="highlight"><pre><span></span><code>MPI_EXECUTABLE="/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.1-*/bin/gmx_mpi"
 </code></pre></div>
 <p>Check that it exists:</p>
-<div class="highlight"><pre><span></span><code>if [[ ! -f &quot;${MPI_EXECUTABLE}&quot; ]]; then
-    echo &quot;ERROR: executable does not exist&quot;
+<div class="highlight"><pre><span></span><code>if [[ ! -f "${MPI_EXECUTABLE}" ]]; then
+    echo "ERROR: executable does not exist"
     return 1
 fi
 
-if [[ ! -x &quot;${MPI_EXECUTABLE}&quot; ]]; then
-    echo &quot;ERROR: executable is not executable&quot;
+if [[ ! -x "${MPI_EXECUTABLE}" ]]; then
+    echo "ERROR: executable is not executable"
     return 1
 fi
 </code></pre></div>
 <h3 id="6-define-a-knit-job">6. Define a Knit Job<a class="headerlink" href="#6-define-a-knit-job" title="Permanent link">&para;</a></h3>
 <p>Create a job using:</p>
-<div class="highlight"><pre><span></span><code>@job &quot;job-name&quot; &quot;Job description.&quot;
+<div class="highlight"><pre><span></span><code>@job "job-name" "Job description."
 
 job_function()
 {
@@ -5229,11 +5229,11 @@ job_function()
 @done
 </code></pre></div>
 <p>Example:</p>
-<div class="highlight"><pre><span></span><code>@job &quot;gromacs-test&quot; &quot;Run GROMACS on one Rudra node.&quot;
+<div class="highlight"><pre><span></span><code>@job "gromacs-test" "Run GROMACS on one Rudra node."
 
 gromacs_test()
 {
-    echo &quot;Running GROMACS&quot;
+    echo "Running GROMACS"
 }
 
 @done
@@ -5241,43 +5241,43 @@ gromacs_test()
 <h3 id="7-access-slurm-information">7. Access Slurm Information<a class="headerlink" href="#7-access-slurm-information" title="Permanent link">&para;</a></h3>
 <p>Inside the job, Slurm variables are automatically available.</p>
 <p>Useful variables:</p>
-<div class="highlight"><pre><span></span><code>echo &quot;Job ID     : ${SLURM_JOB_ID}&quot;
-echo &quot;Job Name   : ${SLURM_JOB_NAME}&quot;
-echo &quot;Partition  : ${SLURM_JOB_PARTITION}&quot;
-echo &quot;Nodes      : ${SLURM_JOB_NUM_NODES}&quot;
-echo &quot;NodeList   : ${SLURM_JOB_NODELIST}&quot;
-echo &quot;Tasks      : ${SLURM_NTASKS}&quot;
-echo &quot;Tasks/node : ${SLURM_NTASKS_PER_NODE}&quot;
-echo &quot;CPUs/node  : ${SLURM_CPUS_ON_NODE}&quot;
+<div class="highlight"><pre><span></span><code>echo "Job ID     : ${SLURM_JOB_ID}"
+echo "Job Name   : ${SLURM_JOB_NAME}"
+echo "Partition  : ${SLURM_JOB_PARTITION}"
+echo "Nodes      : ${SLURM_JOB_NUM_NODES}"
+echo "NodeList   : ${SLURM_JOB_NODELIST}"
+echo "Tasks      : ${SLURM_NTASKS}"
+echo "Tasks/node : ${SLURM_NTASKS_PER_NODE}"
+echo "CPUs/node  : ${SLURM_CPUS_ON_NODE}"
 </code></pre></div>
 <p>To display allocated nodes:</p>
-<div class="highlight"><pre><span></span><code>scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+<div class="highlight"><pre><span></span><code>scontrol show hostnames "${SLURM_JOB_NODELIST}"
 </code></pre></div>
 <h3 id="8-running-mpi-applications">8. Running MPI Applications<a class="headerlink" href="#8-running-mpi-applications" title="Permanent link">&para;</a></h3>
 <p>For a fixed number of MPI ranks:</p>
 <div class="highlight"><pre><span></span><code>mpirun \
     -np 48 \
-    &quot;${MPI_EXECUTABLE}&quot; \
+    "${MPI_EXECUTABLE}" \
     application_arguments
 </code></pre></div>
 <p>For multi-node execution using all allocated Slurm tasks:</p>
 <div class="highlight"><pre><span></span><code>mpirun \
-    -np &quot;${SLURM_NTASKS}&quot; \
-    &quot;${MPI_EXECUTABLE}&quot; \
+    -np "${SLURM_NTASKS}" \
+    "${MPI_EXECUTABLE}" \
     application_arguments
 </code></pre></div>
 <p>For Intel MPI on Rudra, Slurm bootstrap can be explicitly specified when required:</p>
 <div class="highlight"><pre><span></span><code>mpirun \
     -bootstrap slurm \
-    -np &quot;${SLURM_NTASKS}&quot; \
-    &quot;${MPI_EXECUTABLE}&quot;
+    -np "${SLURM_NTASKS}" \
+    "${MPI_EXECUTABLE}"
 </code></pre></div>
 <h3 id="9-gromacs-example">9. GROMACS Example<a class="headerlink" href="#9-gromacs-example" title="Permanent link">&para;</a></h3>
 <p>For the GROMACS experiment, first enter the benchmark directory:</p>
-<div class="highlight"><pre><span></span><code>cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+<div class="highlight"><pre><span></span><code>cd "${EXPERIMENT_DIR}" || return 1
 </code></pre></div>
 <p>Generate the GROMACS input:</p>
-<div class="highlight"><pre><span></span><code>&quot;${MPI_EXECUTABLE}&quot; grompp \
+<div class="highlight"><pre><span></span><code>"${MPI_EXECUTABLE}" grompp \
     -f pme.mdp \
     -c conf.gro \
     -p topol.top \
@@ -5286,7 +5286,7 @@ echo &quot;CPUs/node  : ${SLURM_CPUS_ON_NODE}&quot;
 <p>Then run the MPI simulation:</p>
 <div class="highlight"><pre><span></span><code>mpirun \
     -np 48 \
-    &quot;${MPI_EXECUTABLE}&quot; \
+    "${MPI_EXECUTABLE}" \
     mdrun \
     -nsteps 5000 \
     -s water_pme.tpr
@@ -5296,7 +5296,7 @@ echo &quot;CPUs/node  : ${SLURM_CPUS_ON_NODE}&quot;
 <div class="highlight"><pre><span></span><code>MPI_RC=$?
 
 if [[ ${MPI_RC} -ne 0 ]]; then
-    echo &quot;MPI application failed.&quot;
+    echo "MPI application failed."
     return ${MPI_RC}
 fi
 </code></pre></div>
@@ -5306,7 +5306,7 @@ fi
 
 mpirun \
     -np 48 \
-    &quot;${MPI_EXECUTABLE}&quot; \
+    "${MPI_EXECUTABLE}" \
     mdrun \
     -nsteps 5000 \
     -s water_pme.tpr
@@ -5316,12 +5316,12 @@ MPI_RC=$?
 END_TIME=$(date +%s)
 WALL_TIME=$((END_TIME - START_TIME))
 
-echo &quot;Exit code : ${MPI_RC}&quot;
-echo &quot;Wall time : ${WALL_TIME} seconds&quot;
+echo "Exit code : ${MPI_RC}"
+echo "Wall time : ${WALL_TIME} seconds"
 </code></pre></div>
 <h3 id="12-finish-the-experiment-script">12. Finish the Experiment Script<a class="headerlink" href="#12-finish-the-experiment-script" title="Permanent link">&para;</a></h3>
 <p>The final line must invoke the Knit CLI:</p>
-<div class="highlight"><pre><span></span><code>knit &quot;$@&quot;
+<div class="highlight"><pre><span></span><code>knit "$@"
 </code></pre></div>
 <p>This allows commands such as:</p>
 <div class="highlight"><pre><span></span><code>./experiment_gromacs.sh list
@@ -5372,38 +5372,38 @@ echo &quot;Wall time : ${WALL_TIME} seconds&quot;
 source /home/apps/softwares/knit/knit.sh
 
 knit_set_program_description \
-    &quot;PARAM Rudra 20 PF HPC experiment.&quot;
+    "PARAM Rudra 20 PF HPC experiment."
 
-@job &quot;hello&quot; &quot;Run a basic Slurm test on PARAM Rudra.&quot;
+@job "hello" "Run a basic Slurm test on PARAM Rudra."
 hello() {
-    echo &quot;========================================&quot;
-    echo &quot;       KNIT / PARAM RUDRA TEST&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "       KNIT / PARAM RUDRA TEST"
+    echo "========================================"
 
-    echo &quot;Hostname : $(hostname)&quot;
-    echo &quot;Date     : $(date)&quot;
-
-    echo
-    echo &quot;SLURM&quot;
-    echo &quot;----------------------------------------&quot;
-    echo &quot;Job ID       : ${SLURM_JOB_ID:-not-set}&quot;
-    echo &quot;Job Name     : ${SLURM_JOB_NAME:-not-set}&quot;
-    echo &quot;Partition    : ${SLURM_JOB_PARTITION:-not-set}&quot;
-    echo &quot;Nodes        : ${SLURM_JOB_NUM_NODES:-not-set}&quot;
-    echo &quot;NodeList     : ${SLURM_JOB_NODELIST:-not-set}&quot;
-    echo &quot;Tasks        : ${SLURM_NTASKS:-not-set}&quot;
-    echo &quot;CPUs/node    : ${SLURM_CPUS_ON_NODE:-not-set}&quot;
+    echo "Hostname : $(hostname)"
+    echo "Date     : $(date)"
 
     echo
-    echo &quot;ALLOCATED HOSTS&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "SLURM"
+    echo "----------------------------------------"
+    echo "Job ID       : ${SLURM_JOB_ID:-not-set}"
+    echo "Job Name     : ${SLURM_JOB_NAME:-not-set}"
+    echo "Partition    : ${SLURM_JOB_PARTITION:-not-set}"
+    echo "Nodes        : ${SLURM_JOB_NUM_NODES:-not-set}"
+    echo "NodeList     : ${SLURM_JOB_NODELIST:-not-set}"
+    echo "Tasks        : ${SLURM_NTASKS:-not-set}"
+    echo "CPUs/node    : ${SLURM_CPUS_ON_NODE:-not-set}"
 
-    scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+    echo
+    echo "ALLOCATED HOSTS"
+    echo "----------------------------------------"
+
+    scontrol show hostnames "${SLURM_JOB_NODELIST}"
 }
 
 @done
 
-knit &quot;$@&quot;
+knit "$@"
 </code></pre></div>
 <h3 id="lammps_cpu_expsh">lammps_cpu_exp.sh<a class="headerlink" href="#lammps_cpu_expsh" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>#!/bin/bash
@@ -5411,38 +5411,38 @@ knit &quot;$@&quot;
 source /home/apps/softwares/knit/knit.sh
 
 knit_set_program_description \
-    &quot;PARAM Rudra 20 PF HPC experiment.&quot;
+    "PARAM Rudra 20 PF HPC experiment."
 
-@job &quot;hello&quot; &quot;Run a basic Slurm test on PARAM Rudra.&quot;
+@job "hello" "Run a basic Slurm test on PARAM Rudra."
 hello() {
-    echo &quot;========================================&quot;
-    echo &quot;       KNIT / PARAM RUDRA TEST&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "       KNIT / PARAM RUDRA TEST"
+    echo "========================================"
 
-    echo &quot;Hostname : $(hostname)&quot;
-    echo &quot;Date     : $(date)&quot;
-
-    echo
-    echo &quot;SLURM&quot;
-    echo &quot;----------------------------------------&quot;
-    echo &quot;Job ID       : ${SLURM_JOB_ID:-not-set}&quot;
-    echo &quot;Job Name     : ${SLURM_JOB_NAME:-not-set}&quot;
-    echo &quot;Partition    : ${SLURM_JOB_PARTITION:-not-set}&quot;
-    echo &quot;Nodes        : ${SLURM_JOB_NUM_NODES:-not-set}&quot;
-    echo &quot;NodeList     : ${SLURM_JOB_NODELIST:-not-set}&quot;
-    echo &quot;Tasks        : ${SLURM_NTASKS:-not-set}&quot;
-    echo &quot;CPUs/node    : ${SLURM_CPUS_ON_NODE:-not-set}&quot;
+    echo "Hostname : $(hostname)"
+    echo "Date     : $(date)"
 
     echo
-    echo &quot;ALLOCATED HOSTS&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "SLURM"
+    echo "----------------------------------------"
+    echo "Job ID       : ${SLURM_JOB_ID:-not-set}"
+    echo "Job Name     : ${SLURM_JOB_NAME:-not-set}"
+    echo "Partition    : ${SLURM_JOB_PARTITION:-not-set}"
+    echo "Nodes        : ${SLURM_JOB_NUM_NODES:-not-set}"
+    echo "NodeList     : ${SLURM_JOB_NODELIST:-not-set}"
+    echo "Tasks        : ${SLURM_NTASKS:-not-set}"
+    echo "CPUs/node    : ${SLURM_CPUS_ON_NODE:-not-set}"
 
-    scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+    echo
+    echo "ALLOCATED HOSTS"
+    echo "----------------------------------------"
+
+    scontrol show hostnames "${SLURM_JOB_NODELIST}"
 }
 
 @done
 
-knit &quot;$@&quot;
+knit "$@"
 
 [cdacapp01@login01 knit]$ cat lammps_cpu_exp.sh 
 #!/bin/bash
@@ -5450,7 +5450,7 @@ knit &quot;$@&quot;
 source /home/apps/softwares/knit/knit.sh
 
 knit_set_program_description \
-    &quot;PARAM Rudra 20 PF LAMMPS MPI experiment using OpenMPI.&quot;
+    "PARAM Rudra 20 PF LAMMPS MPI experiment using OpenMPI."
 
 
 # ============================================================
@@ -5467,13 +5467,13 @@ knit_set_program_description \
 #
 # Always use the real experiment directory.
 
-EXPERIMENT_DIR=&quot;/home/apps/knit/&quot;
+EXPERIMENT_DIR="/home/apps/knit/"
 
 # Load LAMMPS / MPI environment
-source &quot;/home/apps/knit/loadLammps.sh&quot;
+source "/home/apps/knit/loadLammps.sh"
 
 # LAMMPS MPI executable
-LAMMPS_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/lammps-20250722.3-4dwl4bkyshwzbrou5ylumnf5mmu7dl3t/bin/lmp&quot;
+LAMMPS_EXECUTABLE="/home/apps/spack/opt/spack/linux-cascadelake/lammps-20250722.3-4dwl4bkyshwzbrou5ylumnf5mmu7dl3t/bin/lmp"
 
 
 # ============================================================
@@ -5483,26 +5483,26 @@ LAMMPS_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/lammps-2025
 setup_mpi_environment()
 {
     echo
-    echo &quot;MPI ENVIRONMENT&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "MPI ENVIRONMENT"
+    echo "----------------------------------------"
 
-    echo &quot;MPI launcher:&quot;
+    echo "MPI launcher:"
     which mpirun || true
 
     echo
-    echo &quot;MPI version:&quot;
+    echo "MPI version:"
     mpirun --version 2&gt;&amp;1 | head -n 5 || true
 
     echo
-    echo &quot;MPI environment:&quot;
+    echo "MPI environment:"
     env | grep -E \
-        &#39;^(OMPI|PMI|PMIX|SLURM)&#39; \
+        '^(OMPI|PMI|PMIX|SLURM)' \
         | sort \
         || true
 
     echo
-    echo &quot;LAMMPS:&quot;
-    &quot;${LAMMPS_EXECUTABLE}&quot; -h 2&gt;&amp;1 | head -n 10 || true
+    echo "LAMMPS:"
+    "${LAMMPS_EXECUTABLE}" -h 2&gt;&amp;1 | head -n 10 || true
 }
 
 
@@ -5513,30 +5513,30 @@ setup_mpi_environment()
 check_executable()
 {
     echo
-    echo &quot;EXECUTABLE CHECK&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "EXECUTABLE CHECK"
+    echo "----------------------------------------"
 
-    echo &quot;LAMMPS executable:&quot;
-    echo &quot;${LAMMPS_EXECUTABLE}&quot;
+    echo "LAMMPS executable:"
+    echo "${LAMMPS_EXECUTABLE}"
 
-    if [[ ! -f &quot;${LAMMPS_EXECUTABLE}&quot; ]]; then
+    if [[ ! -f "${LAMMPS_EXECUTABLE}" ]]; then
         echo
-        echo &quot;ERROR: LAMMPS executable does not exist:&quot;
-        echo &quot;${LAMMPS_EXECUTABLE}&quot;
+        echo "ERROR: LAMMPS executable does not exist:"
+        echo "${LAMMPS_EXECUTABLE}"
         return 1
     fi
 
-    if [[ ! -x &quot;${LAMMPS_EXECUTABLE}&quot; ]]; then
+    if [[ ! -x "${LAMMPS_EXECUTABLE}" ]]; then
         echo
-        echo &quot;ERROR: LAMMPS executable is not executable:&quot;
-        echo &quot;${LAMMPS_EXECUTABLE}&quot;
+        echo "ERROR: LAMMPS executable is not executable:"
+        echo "${LAMMPS_EXECUTABLE}"
         return 1
     fi
 
-    ls -lh &quot;${LAMMPS_EXECUTABLE}&quot;
+    ls -lh "${LAMMPS_EXECUTABLE}"
 
     echo
-    file &quot;${LAMMPS_EXECUTABLE}&quot;
+    file "${LAMMPS_EXECUTABLE}"
 
     return 0
 }
@@ -5546,76 +5546,76 @@ check_executable()
 # SINGLE NODE LAMMPS
 # ============================================================
 
-@job &quot;lammps-test&quot; &quot;Run LAMMPS using mpirun on one Rudra node.&quot;
+@job "lammps-test" "Run LAMMPS using mpirun on one Rudra node."
 
 lammps_test()
 {
-    echo &quot;========================================&quot;
-    echo &quot;       KNIT LAMMPS - SINGLE NODE&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "       KNIT LAMMPS - SINGLE NODE"
+    echo "========================================"
 
     echo
-    echo &quot;SLURM ALLOCATION&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "SLURM ALLOCATION"
+    echo "----------------------------------------"
 
-    echo &quot;Job ID        : ${SLURM_JOB_ID:-not-set}&quot;
-    echo &quot;Job Name      : ${SLURM_JOB_NAME:-not-set}&quot;
-    echo &quot;Partition     : ${SLURM_JOB_PARTITION:-not-set}&quot;
-    echo &quot;Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}&quot;
-    echo &quot;NodeList      : ${SLURM_JOB_NODELIST:-not-set}&quot;
-    echo &quot;Tasks         : ${SLURM_NTASKS:-not-set}&quot;
-    echo &quot;Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}&quot;
-    echo &quot;CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}&quot;
+    echo "Job ID        : ${SLURM_JOB_ID:-not-set}"
+    echo "Job Name      : ${SLURM_JOB_NAME:-not-set}"
+    echo "Partition     : ${SLURM_JOB_PARTITION:-not-set}"
+    echo "Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}"
+    echo "NodeList      : ${SLURM_JOB_NODELIST:-not-set}"
+    echo "Tasks         : ${SLURM_NTASKS:-not-set}"
+    echo "Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}"
+    echo "CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}"
 
     echo
-    echo &quot;ALLOCATED HOSTS&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "ALLOCATED HOSTS"
+    echo "----------------------------------------"
 
-    scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+    scontrol show hostnames "${SLURM_JOB_NODELIST}"
 
     check_executable || return 1
 
     setup_mpi_environment
 
     echo
-    echo &quot;LAMMPS EXPERIMENT DIRECTORY&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "LAMMPS EXPERIMENT DIRECTORY"
+    echo "----------------------------------------"
 
-    echo &quot;${EXPERIMENT_DIR}&quot;
+    echo "${EXPERIMENT_DIR}"
 
-    if [[ ! -d &quot;${EXPERIMENT_DIR}&quot; ]]; then
-        echo &quot;ERROR: Experiment directory does not exist:&quot;
-        echo &quot;${EXPERIMENT_DIR}&quot;
+    if [[ ! -d "${EXPERIMENT_DIR}" ]]; then
+        echo "ERROR: Experiment directory does not exist:"
+        echo "${EXPERIMENT_DIR}"
         return 1
     fi
 
-    cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+    cd "${EXPERIMENT_DIR}" || return 1
 
     echo
-    echo &quot;INPUT FILE&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "INPUT FILE"
+    echo "----------------------------------------"
 
-    if [[ ! -f &quot;in.lj.txt&quot; ]]; then
-        echo &quot;ERROR: LAMMPS input file does not exist:&quot;
-        echo &quot;${EXPERIMENT_DIR}/in.lj.txt&quot;
+    if [[ ! -f "in.lj.txt" ]]; then
+        echo "ERROR: LAMMPS input file does not exist:"
+        echo "${EXPERIMENT_DIR}/in.lj.txt"
         return 1
     fi
 
     ls -lh in.lj.txt
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;RUNNING LAMMPS&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "RUNNING LAMMPS"
+    echo "========================================"
 
-    echo &quot;MPI ranks     : 8&quot;
-    echo &quot;Input file    : in.lj.txt&quot;
+    echo "MPI ranks     : 8"
+    echo "Input file    : in.lj.txt"
 
     START_TIME=$(date +%s)
 
     mpirun \
         -np 8 \
-        &quot;${LAMMPS_EXECUTABLE}&quot; \
+        "${LAMMPS_EXECUTABLE}" \
         -in in.lj.txt
 
     MPI_RC=$?
@@ -5624,14 +5624,14 @@ lammps_test()
     WALL_TIME=$((END_TIME - START_TIME))
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;LAMMPS RUN FINISHED&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "LAMMPS RUN FINISHED"
+    echo "========================================"
 
-    echo &quot;Exit code     : ${MPI_RC}&quot;
-    echo &quot;Wall time     : ${WALL_TIME} seconds&quot;
+    echo "Exit code     : ${MPI_RC}"
+    echo "Wall time     : ${WALL_TIME} seconds"
 
-    return &quot;${MPI_RC}&quot;
+    return "${MPI_RC}"
 }
 
 @done
@@ -5641,95 +5641,95 @@ lammps_test()
 # MULTI-NODE LAMMPS
 # ============================================================
 
-@job &quot;lammps-multinode&quot; &quot;Run LAMMPS across multiple Rudra nodes using OpenMPI mpirun.&quot;
+@job "lammps-multinode" "Run LAMMPS across multiple Rudra nodes using OpenMPI mpirun."
 
 lammps_multinode()
 {
-    echo &quot;========================================&quot;
-    echo &quot;       KNIT LAMMPS - MULTI NODE&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "       KNIT LAMMPS - MULTI NODE"
+    echo "========================================"
 
     echo
-    echo &quot;SLURM ALLOCATION&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "SLURM ALLOCATION"
+    echo "----------------------------------------"
 
-    echo &quot;Job ID        : ${SLURM_JOB_ID:-not-set}&quot;
-    echo &quot;Job Name      : ${SLURM_JOB_NAME:-not-set}&quot;
-    echo &quot;Partition     : ${SLURM_JOB_PARTITION:-not-set}&quot;
-    echo &quot;Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}&quot;
-    echo &quot;NodeList      : ${SLURM_JOB_NODELIST:-not-set}&quot;
-    echo &quot;Tasks         : ${SLURM_NTASKS:-not-set}&quot;
-    echo &quot;Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}&quot;
-    echo &quot;CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}&quot;
+    echo "Job ID        : ${SLURM_JOB_ID:-not-set}"
+    echo "Job Name      : ${SLURM_JOB_NAME:-not-set}"
+    echo "Partition     : ${SLURM_JOB_PARTITION:-not-set}"
+    echo "Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}"
+    echo "NodeList      : ${SLURM_JOB_NODELIST:-not-set}"
+    echo "Tasks         : ${SLURM_NTASKS:-not-set}"
+    echo "Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}"
+    echo "CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}"
 
     echo
-    echo &quot;ALLOCATED HOSTS&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "ALLOCATED HOSTS"
+    echo "----------------------------------------"
 
-    scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+    scontrol show hostnames "${SLURM_JOB_NODELIST}"
 
     check_executable || return 1
 
     setup_mpi_environment
 
     echo
-    echo &quot;LAMMPS EXPERIMENT DIRECTORY&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "LAMMPS EXPERIMENT DIRECTORY"
+    echo "----------------------------------------"
 
-    echo &quot;${EXPERIMENT_DIR}&quot;
+    echo "${EXPERIMENT_DIR}"
 
-    cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+    cd "${EXPERIMENT_DIR}" || return 1
 
     echo
-    echo &quot;INPUT FILE&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "INPUT FILE"
+    echo "----------------------------------------"
 
-    if [[ ! -f &quot;in.lj.txt&quot; ]]; then
-        echo &quot;ERROR: LAMMPS input file does not exist:&quot;
-        echo &quot;${EXPERIMENT_DIR}/in.lj.txt&quot;
+    if [[ ! -f "in.lj.txt" ]]; then
+        echo "ERROR: LAMMPS input file does not exist:"
+        echo "${EXPERIMENT_DIR}/in.lj.txt"
         return 1
     fi
 
     ls -lh in.lj.txt
 
     echo
-    echo &quot;LAMMPS APPLICATION&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "LAMMPS APPLICATION"
+    echo "----------------------------------------"
 
-    echo &quot;Application   : LAMMPS&quot;
-    echo &quot;Executable    : ${LAMMPS_EXECUTABLE}&quot;
-    echo &quot;MPI launcher  : mpirun&quot;
-    echo &quot;MPI ranks     : ${SLURM_NTASKS}&quot;
-    echo &quot;Nodes         : ${SLURM_JOB_NUM_NODES}&quot;
-    echo &quot;Ranks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}&quot;
-    echo &quot;Input file    : in.lj.txt&quot;
-
-    echo
-    echo &quot;MPI HOST LIST&quot;
-    echo &quot;----------------------------------------&quot;
-
-    HOSTS=$(scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;)
-
-    echo &quot;${HOSTS}&quot;
+    echo "Application   : LAMMPS"
+    echo "Executable    : ${LAMMPS_EXECUTABLE}"
+    echo "MPI launcher  : mpirun"
+    echo "MPI ranks     : ${SLURM_NTASKS}"
+    echo "Nodes         : ${SLURM_JOB_NUM_NODES}"
+    echo "Ranks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}"
+    echo "Input file    : in.lj.txt"
 
     echo
-    echo &quot;MPI RANK DISTRIBUTION&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "MPI HOST LIST"
+    echo "----------------------------------------"
 
-    echo &quot;Expected:&quot;
-    echo &quot;${SLURM_NTASKS} MPI ranks&quot;
-    echo &quot;${SLURM_NTASKS_PER_NODE:-unknown} ranks per node&quot;
+    HOSTS=$(scontrol show hostnames "${SLURM_JOB_NODELIST}")
+
+    echo "${HOSTS}"
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;RUNNING MULTI-NODE LAMMPS&quot;
-    echo &quot;========================================&quot;
+    echo "MPI RANK DISTRIBUTION"
+    echo "----------------------------------------"
+
+    echo "Expected:"
+    echo "${SLURM_NTASKS} MPI ranks"
+    echo "${SLURM_NTASKS_PER_NODE:-unknown} ranks per node"
+
+    echo
+    echo "========================================"
+    echo "RUNNING MULTI-NODE LAMMPS"
+    echo "========================================"
 
     START_TIME=$(date +%s)
 
     mpirun \
-        -np &quot;${SLURM_NTASKS}&quot; \
-        &quot;${LAMMPS_EXECUTABLE}&quot; \
+        -np "${SLURM_NTASKS}" \
+        "${LAMMPS_EXECUTABLE}" \
         -in in.lj.txt
 
     MPI_RC=$?
@@ -5738,14 +5738,14 @@ lammps_multinode()
     WALL_TIME=$((END_TIME - START_TIME))
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;MULTI-NODE LAMMPS FINISHED&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "MULTI-NODE LAMMPS FINISHED"
+    echo "========================================"
 
-    echo &quot;Exit code     : ${MPI_RC}&quot;
-    echo &quot;Wall time     : ${WALL_TIME} seconds&quot;
+    echo "Exit code     : ${MPI_RC}"
+    echo "Wall time     : ${WALL_TIME} seconds"
 
-    return &quot;${MPI_RC}&quot;
+    return "${MPI_RC}"
 }
 
 @done
@@ -5755,7 +5755,7 @@ lammps_multinode()
 # KNIT CLI
 # ============================================================
 
-knit &quot;$@&quot;
+knit "$@"
 </code></pre></div>
 <h3 id="gromacs_cpu_expsh">gromacs_cpu_exp.sh<a class="headerlink" href="#gromacs_cpu_expsh" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>#!/bin/bash
@@ -5763,7 +5763,7 @@ knit &quot;$@&quot;
 source /home/apps/softwares/knit/knit.sh
 
 knit_set_program_description \
-    &quot;PARAM Rudra 20 PF GROMACS MPI experiment using Intel MPI mpirun.&quot;
+    "PARAM Rudra 20 PF GROMACS MPI experiment using Intel MPI mpirun."
 
 
 # ============================================================
@@ -5778,13 +5778,13 @@ knit_set_program_description \
 #
 # Therefore use an absolute path for the application directory.
 
-EXPERIMENT_DIR=&quot;/home/apps/knit/water-cut1.0_GMX50_bare/3072&quot;
+EXPERIMENT_DIR="/home/apps/knit/water-cut1.0_GMX50_bare/3072"
 
 # Load GROMACS environment
-source &quot;/home/apps/knit/loadGromacs.sh&quot;
+source "/home/apps/knit/loadGromacs.sh"
 
 # GROMACS MPI executable
-GMX_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.1-pvlg3o7p2vjfv6v6rfwnk6pvbsnsr2n4/bin/gmx_mpi&quot;
+GMX_EXECUTABLE="/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.1-pvlg3o7p2vjfv6v6rfwnk6pvbsnsr2n4/bin/gmx_mpi"
 
 
 # ============================================================
@@ -5794,29 +5794,29 @@ GMX_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.1
 setup_mpi_environment()
 {
     echo
-    echo &quot;MPI ENVIRONMENT&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "MPI ENVIRONMENT"
+    echo "----------------------------------------"
 
-    echo &quot;MPI launcher:&quot;
+    echo "MPI launcher:"
     which mpirun || true
 
     echo
-    echo &quot;MPI version:&quot;
+    echo "MPI version:"
     mpirun --version 2&gt;&amp;1 | head -n 5 || true
 
     echo
-    echo &quot;Intel MPI bootstrap:&quot;
+    echo "Intel MPI bootstrap:"
     export I_MPI_HYDRA_BOOTSTRAP=slurm
-    echo &quot;I_MPI_HYDRA_BOOTSTRAP=${I_MPI_HYDRA_BOOTSTRAP}&quot;
+    echo "I_MPI_HYDRA_BOOTSTRAP=${I_MPI_HYDRA_BOOTSTRAP}"
 
     echo
-    echo &quot;Intel MPI fabric:&quot;
+    echo "Intel MPI fabric:"
     export I_MPI_FABRICS=shm:ofi
-    echo &quot;I_MPI_FABRICS=${I_MPI_FABRICS}&quot;
+    echo "I_MPI_FABRICS=${I_MPI_FABRICS}"
 
     echo
-    echo &quot;GROMACS:&quot;
-    &quot;${GMX_EXECUTABLE}&quot; --version
+    echo "GROMACS:"
+    "${GMX_EXECUTABLE}" --version
 }
 
 
@@ -5827,30 +5827,30 @@ setup_mpi_environment()
 check_executable()
 {
     echo
-    echo &quot;EXECUTABLE CHECK&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "EXECUTABLE CHECK"
+    echo "----------------------------------------"
 
-    echo &quot;GROMACS executable:&quot;
-    echo &quot;${GMX_EXECUTABLE}&quot;
+    echo "GROMACS executable:"
+    echo "${GMX_EXECUTABLE}"
 
-    if [[ ! -f &quot;${GMX_EXECUTABLE}&quot; ]]; then
+    if [[ ! -f "${GMX_EXECUTABLE}" ]]; then
         echo
-        echo &quot;ERROR: GROMACS executable does not exist:&quot;
-        echo &quot;${GMX_EXECUTABLE}&quot;
+        echo "ERROR: GROMACS executable does not exist:"
+        echo "${GMX_EXECUTABLE}"
         return 1
     fi
 
-    if [[ ! -x &quot;${GMX_EXECUTABLE}&quot; ]]; then
+    if [[ ! -x "${GMX_EXECUTABLE}" ]]; then
         echo
-        echo &quot;ERROR: GROMACS executable is not executable:&quot;
-        echo &quot;${GMX_EXECUTABLE}&quot;
+        echo "ERROR: GROMACS executable is not executable:"
+        echo "${GMX_EXECUTABLE}"
         return 1
     fi
 
-    ls -lh &quot;${GMX_EXECUTABLE}&quot;
+    ls -lh "${GMX_EXECUTABLE}"
 
     echo
-    file &quot;${GMX_EXECUTABLE}&quot;
+    file "${GMX_EXECUTABLE}"
 
     return 0
 }
@@ -5860,63 +5860,63 @@ check_executable()
 # SINGLE NODE GROMACS
 # ============================================================
 
-@job &quot;gromacs-test&quot; &quot;Run GROMACS PME benchmark on one Rudra node.&quot;
+@job "gromacs-test" "Run GROMACS PME benchmark on one Rudra node."
 
 gromacs_test()
 {
-    echo &quot;========================================&quot;
-    echo &quot;       KNIT GROMACS - SINGLE NODE&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "       KNIT GROMACS - SINGLE NODE"
+    echo "========================================"
 
     echo
-    echo &quot;SLURM ALLOCATION&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "SLURM ALLOCATION"
+    echo "----------------------------------------"
 
-    echo &quot;Job ID        : ${SLURM_JOB_ID:-not-set}&quot;
-    echo &quot;Job Name      : ${SLURM_JOB_NAME:-not-set}&quot;
-    echo &quot;Partition     : ${SLURM_JOB_PARTITION:-not-set}&quot;
-    echo &quot;Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}&quot;
-    echo &quot;NodeList      : ${SLURM_JOB_NODELIST:-not-set}&quot;
-    echo &quot;Tasks         : ${SLURM_NTASKS:-not-set}&quot;
-    echo &quot;Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}&quot;
-    echo &quot;CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}&quot;
+    echo "Job ID        : ${SLURM_JOB_ID:-not-set}"
+    echo "Job Name      : ${SLURM_JOB_NAME:-not-set}"
+    echo "Partition     : ${SLURM_JOB_PARTITION:-not-set}"
+    echo "Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}"
+    echo "NodeList      : ${SLURM_JOB_NODELIST:-not-set}"
+    echo "Tasks         : ${SLURM_NTASKS:-not-set}"
+    echo "Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}"
+    echo "CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}"
 
     echo
-    echo &quot;ALLOCATED HOSTS&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "ALLOCATED HOSTS"
+    echo "----------------------------------------"
 
-    scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+    scontrol show hostnames "${SLURM_JOB_NODELIST}"
 
     check_executable || return 1
 
     setup_mpi_environment
 
     echo
-    echo &quot;GROMACS EXPERIMENT DIRECTORY&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "GROMACS EXPERIMENT DIRECTORY"
+    echo "----------------------------------------"
 
-    echo &quot;${EXPERIMENT_DIR}&quot;
+    echo "${EXPERIMENT_DIR}"
 
-    if [[ ! -d &quot;${EXPERIMENT_DIR}&quot; ]]; then
-        echo &quot;ERROR: Experiment directory does not exist:&quot;
-        echo &quot;${EXPERIMENT_DIR}&quot;
+    if [[ ! -d "${EXPERIMENT_DIR}" ]]; then
+        echo "ERROR: Experiment directory does not exist:"
+        echo "${EXPERIMENT_DIR}"
         return 1
     fi
 
-    cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+    cd "${EXPERIMENT_DIR}" || return 1
 
     echo
-    echo &quot;INPUT FILES&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "INPUT FILES"
+    echo "----------------------------------------"
 
     ls -lh pme.mdp conf.gro topol.top
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;GENERATING GROMACS INPUT&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "GENERATING GROMACS INPUT"
+    echo "========================================"
 
-    &quot;${GMX_EXECUTABLE}&quot; grompp \
+    "${GMX_EXECUTABLE}" grompp \
         -f pme.mdp \
         -c conf.gro \
         -p topol.top \
@@ -5926,20 +5926,20 @@ gromacs_test()
 
     if [[ ${GROMPP_RC} -ne 0 ]]; then
         echo
-        echo &quot;ERROR: grompp failed.&quot;
+        echo "ERROR: grompp failed."
         return ${GROMPP_RC}
     fi
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;RUNNING GROMACS&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "RUNNING GROMACS"
+    echo "========================================"
 
     START_TIME=$(date +%s)
 
     mpirun \
         -np 48 \
-        &quot;${GMX_EXECUTABLE}&quot; \
+        "${GMX_EXECUTABLE}" \
         mdrun \
         -nsteps 5000 \
         -s water_pme.tpr
@@ -5950,14 +5950,14 @@ gromacs_test()
     WALL_TIME=$((END_TIME - START_TIME))
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;GROMACS RUN FINISHED&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "GROMACS RUN FINISHED"
+    echo "========================================"
 
-    echo &quot;Exit code     : ${MPI_RC}&quot;
-    echo &quot;Wall time     : ${WALL_TIME} seconds&quot;
+    echo "Exit code     : ${MPI_RC}"
+    echo "Wall time     : ${WALL_TIME} seconds"
 
-    return &quot;${MPI_RC}&quot;
+    return "${MPI_RC}"
 }
 
 @done
@@ -5967,57 +5967,57 @@ gromacs_test()
 # MULTI-NODE GROMACS
 # ============================================================
 
-@job &quot;gromacs-multinode&quot; &quot;Run GROMACS PME benchmark across multiple Rudra nodes.&quot;
+@job "gromacs-multinode" "Run GROMACS PME benchmark across multiple Rudra nodes."
 
 gromacs_multinode()
 {
-    echo &quot;========================================&quot;
-    echo &quot;       KNIT GROMACS - MULTI NODE&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "       KNIT GROMACS - MULTI NODE"
+    echo "========================================"
 
     echo
-    echo &quot;SLURM ALLOCATION&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "SLURM ALLOCATION"
+    echo "----------------------------------------"
 
-    echo &quot;Job ID        : ${SLURM_JOB_ID:-not-set}&quot;
-    echo &quot;Job Name      : ${SLURM_JOB_NAME:-not-set}&quot;
-    echo &quot;Partition     : ${SLURM_JOB_PARTITION:-not-set}&quot;
-    echo &quot;Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}&quot;
-    echo &quot;NodeList      : ${SLURM_JOB_NODELIST:-not-set}&quot;
-    echo &quot;Tasks         : ${SLURM_NTASKS:-not-set}&quot;
-    echo &quot;Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}&quot;
-    echo &quot;CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}&quot;
+    echo "Job ID        : ${SLURM_JOB_ID:-not-set}"
+    echo "Job Name      : ${SLURM_JOB_NAME:-not-set}"
+    echo "Partition     : ${SLURM_JOB_PARTITION:-not-set}"
+    echo "Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}"
+    echo "NodeList      : ${SLURM_JOB_NODELIST:-not-set}"
+    echo "Tasks         : ${SLURM_NTASKS:-not-set}"
+    echo "Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}"
+    echo "CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}"
 
     echo
-    echo &quot;ALLOCATED HOSTS&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "ALLOCATED HOSTS"
+    echo "----------------------------------------"
 
-    scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+    scontrol show hostnames "${SLURM_JOB_NODELIST}"
 
     check_executable || return 1
 
     setup_mpi_environment
 
     echo
-    echo &quot;GROMACS EXPERIMENT DIRECTORY&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "GROMACS EXPERIMENT DIRECTORY"
+    echo "----------------------------------------"
 
-    echo &quot;${EXPERIMENT_DIR}&quot;
+    echo "${EXPERIMENT_DIR}"
 
-    cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+    cd "${EXPERIMENT_DIR}" || return 1
 
     echo
-    echo &quot;INPUT FILES&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "INPUT FILES"
+    echo "----------------------------------------"
 
     ls -lh pme.mdp conf.gro topol.top
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;GENERATING GROMACS INPUT&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "GENERATING GROMACS INPUT"
+    echo "========================================"
 
-    &quot;${GMX_EXECUTABLE}&quot; grompp \
+    "${GMX_EXECUTABLE}" grompp \
         -f pme.mdp \
         -c conf.gro \
         -p topol.top \
@@ -6027,24 +6027,24 @@ gromacs_multinode()
 
     if [[ ${GROMPP_RC} -ne 0 ]]; then
         echo
-        echo &quot;ERROR: grompp failed.&quot;
+        echo "ERROR: grompp failed."
         return ${GROMPP_RC}
     fi
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;RUNNING MULTI-NODE GROMACS&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "RUNNING MULTI-NODE GROMACS"
+    echo "========================================"
 
-    echo &quot;MPI ranks     : ${SLURM_NTASKS}&quot;
-    echo &quot;Nodes         : ${SLURM_JOB_NUM_NODES}&quot;
-    echo &quot;Ranks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}&quot;
+    echo "MPI ranks     : ${SLURM_NTASKS}"
+    echo "Nodes         : ${SLURM_JOB_NUM_NODES}"
+    echo "Ranks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}"
 
     START_TIME=$(date +%s)
 
     mpirun \
-        -np &quot;${SLURM_NTASKS}&quot; \
-        &quot;${GMX_EXECUTABLE}&quot; \
+        -np "${SLURM_NTASKS}" \
+        "${GMX_EXECUTABLE}" \
         mdrun \
         -nsteps 5000 \
         -s water_pme.tpr
@@ -6055,14 +6055,14 @@ gromacs_multinode()
     WALL_TIME=$((END_TIME - START_TIME))
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;MULTI-NODE GROMACS FINISHED&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "MULTI-NODE GROMACS FINISHED"
+    echo "========================================"
 
-    echo &quot;Exit code     : ${MPI_RC}&quot;
-    echo &quot;Wall time     : ${WALL_TIME} seconds&quot;
+    echo "Exit code     : ${MPI_RC}"
+    echo "Wall time     : ${WALL_TIME} seconds"
 
-    return &quot;${MPI_RC}&quot;
+    return "${MPI_RC}"
 }
 
 @done
@@ -6072,7 +6072,7 @@ gromacs_multinode()
 # KNIT CLI
 # ============================================================
 
-knit &quot;$@&quot;
+knit "$@"
 </code></pre></div>
 <h3 id="gromacs_gpu_expsh">gromacs_gpu_exp.sh<a class="headerlink" href="#gromacs_gpu_expsh" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>#!/bin/bash
@@ -6080,7 +6080,7 @@ knit &quot;$@&quot;
 source /home/apps/softwares/knit/knit.sh
 
 knit_set_program_description \
-    &quot;PARAM Rudra 20 PF GROMACS MPI experiment using Intel MPI mpirun.&quot;
+    "PARAM Rudra 20 PF GROMACS MPI experiment using Intel MPI mpirun."
 
 
 # ============================================================
@@ -6095,13 +6095,13 @@ knit_set_program_description \
 #
 # Therefore use an absolute path for the application directory.
 
-EXPERIMENT_DIR=&quot;/home/apps/knit/water-cut1.0_GMX50_bare/3072&quot;
+EXPERIMENT_DIR="/home/apps/knit/water-cut1.0_GMX50_bare/3072"
 
 # Load GROMACS environment
-source &quot;/home/apps/knit/loadGromacs.gpu&quot;
+source "/home/apps/knit/loadGromacs.gpu"
 
 # GROMACS MPI executable
-GMX_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.3-hky3o5332ominj4ce4b6p2epw3cbw6jw/bin/gmx_mpi&quot;
+GMX_EXECUTABLE="/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.3-hky3o5332ominj4ce4b6p2epw3cbw6jw/bin/gmx_mpi"
 
 
 # ============================================================
@@ -6111,29 +6111,29 @@ GMX_EXECUTABLE=&quot;/home/apps/spack/opt/spack/linux-cascadelake/gromacs-2026.3
 setup_mpi_environment()
 {
     echo
-    echo &quot;MPI ENVIRONMENT&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "MPI ENVIRONMENT"
+    echo "----------------------------------------"
 
-    echo &quot;MPI launcher:&quot;
+    echo "MPI launcher:"
     which mpirun || true
 
     echo
-    echo &quot;MPI version:&quot;
+    echo "MPI version:"
     mpirun --version 2&gt;&amp;1 | head -n 5 || true
 
     echo
-    echo &quot;Intel MPI bootstrap:&quot;
+    echo "Intel MPI bootstrap:"
     export I_MPI_HYDRA_BOOTSTRAP=slurm
-    echo &quot;I_MPI_HYDRA_BOOTSTRAP=${I_MPI_HYDRA_BOOTSTRAP}&quot;
+    echo "I_MPI_HYDRA_BOOTSTRAP=${I_MPI_HYDRA_BOOTSTRAP}"
 
     echo
-    echo &quot;Intel MPI fabric:&quot;
+    echo "Intel MPI fabric:"
     export I_MPI_FABRICS=shm:ofi
-    echo &quot;I_MPI_FABRICS=${I_MPI_FABRICS}&quot;
+    echo "I_MPI_FABRICS=${I_MPI_FABRICS}"
 
     echo
-    echo &quot;GROMACS:&quot;
-    &quot;${GMX_EXECUTABLE}&quot; --version
+    echo "GROMACS:"
+    "${GMX_EXECUTABLE}" --version
 }
 
 
@@ -6144,30 +6144,30 @@ setup_mpi_environment()
 check_executable()
 {
     echo
-    echo &quot;EXECUTABLE CHECK&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "EXECUTABLE CHECK"
+    echo "----------------------------------------"
 
-    echo &quot;GROMACS executable:&quot;
-    echo &quot;${GMX_EXECUTABLE}&quot;
+    echo "GROMACS executable:"
+    echo "${GMX_EXECUTABLE}"
 
-    if [[ ! -f &quot;${GMX_EXECUTABLE}&quot; ]]; then
+    if [[ ! -f "${GMX_EXECUTABLE}" ]]; then
         echo
-        echo &quot;ERROR: GROMACS executable does not exist:&quot;
-        echo &quot;${GMX_EXECUTABLE}&quot;
+        echo "ERROR: GROMACS executable does not exist:"
+        echo "${GMX_EXECUTABLE}"
         return 1
     fi
 
-    if [[ ! -x &quot;${GMX_EXECUTABLE}&quot; ]]; then
+    if [[ ! -x "${GMX_EXECUTABLE}" ]]; then
         echo
-        echo &quot;ERROR: GROMACS executable is not executable:&quot;
-        echo &quot;${GMX_EXECUTABLE}&quot;
+        echo "ERROR: GROMACS executable is not executable:"
+        echo "${GMX_EXECUTABLE}"
         return 1
     fi
 
-    ls -lh &quot;${GMX_EXECUTABLE}&quot;
+    ls -lh "${GMX_EXECUTABLE}"
 
     echo
-    file &quot;${GMX_EXECUTABLE}&quot;
+    file "${GMX_EXECUTABLE}"
 
     return 0
 }
@@ -6177,63 +6177,63 @@ check_executable()
 # SINGLE NODE GROMACS
 # ============================================================
 
-@job &quot;gromacs-test&quot; &quot;Run GROMACS PME benchmark on one Rudra node.&quot;
+@job "gromacs-test" "Run GROMACS PME benchmark on one Rudra node."
 
 gromacs_test()
 {
-    echo &quot;========================================&quot;
-    echo &quot;       KNIT GROMACS - SINGLE NODE&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "       KNIT GROMACS - SINGLE NODE"
+    echo "========================================"
 
     echo
-    echo &quot;SLURM ALLOCATION&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "SLURM ALLOCATION"
+    echo "----------------------------------------"
 
-    echo &quot;Job ID        : ${SLURM_JOB_ID:-not-set}&quot;
-    echo &quot;Job Name      : ${SLURM_JOB_NAME:-not-set}&quot;
-    echo &quot;Partition     : ${SLURM_JOB_PARTITION:-not-set}&quot;
-    echo &quot;Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}&quot;
-    echo &quot;NodeList      : ${SLURM_JOB_NODELIST:-not-set}&quot;
-    echo &quot;Tasks         : ${SLURM_NTASKS:-not-set}&quot;
-    echo &quot;Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}&quot;
-    echo &quot;CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}&quot;
+    echo "Job ID        : ${SLURM_JOB_ID:-not-set}"
+    echo "Job Name      : ${SLURM_JOB_NAME:-not-set}"
+    echo "Partition     : ${SLURM_JOB_PARTITION:-not-set}"
+    echo "Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}"
+    echo "NodeList      : ${SLURM_JOB_NODELIST:-not-set}"
+    echo "Tasks         : ${SLURM_NTASKS:-not-set}"
+    echo "Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}"
+    echo "CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}"
 
     echo
-    echo &quot;ALLOCATED HOSTS&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "ALLOCATED HOSTS"
+    echo "----------------------------------------"
 
-    scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+    scontrol show hostnames "${SLURM_JOB_NODELIST}"
 
     check_executable || return 1
 
     setup_mpi_environment
 
     echo
-    echo &quot;GROMACS EXPERIMENT DIRECTORY&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "GROMACS EXPERIMENT DIRECTORY"
+    echo "----------------------------------------"
 
-    echo &quot;${EXPERIMENT_DIR}&quot;
+    echo "${EXPERIMENT_DIR}"
 
-    if [[ ! -d &quot;${EXPERIMENT_DIR}&quot; ]]; then
-        echo &quot;ERROR: Experiment directory does not exist:&quot;
-        echo &quot;${EXPERIMENT_DIR}&quot;
+    if [[ ! -d "${EXPERIMENT_DIR}" ]]; then
+        echo "ERROR: Experiment directory does not exist:"
+        echo "${EXPERIMENT_DIR}"
         return 1
     fi
 
-    cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+    cd "${EXPERIMENT_DIR}" || return 1
 
     echo
-    echo &quot;INPUT FILES&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "INPUT FILES"
+    echo "----------------------------------------"
 
     ls -lh pme.mdp conf.gro topol.top
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;GENERATING GROMACS INPUT&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "GENERATING GROMACS INPUT"
+    echo "========================================"
 
-    &quot;${GMX_EXECUTABLE}&quot; grompp \
+    "${GMX_EXECUTABLE}" grompp \
         -f pme.mdp \
         -c conf.gro \
         -p topol.top \
@@ -6243,19 +6243,19 @@ gromacs_test()
 
     if [[ ${GROMPP_RC} -ne 0 ]]; then
         echo
-        echo &quot;ERROR: grompp failed.&quot;
+        echo "ERROR: grompp failed."
         return ${GROMPP_RC}
     fi
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;RUNNING GROMACS&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "RUNNING GROMACS"
+    echo "========================================"
 
     START_TIME=$(date +%s)
 
     mpirun -np 4 \
-        &quot;${GMX_EXECUTABLE}&quot; \
+        "${GMX_EXECUTABLE}" \
         mdrun \
         -s water_pme.tpr \
         -nb gpu \
@@ -6267,14 +6267,14 @@ gromacs_test()
     WALL_TIME=$((END_TIME - START_TIME))
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;GROMACS RUN FINISHED&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "GROMACS RUN FINISHED"
+    echo "========================================"
 
-    echo &quot;Exit code     : ${MPI_RC}&quot;
-    echo &quot;Wall time     : ${WALL_TIME} seconds&quot;
+    echo "Exit code     : ${MPI_RC}"
+    echo "Wall time     : ${WALL_TIME} seconds"
 
-    return &quot;${MPI_RC}&quot;
+    return "${MPI_RC}"
 }
 
 @done
@@ -6284,57 +6284,57 @@ gromacs_test()
 # MULTI-NODE GROMACS
 # ============================================================
 
-@job &quot;gromacs-multinode&quot; &quot;Run GROMACS PME benchmark across multiple Rudra nodes.&quot;
+@job "gromacs-multinode" "Run GROMACS PME benchmark across multiple Rudra nodes."
 
 gromacs_multinode()
 {
-    echo &quot;========================================&quot;
-    echo &quot;       KNIT GROMACS - MULTI NODE&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "       KNIT GROMACS - MULTI NODE"
+    echo "========================================"
 
     echo
-    echo &quot;SLURM ALLOCATION&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "SLURM ALLOCATION"
+    echo "----------------------------------------"
 
-    echo &quot;Job ID        : ${SLURM_JOB_ID:-not-set}&quot;
-    echo &quot;Job Name      : ${SLURM_JOB_NAME:-not-set}&quot;
-    echo &quot;Partition     : ${SLURM_JOB_PARTITION:-not-set}&quot;
-    echo &quot;Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}&quot;
-    echo &quot;NodeList      : ${SLURM_JOB_NODELIST:-not-set}&quot;
-    echo &quot;Tasks         : ${SLURM_NTASKS:-not-set}&quot;
-    echo &quot;Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}&quot;
-    echo &quot;CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}&quot;
+    echo "Job ID        : ${SLURM_JOB_ID:-not-set}"
+    echo "Job Name      : ${SLURM_JOB_NAME:-not-set}"
+    echo "Partition     : ${SLURM_JOB_PARTITION:-not-set}"
+    echo "Nodes         : ${SLURM_JOB_NUM_NODES:-not-set}"
+    echo "NodeList      : ${SLURM_JOB_NODELIST:-not-set}"
+    echo "Tasks         : ${SLURM_NTASKS:-not-set}"
+    echo "Tasks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}"
+    echo "CPUs/node     : ${SLURM_CPUS_ON_NODE:-not-set}"
 
     echo
-    echo &quot;ALLOCATED HOSTS&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "ALLOCATED HOSTS"
+    echo "----------------------------------------"
 
-    scontrol show hostnames &quot;${SLURM_JOB_NODELIST}&quot;
+    scontrol show hostnames "${SLURM_JOB_NODELIST}"
 
     check_executable || return 1
 
     setup_mpi_environment
 
     echo
-    echo &quot;GROMACS EXPERIMENT DIRECTORY&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "GROMACS EXPERIMENT DIRECTORY"
+    echo "----------------------------------------"
 
-    echo &quot;${EXPERIMENT_DIR}&quot;
+    echo "${EXPERIMENT_DIR}"
 
-    cd &quot;${EXPERIMENT_DIR}&quot; || return 1
+    cd "${EXPERIMENT_DIR}" || return 1
 
     echo
-    echo &quot;INPUT FILES&quot;
-    echo &quot;----------------------------------------&quot;
+    echo "INPUT FILES"
+    echo "----------------------------------------"
 
     ls -lh pme.mdp conf.gro topol.top
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;GENERATING GROMACS INPUT&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "GENERATING GROMACS INPUT"
+    echo "========================================"
 
-    &quot;${GMX_EXECUTABLE}&quot; grompp \
+    "${GMX_EXECUTABLE}" grompp \
         -f pme.mdp \
         -c conf.gro \
         -p topol.top \
@@ -6344,23 +6344,23 @@ gromacs_multinode()
 
     if [[ ${GROMPP_RC} -ne 0 ]]; then
         echo
-        echo &quot;ERROR: grompp failed.&quot;
+        echo "ERROR: grompp failed."
         return ${GROMPP_RC}
     fi
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;RUNNING MULTI-NODE GROMACS&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "RUNNING MULTI-NODE GROMACS"
+    echo "========================================"
 
-    echo &quot;MPI ranks     : ${SLURM_NTASKS}&quot;
-    echo &quot;Nodes         : ${SLURM_JOB_NUM_NODES}&quot;
-    echo &quot;Ranks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}&quot;
+    echo "MPI ranks     : ${SLURM_NTASKS}"
+    echo "Nodes         : ${SLURM_JOB_NUM_NODES}"
+    echo "Ranks/node    : ${SLURM_NTASKS_PER_NODE:-not-set}"
 
     START_TIME=$(date +%s)
 
     srun \
-        &quot;${GMX_EXECUTABLE}&quot; \
+        "${GMX_EXECUTABLE}" \
         mdrun \
         -s water_pme.tpr \
         -nb gpu \
@@ -6372,14 +6372,14 @@ gromacs_multinode()
     WALL_TIME=$((END_TIME - START_TIME))
 
     echo
-    echo &quot;========================================&quot;
-    echo &quot;MULTI-NODE GROMACS FINISHED&quot;
-    echo &quot;========================================&quot;
+    echo "========================================"
+    echo "MULTI-NODE GROMACS FINISHED"
+    echo "========================================"
 
-    echo &quot;Exit code     : ${MPI_RC}&quot;
-    echo &quot;Wall time     : ${WALL_TIME} seconds&quot;
+    echo "Exit code     : ${MPI_RC}"
+    echo "Wall time     : ${WALL_TIME} seconds"
 
-    return &quot;${MPI_RC}&quot;
+    return "${MPI_RC}"
 }
 
 @done
@@ -6389,7 +6389,7 @@ gromacs_multinode()
 # KNIT CLI
 # ============================================================
 
-knit &quot;$@&quot;
+knit "$@"
 </code></pre></div>
 
 

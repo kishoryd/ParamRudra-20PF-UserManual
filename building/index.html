@@ -3044,7 +3044,7 @@ CPUs. Recommended optimization flags:
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>mpiicx<span class="w">  </span>-O3<span class="w"> </span>-xHost<span class="w"> </span>prog.c<span class="w">   </span>-o<span class="w"> </span>app_mpi<span class="w">       </span><span class="c1"># Intel MPI + Intel compiler</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># or: mpicc -O3 prog.c -o app_mpi            # Intel MPI + GNU</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Launch through SLURM (preferred), or Intel&#39;s launcher:</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Launch through SLURM (preferred), or Intel's launcher:</span>
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>srun<span class="w"> </span>--mpi<span class="o">=</span>auto<span class="w"> </span>-n<span class="w"> </span><span class="nv">$SLURM_NTASKS</span><span class="w"> </span>./app_mpi
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># mpirun -n &lt;num_procs&gt; ./app_mpi</span>
 </code></pre></div>
@@ -3072,7 +3072,7 @@ CPUs. Recommended optimization flags:
 <p>CUDA + OpenMP, linking cuBLAS:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>spack<span class="w"> </span>load<span class="w"> </span>gcc@13.4.0<span class="w"> </span>/azyvhui
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>spack<span class="w"> </span>load<span class="w"> </span>cuda<span class="w"> </span>/jlytfxg<span class="w"> </span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>nvcc<span class="w"> </span>-arch<span class="o">=</span>sm_80<span class="w"> </span>-Xcompiler<span class="w"> </span><span class="s2">&quot;-fopenmp&quot;</span><span class="w"> </span>-lgomp<span class="w"> </span>mm_blas_omp.cu<span class="w"> </span>-lcublas<span class="w"> </span>-o<span class="w"> </span>app
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>nvcc<span class="w"> </span>-arch<span class="o">=</span>sm_80<span class="w"> </span>-Xcompiler<span class="w"> </span><span class="s2">"-fopenmp"</span><span class="w"> </span>-lgomp<span class="w"> </span>mm_blas_omp.cu<span class="w"> </span>-lcublas<span class="w"> </span>-o<span class="w"> </span>app
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title"><code>-arch</code> must match the GPU and CUDA/GCC versions</p>
