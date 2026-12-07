@@ -73,9 +73,7 @@ Your Email and Client (name) fields are pre-filled automatically from your logge
 - Description box — explain the issue in detail: what you were trying to do, what happened instead, and any error messages you saw.
 - Attachments (optional) — drag and drop files, or use “choose them”, to attach screenshots, logs, or scripts that help explain the issue.
 
-![help](assets/img/help5.png){loading=lazy}
 
-**Figure 5: Completing the Issue Summary and Description before submitting a ticket.**
 
 !!! Tip
     Include exact error messages, job IDs, and the date/time the issue occurred — this is the single biggest factor in getting a fast, accurate resolution.

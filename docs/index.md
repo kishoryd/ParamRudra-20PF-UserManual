@@ -8,8 +8,7 @@ HPC system operated under the **National Supercomputing Mission (NSM)** by
 running large-scale CPU, high-memory and GPU jobs through the SLURM batch
 system.
 
-[:material-file-pdf-box: Download the full manual (PDF)](assets/PARAM-Rudra-20PF-User-Manual.pdf){ .md-button .md-button--primary }
-[:material-server-network: System architecture](configuration.md#architecture-diagram){ .md-button }
+[:material-server-network: System architecture](configuration.md#architecture-diagram){ .md-button .md-button--primary }
 
 *PARAM Rudra is implemented by C-DAC under the National Supercomputing Mission,
 supported by MeitY and DST, Government of India.*{ .cobrand-caption }
