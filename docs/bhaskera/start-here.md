@@ -54,7 +54,7 @@ $ cd /scratch/<project>/<username>/bhaskera-runs
 Everything below is run from this folder. Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one); `export SLURM_ACCOUNT=<account>` chooses another. Use a folder on `/scratch`: checkpoints can be large, and home folders fill up quickly.
 
 !!! tip "Already on PARAM Rudra: models and data are waiting"
-    The administrators keep ready-to-use models in `/home/apps/bhaskera/models` (Qwen3-14B, Qwen3-30B-A3B, Qwen2.5-72B-Instruct, Param2-17B-A2.4B-Thinking, and the multimodal Qwen3-VL-2B, Qwen3-VL-8B and Qwen2.5-Omni-3B) and tokenised data in `/home/apps/bhaskera/data` (`nemotron-chat_<model>_seq4096_train` and `_val` for Qwen3-14B, Param-1-2.9B and Param2-17B, with a `README.txt`, and small picture, video and audio samples in `samples/`). The dashboard's **Registry** menu downloads more from Hugging Face. You can point a recipe straight at them.
+    The administrators keep ready-to-use models in `/home/apps/bhaskera/models/text` (Qwen3-14B, Qwen3-30B-A3B, Qwen2.5-72B-Instruct, Param2-17B-A2.4B-Thinking, with the multimodal Qwen3-VL-2B, Qwen3-VL-8B and Qwen2.5-Omni-3B in `/home/apps/bhaskera/models/multimodal`) and tokenised data in `/home/apps/bhaskera/data/text` (`nemotron-chat_<model>_seq4096_train` and `_val` for Qwen3-14B, Param-1-2.9B and Param2-17B, with a `README.txt`; the multimodal data and the small picture, video and audio samples are in `/home/apps/bhaskera/data/multimodal`). The dashboard's **Registry** menu downloads more from Hugging Face. You can point a recipe straight at them.
 
 ## Case 1: I have no model and no dataset
 
@@ -70,10 +70,10 @@ $ cp recipes/qwen3-14b-qlora.yaml recipes/my-first-run.yaml
 
 ```yaml
 model:
-  name: /home/apps/bhaskera/models/Qwen3-14B                                       # the shared model
+  name: /home/apps/bhaskera/models/text/Qwen3-14B                                       # the shared model
 data:
-  tokenized_path: /home/apps/bhaskera/data/nemotron-chat_qwen3-14b_seq4096_train   # the shared, already tokenised data
-  val_tokenized_path: /home/apps/bhaskera/data/nemotron-chat_qwen3-14b_seq4096_val
+  tokenized_path: /home/apps/bhaskera/data/text/nemotron-chat_qwen3-14b_seq4096_train   # the shared, already tokenised data
+  val_tokenized_path: /home/apps/bhaskera/data/text/nemotron-chat_qwen3-14b_seq4096_val
 checkpoint:
   save_dir: /scratch/<project>/<username>/bhaskera-runs/checkpoints/my-first-run   # your own folder
 logging:
@@ -85,7 +85,7 @@ Check it first. This runs every check and submits nothing:
 ```bash
 $ DRY_RUN=1 ./submit.sh recipes/my-first-run.yaml 1 1
 == preflight (login node, a few seconds) ==
-[PASS] model weights              8 safetensors file(s) in /home/apps/bhaskera/models/Qwen3-14B
+[PASS] model weights              8 safetensors file(s) in /home/apps/bhaskera/models/text/Qwen3-14B
 [PASS] tokenizer                  Qwen2TokenizerFast, vocab 151669
 ...
 [PASS] est. per-GPU @ 2 GPUs      17.6 GiB of 80.0 GiB
@@ -259,7 +259,7 @@ done: the datasets are in the Hugging Face cache
 **2. Run the benchmark** on a GPU node:
 
 ```bash
-$ ./submit.sh eval --model /home/apps/bhaskera/models/Qwen3-14B --tasks arc_easy,hellaswag --limit 200 --out qwen3-14b.json
+$ ./submit.sh eval --model /home/apps/bhaskera/models/text/Qwen3-14B --tasks arc_easy,hellaswag --limit 200 --out qwen3-14b.json
 submitted job <id>: evaluation, gpu-debug, 1 h
 $ tail -f logs/bhaskera-eval_<id>.out
 ```
@@ -276,7 +276,7 @@ saved .../case3_arc.json
 **3. Compare models.** Run it again for another model with another `--out`, then read both:
 
 ```bash
-$ ./submit.sh eval --model /home/apps/bhaskera/models/Param-1-7B --tasks arc_easy,hellaswag --limit 200 --out param-1-7b.json
+$ ./submit.sh eval --model /home/apps/bhaskera/models/text/Param-1-7B --tasks arc_easy,hellaswag --limit 200 --out param-1-7b.json
 $ python -m bhaskera.launcher.evaluate show qwen3-14b.json
 $ python -m bhaskera.launcher.evaluate show param-1-7b.json
 ```

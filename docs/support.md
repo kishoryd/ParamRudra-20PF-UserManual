@@ -158,7 +158,7 @@ When once you have completed your research work and you no longer need to use PA
 ??? question "`sbatch` rejects my job about the account."
     Every job needs a valid `#SBATCH -A <account>`. List yours with
     `sacctmgr show assoc user=$USER format=account,partition -p`. See
-    [Your account](batch.md#your-account--a-is-mandatory).
+    [Your account](batch.md#your-account-a-is-mandatory).
   
 
 ??? question "How do I know how many cores / how much memory a node has?"
@@ -178,7 +178,7 @@ When once you have completed your research work and you no longer need to use PA
 
 ??? question "`scp` fails but `ssh` works (or vice-versa)."
     Port flags differ: `ssh`/`rsync -e ssh` use lowercase `-p 4422`; `scp`/`sftp`
-    use uppercase `-P 4422`. See [Getting Access](access.md#copying-files-in-and-out).
+    use uppercase `-P 4422`. See [Data Management](data.md).
 
 ??? question "My CUDA program says 'no kernel image is available for execution'."
     The binary was built for a different GPU architecture than the one it ran on.
