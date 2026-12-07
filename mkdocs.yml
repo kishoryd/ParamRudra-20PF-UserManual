@@ -23,6 +23,7 @@ theme:
     - navigation.instant
     - navigation.tracking
     - navigation.tabs
+    - navigation.indexes
     - navigation.top
     - navigation.footer
     - toc.follow
@@ -125,7 +126,7 @@ nav:
       - Machine Learning / DL: machine-learning.md
       - GPU Containers: enroot.md
       - ExaAI:
-          - Overview: bhaskera/index.md
+          - bhaskera/index.md
           - Why ExaAI: bhaskera/why.md
           - Start Here (First Run): bhaskera/start-here.md
           - Command Reference: bhaskera/cli.md
