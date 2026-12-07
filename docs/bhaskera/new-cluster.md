@@ -21,7 +21,7 @@ The other pages of this guide describe PARAM Rudra, where ExaAI has been built a
 | A shared file system that the login nodes and all compute nodes see at the same path | The install, recipes, data and checkpoints are read by every node | The same `ls` on a login node and in a job |
 | A login node with internet (compute nodes do not need it) | The installer downloads Python packages and flash-attention; models and datasets are downloaded there too | `curl -sI https://pypi.org` |
 | `git` and about 15 GB free for the install | The install is about 8 GB (the Python environment with PyTorch is most of it), plus room to update | `df -h <install folder>` |
-| Permission to give users read access to the install folder | One central install serves everyone | You can write the folder and `chmod a+rX` it |
+| Permission to give users read access to the install folder | One shared install serves everyone | You can write the folder and `chmod a+rX` it |
 
 Helpful but optional: Lmod or Environment Modules (users then run `module load bhaskera`), `sacctmgr` (so the page can show each user's job limits), and a place to keep shared models and data.
 Compute nodes without internet are fine, and are the usual case: ExaAI switches Hugging Face to offline mode inside jobs.

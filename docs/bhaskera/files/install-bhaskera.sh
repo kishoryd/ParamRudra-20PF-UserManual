@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install Bhaskera centrally for all PARAM Rudra users (run once, by the maintainer, on a login node).
+# Install Bhaskera once for all PARAM Rudra users (run once, by the maintainer, on a login node).
 #
 #   bash install-bhaskera.sh                      # installs to /home/apps/bhaskera/1.0.0
 #   PREFIX=/some/other/path bash install-bhaskera.sh

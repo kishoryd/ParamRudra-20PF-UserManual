@@ -11,10 +11,10 @@ Install any one of the following authenticator applications on your mobile devic
 - FreeOTP
 
 
-## 1.  Access the PARAM Rudra Portal:
+## 1.  Open the PARAM Rudra Portal
 
 1.  	Open a web browser on your laptop or desktop.
-2.  	Visit the PARAM Rudra Open OnDemand (OOD) portal: <https://ood.paramrudra.cdacb.in> 
+2.  	Visit the PARAM Rudra portal, at the address sent to you by PARAM Rudra Support.
 3.  	Enter the temporary username and password provided by PARAM Rudra Support.
 4.  	Click Sign In.
 
@@ -28,7 +28,7 @@ Install any one of the following authenticator applications on your mobile devic
 
 ## 3.  Set Your Password and Configure OTP Authentication
 
-1.  	After verifying your email, return to: https://ood.paramrudra.cdacb.in
+1.  	After verifying your email, return to the PARAM Rudra portal.
 2.  	Sign in again using your temporary credentials.
 3.  	You will be prompted to set a new password.
 4.  	Create a password containing at least 13 alphanumeric characters and
@@ -132,25 +132,7 @@ After the passkey registration is complete:
 - In some cases, you may instead see a “BAD REQUEST” page.
 
 If you see the “BAD REQUEST” page, do not worry. Your device registration has already been completed.
-Simply open the PARAM Rudra portal again:
-
-<https://ood.paramrudra.cdacb.in>
-
-You should now be able to access the PARAM Rudra home page.
-
-## 7.  Access the PARAM Rudra Open OnDemand Home Page
-
-You are now successfully registered and will see the PARAM Rudra Open OnDemand (OOD) home page.
-
-Open OnDemand provides a convenient web-based interface for accessing and using the PARAM Rudra system.
-
-For additional information about using Open OnDemand and the available system applications and features, please refer to the PARAM Rudra documentation.
-
-## 8.  You are now on the main home page of OOD.
-
-Here we are using the OpenOnDemand application for system access. This tool has many advantages. For more information, please go to the docs of PARAM Rudra.
-
-For the second time onwards, you can go to the url: <https://ood.paramrudra.cdacb.in>, sign in with the username and the password you have set, and press the sign in button.
+Simply open the PARAM Rudra portal again. You should now be able to access the PARAM Rudra home page.
 
 # Login Procedure for Subsequent Visits
 
@@ -159,7 +141,7 @@ Once your first-time registration is complete, you do not need to repeat the reg
 For future logins:
 
 1.  	Open a web browser.
-2.  	Go to: https://ood.paramrudra.cdacb.in
+2.  	Go to the PARAM Rudra portal.
 3.  	Enter your username and the password you created during registration.
 4.  	Click Sign In.
 5.  	Complete the two-factor authentication step.
@@ -195,7 +177,6 @@ Another device security method configured by you
 - The initial email verification link is valid for 5 minutes only.
 - Your new password must contain at least 13 alphanumeric characters.
 - Login Policy: After 5 failed login attempts, the user account will be blocked for 2 hours, as per Security policy.
-- Ondemand Directory: Do not delete the ondemand directory from your home directory.
 - Keep your authenticator application available for OTP-based authentication.
 - When registering a passkey, do not click Register repeatedly. Wait approximately 30 seconds after the first click.
 - A passkey registered on one device is intended for use on that specific device.
@@ -205,45 +186,3 @@ Another device security method configured by you
 - If you ever forget your password, click the "Forgot Password" text. You will see the page shown below, and a password-reset email will be sent to your registered email ID. Use that email to reset your password, then log in again by following the steps above.
 
 ![access image](assets/img/access10.png){loading=lazy}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

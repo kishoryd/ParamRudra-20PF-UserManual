@@ -15,7 +15,7 @@ system.
 supported by MeitY and DST, Government of India.*{ .cobrand-caption }
 
 !!! tip "New here? Start with these three pages"
-    1. [Getting Access](access.md) — Visit the PARAM Rudra Open OnDemand (OOD) portal.
+    1. [Getting Access](access.md) — Register, set up two-factor login and sign in.
     2. [Environment](environment.md) — modules, shell and your `/home` & `/scratch` directories.
     3. [Batch System (SLURM)](batch.md) — never run compute on the login node; submit jobs instead.
 
@@ -41,7 +41,7 @@ supported by MeitY and DST, Government of India.*{ .cobrand-caption }
 
 - :material-login: **[Getting Access](access.md)**
 
-    Visit the PARAM Rudra Open OnDemand (OOD) portal.
+    Register, set up two-factor login and sign in.
 
 - :material-server-network: **[System Configuration](configuration.md)**
 
@@ -100,7 +100,7 @@ supported by MeitY and DST, Government of India.*{ .cobrand-caption }
 ## Quick reference card
 
 ```bash
-# Connect: Visit the PARAM Rudra Open OnDemand (OOD) portal.
+# Connect: ssh -p 4422 <username>@paramrudra.cdacb.in
 
 
 # Software: Spack (primary) + modules
