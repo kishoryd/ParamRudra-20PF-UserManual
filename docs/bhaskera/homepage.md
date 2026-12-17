@@ -84,6 +84,7 @@ In every dialog, the help for a field is behind the small **i** beside its name:
 - **Why a job failed, with the log lines.** A failed job's panel shows what `bhaskera-diagnose` found: the cause, the node,
   what to do, and the log line it is based on. **log line N** opens the lines around it, with that line marked, so you can
   check the verdict yourself. A cancelled job, or one the node check stopped, says so the same way.
+- **Stage.** A training job shows where it is, in the Jobs table and at the top of its panel: Queued, Setting up (with what it is doing, such as loading the model), Training (with the step count) or Finishing.
 - **Timeline.** Each job's panel has a Timeline tab. The bar at the top shows where the time went: waiting in the queue,
   setting up (node check, Ray, loading the model), training, and wrapping up. Below it, every stage is listed with its time
   and how long it took until the next one, and the longest stage is marked, so a slow start explains itself. Training
