@@ -81,6 +81,11 @@ In every dialog, the help for a field is behind the small **i** beside its name:
 - **Failures you already fixed.** When a later job with the same name and kind completed (or is running or waiting), the failure
   counts as resolved. The red banner and the **Failed, last 24 h** count leave it out, the row says *run again as #…*, and its
   side panel names the job that resolved it. The failed job is still listed, with its log.
+- **Why a job failed, with the log lines.** A failed job's panel shows what `bhaskera-diagnose` found: the cause, the node,
+  what to do, and the log line it is based on. **log line N** opens the lines around it, with that line marked, so you can
+  check the verdict yourself. A cancelled job, or one the node check stopped, says so the same way.
+- **The command behind each start.** Check first shows the `./submit.sh` line it ran, and each job started from the page has a
+  **Command** row in its Details, with **Copy**: paste it in a terminal to run the same job again, or change it in a script.
 - **Settings.** Your account menu (the round button at the top right) has a Settings section: **Dark theme**, **Charts on Home**,
   **Alert when a job ends**, **Open menus on hover**, **Less motion** (turns off animations) and **Forget saved filters**. They are
   kept in this browser only. The sun and moon switch in the top bar also changes the theme.
