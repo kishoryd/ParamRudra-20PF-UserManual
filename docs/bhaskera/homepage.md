@@ -54,7 +54,7 @@ In every dialog, the help for a field is behind the small **i** beside its name:
   Each row's **Actions** menu holds Chat, Benchmark, **Merge model** (offered once the run was evaluated or benchmarked) and Remove. **Remove** takes a finished, failed or stalled run off the list, and **Clear failed and stalled** does that for all of them at once; both ask first. Removing only marks the run deleted in MLflow, so it can be brought back with `mlflow runs restore --run-id <id>`. Only your own ExaAI runs can be removed, and never one that is still running. Runs that other tools wrote into the same MLflow store are not listed. A run that stopped writing is marked *stalled*.
   Runs that were benchmarked show the result, and runs that recorded GPU power show the GPU energy they used (see [Monitoring](monitoring.md#gpu-energy-used)).
 - **Cluster limits and node health** (on Monitor): your job slots in each partition, and any node a job found faulty.
-  New jobs keep away from those nodes for three days.
+  New jobs keep away from those nodes for 24 hours (`BHASKERA_BAD_NODE_HOURS` changes that).
 
 ## Working with the page
 
@@ -64,15 +64,26 @@ In every dialog, the help for a field is behind the small **i** beside its name:
   come from the job's own Prometheus, so the charts are there about a minute after the job starts.
 - **MLflow from the start.** A training job shows its MLflow link as soon as it runs. Until the run is created (about two minutes,
   once Ray's workers are up) the link opens MLflow filtered to that job; after that it opens the run.
-- **Hold to confirm.** Remove, Delete files, Restart and Resume act only when you hold the button down for a second. A quick click
-  just tells you to hold it. A Restart or Resume shows a spinner while it is sent.
+- **Hold to confirm.** Remove, Delete files, Restart, Resume, Cancel job and Stop endpoint act only when you hold the button down
+  for a second; the button fills while you hold it. A quick click just tells you to hold it. A Restart, Resume or Cancel shows a
+  spinner while it is sent, and a job you start shows a tick when Slurm has taken it.
 - **Menus open on hover.** The More and New buttons, the filters, help, notifications, your account and the free-GPU count open
-  when the mouse rests on them. A click works too, and is the way on a touch screen or from the keyboard.
+  when the mouse rests on them. A click works too, and is the way on a touch screen or from the keyboard. If you prefer clicking,
+  turn **Open menus on hover** off in Settings.
 - **Filters are remembered.** Each list page keeps its search text and tab in your browser, so they are still set when you come
   back. **Clear filters** forgets them.
 - **Home charts.** The **Charts** switch at the top of Home shows or hides the Training activity and Eval loss charts.
-- **Notifications.** The first time you click on the page, the browser asks whether ExaAI may show notifications. If you allow it,
+- **Desktop alerts.** The first time you click on the page, the browser asks whether ExaAI may show notifications. If you allow it,
   you get one when a job of yours finishes, fails, hits its time limit or is cancelled, even when the tab is in the background.
+  **Alert when a job ends** in Settings turns this on or off.
+- **The bell.** Failed jobs are listed under the bell until you clear them: **Clear all**, the **×** on one item, or swipe an item
+  sideways. Cleared items stay cleared in this browser.
+- **Failures you already fixed.** When a later job with the same name and kind completed (or is running or waiting), the failure
+  counts as resolved. The red banner and the **Failed, last 24 h** count leave it out, the row says *run again as #…*, and its
+  side panel names the job that resolved it. The failed job is still listed, with its log.
+- **Settings.** Your account menu (the round button at the top right) has a Settings section: **Dark theme**, **Charts on Home**,
+  **Alert when a job ends**, **Open menus on hover**, **Less motion** (turns off animations) and **Forget saved filters**. They are
+  kept in this browser only. The sun and moon switch in the top bar also changes the theme.
 - **Back.** In the start dialog, going from Train from a saved recipe to New recipe (or from a new recipe on to Train) gives you a
   **Back** button that returns to the form before, as you left it.
 - **Ended jobs.** Jobs that ended in the last 30 days are listed, with their logs. Set `BHASKERA_JOB_HISTORY_DAYS` before starting

@@ -23,6 +23,10 @@ icon: material/lifebuoy
 | Qwen2.5-Omni on vLLM gives empty answers or "the engine cut the answer off" | vLLM installed without its audio extras | Reinstall with `install-vllm.sh`, which adds `vllm[audio]` |
 | A DDP image-classifier job stops with "parameters that were not used in producing loss" | An older ExaAI; a classifier part the loss never uses (DINOv2's `mask_token`) | Update: those parameters are now frozen |
 | Context parallelism runs out of memory at 64k tokens | An older ExaAI computed the loss over all logits at once | Update: the loss is now made in 4,096-token pieces |
+| The node check stops a job: `only N GiB of host memory free (… held in /dev/shm by files that jobs of … left behind)` | Jobs of other users were killed and left shared memory on that node | Resubmit: the node is skipped for 24 hours. Tell the cluster staff the node name so they can clear `/dev/shm`. ExaAI's own jobs now free theirs when they end |
+| A job shows *Failed* although you ran it again and it worked | An older ExaAI did not link the two | Update: a failure followed by a completed job of the same name and kind counts as resolved |
+| You want to know why a job ended | | `bhaskera-diagnose <log>`: says finished, cancelled, stopped by the node check, or the cause of the failure, with the log line |
+| Training between nodes seems slow | Check that NCCL uses InfiniBand | Run `bhaskera-diag` in a job with `NCCL_DEBUG=INFO`: look for `Using network IB`. 8.5 to 9 GB/s bus bandwidth between two PARAM Rudra nodes is normal |
 
 ### Excluding a faulty node
 
