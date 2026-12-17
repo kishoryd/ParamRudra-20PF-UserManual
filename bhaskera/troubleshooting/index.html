@@ -3052,6 +3052,26 @@
 <td>An older ExaAI computed the loss over all logits at once</td>
 <td>Update: the loss is now made in 4,096-token pieces</td>
 </tr>
+<tr>
+<td>The node check stops a job: <code>only N GiB of host memory free (… held in /dev/shm by files that jobs of … left behind)</code></td>
+<td>Jobs of other users were killed and left shared memory on that node</td>
+<td>Resubmit: the node is skipped for 24 hours. Tell the cluster staff the node name so they can clear <code>/dev/shm</code>. ExaAI's own jobs now free theirs when they end</td>
+</tr>
+<tr>
+<td>A job shows <em>Failed</em> although you ran it again and it worked</td>
+<td>An older ExaAI did not link the two</td>
+<td>Update: a failure followed by a completed job of the same name and kind counts as resolved</td>
+</tr>
+<tr>
+<td>You want to know why a job ended</td>
+<td></td>
+<td><code>bhaskera-diagnose &lt;log&gt;</code>: says finished, cancelled, stopped by the node check, or the cause of the failure, with the log line</td>
+</tr>
+<tr>
+<td>Training between nodes seems slow</td>
+<td>Check that NCCL uses InfiniBand</td>
+<td>Run <code>bhaskera-diag</code> in a job with <code>NCCL_DEBUG=INFO</code>: look for <code>Using network IB</code>. 8.5 to 9 GB/s bus bandwidth between two PARAM Rudra nodes is normal</td>
+</tr>
 </tbody>
 </table>
 <h3 id="excluding-a-faulty-node">Excluding a faulty node<a class="headerlink" href="#excluding-a-faulty-node" title="Permanent link">&para;</a></h3>

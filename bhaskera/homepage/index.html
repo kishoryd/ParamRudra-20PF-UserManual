@@ -3185,7 +3185,7 @@ still listens on a port; use <code>bhaskera-dashboard ray</code> on shared login
   Each row's <strong>Actions</strong> menu holds Chat, Benchmark, <strong>Merge model</strong> (offered once the run was evaluated or benchmarked) and Remove. <strong>Remove</strong> takes a finished, failed or stalled run off the list, and <strong>Clear failed and stalled</strong> does that for all of them at once; both ask first. Removing only marks the run deleted in MLflow, so it can be brought back with <code>mlflow runs restore --run-id &lt;id&gt;</code>. Only your own ExaAI runs can be removed, and never one that is still running. Runs that other tools wrote into the same MLflow store are not listed. A run that stopped writing is marked <em>stalled</em>.
   Runs that were benchmarked show the result, and runs that recorded GPU power show the GPU energy they used (see <a href="../monitoring/#gpu-energy-used">Monitoring</a>).</li>
 <li><strong>Cluster limits and node health</strong> (on Monitor): your job slots in each partition, and any node a job found faulty.
-  New jobs keep away from those nodes for three days.</li>
+  New jobs keep away from those nodes for 24 hours (<code>BHASKERA_BAD_NODE_HOURS</code> changes that).</li>
 </ul>
 <h2 id="working-with-the-page">Working with the page<a class="headerlink" href="#working-with-the-page" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3195,15 +3195,26 @@ still listens on a port; use <code>bhaskera-dashboard ray</code> on shared login
   come from the job's own Prometheus, so the charts are there about a minute after the job starts.</li>
 <li><strong>MLflow from the start.</strong> A training job shows its MLflow link as soon as it runs. Until the run is created (about two minutes,
   once Ray's workers are up) the link opens MLflow filtered to that job; after that it opens the run.</li>
-<li><strong>Hold to confirm.</strong> Remove, Delete files, Restart and Resume act only when you hold the button down for a second. A quick click
-  just tells you to hold it. A Restart or Resume shows a spinner while it is sent.</li>
+<li><strong>Hold to confirm.</strong> Remove, Delete files, Restart, Resume, Cancel job and Stop endpoint act only when you hold the button down
+  for a second; the button fills while you hold it. A quick click just tells you to hold it. A Restart, Resume or Cancel shows a
+  spinner while it is sent, and a job you start shows a tick when Slurm has taken it.</li>
 <li><strong>Menus open on hover.</strong> The More and New buttons, the filters, help, notifications, your account and the free-GPU count open
-  when the mouse rests on them. A click works too, and is the way on a touch screen or from the keyboard.</li>
+  when the mouse rests on them. A click works too, and is the way on a touch screen or from the keyboard. If you prefer clicking,
+  turn <strong>Open menus on hover</strong> off in Settings.</li>
 <li><strong>Filters are remembered.</strong> Each list page keeps its search text and tab in your browser, so they are still set when you come
   back. <strong>Clear filters</strong> forgets them.</li>
 <li><strong>Home charts.</strong> The <strong>Charts</strong> switch at the top of Home shows or hides the Training activity and Eval loss charts.</li>
-<li><strong>Notifications.</strong> The first time you click on the page, the browser asks whether ExaAI may show notifications. If you allow it,
-  you get one when a job of yours finishes, fails, hits its time limit or is cancelled, even when the tab is in the background.</li>
+<li><strong>Desktop alerts.</strong> The first time you click on the page, the browser asks whether ExaAI may show notifications. If you allow it,
+  you get one when a job of yours finishes, fails, hits its time limit or is cancelled, even when the tab is in the background.
+  <strong>Alert when a job ends</strong> in Settings turns this on or off.</li>
+<li><strong>The bell.</strong> Failed jobs are listed under the bell until you clear them: <strong>Clear all</strong>, the <strong>×</strong> on one item, or swipe an item
+  sideways. Cleared items stay cleared in this browser.</li>
+<li><strong>Failures you already fixed.</strong> When a later job with the same name and kind completed (or is running or waiting), the failure
+  counts as resolved. The red banner and the <strong>Failed, last 24 h</strong> count leave it out, the row says <em>run again as #…</em>, and its
+  side panel names the job that resolved it. The failed job is still listed, with its log.</li>
+<li><strong>Settings.</strong> Your account menu (the round button at the top right) has a Settings section: <strong>Dark theme</strong>, <strong>Charts on Home</strong>,
+  <strong>Alert when a job ends</strong>, <strong>Open menus on hover</strong>, <strong>Less motion</strong> (turns off animations) and <strong>Forget saved filters</strong>. They are
+  kept in this browser only. The sun and moon switch in the top bar also changes the theme.</li>
 <li><strong>Back.</strong> In the start dialog, going from Train from a saved recipe to New recipe (or from a new recipe on to Train) gives you a
   <strong>Back</strong> button that returns to the form before, as you left it.</li>
 <li><strong>Ended jobs.</strong> Jobs that ended in the last 30 days are listed, with their logs. Set <code>BHASKERA_JOB_HISTORY_DAYS</code> before starting
