@@ -3212,6 +3212,11 @@ still listens on a port; use <code>bhaskera-dashboard ray</code> on shared login
 <li><strong>Failures you already fixed.</strong> When a later job with the same name and kind completed (or is running or waiting), the failure
   counts as resolved. The red banner and the <strong>Failed, last 24 h</strong> count leave it out, the row says <em>run again as #…</em>, and its
   side panel names the job that resolved it. The failed job is still listed, with its log.</li>
+<li><strong>Why a job failed, with the log lines.</strong> A failed job's panel shows what <code>bhaskera-diagnose</code> found: the cause, the node,
+  what to do, and the log line it is based on. <strong>log line N</strong> opens the lines around it, with that line marked, so you can
+  check the verdict yourself. A cancelled job, or one the node check stopped, says so the same way.</li>
+<li><strong>The command behind each start.</strong> Check first shows the <code>./submit.sh</code> line it ran, and each job started from the page has a
+  <strong>Command</strong> row in its Details, with <strong>Copy</strong>: paste it in a terminal to run the same job again, or change it in a script.</li>
 <li><strong>Settings.</strong> Your account menu (the round button at the top right) has a Settings section: <strong>Dark theme</strong>, <strong>Charts on Home</strong>,
   <strong>Alert when a job ends</strong>, <strong>Open menus on hover</strong>, <strong>Less motion</strong> (turns off animations) and <strong>Forget saved filters</strong>. They are
   kept in this browser only. The sun and moon switch in the top bar also changes the theme.</li>
