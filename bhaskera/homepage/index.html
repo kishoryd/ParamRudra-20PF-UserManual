@@ -1559,6 +1559,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#working-with-the-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Working with the page
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mlflow-and-the-ray-dashboard" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2904,6 +2915,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#working-with-the-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Working with the page
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mlflow-and-the-ray-dashboard" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3164,6 +3186,28 @@ still listens on a port; use <code>bhaskera-dashboard ray</code> on shared login
   Runs that were benchmarked show the result, and runs that recorded GPU power show the GPU energy they used (see <a href="../monitoring/#gpu-energy-used">Monitoring</a>).</li>
 <li><strong>Cluster limits and node health</strong> (on Monitor): your job slots in each partition, and any node a job found faulty.
   New jobs keep away from those nodes for three days.</li>
+</ul>
+<h2 id="working-with-the-page">Working with the page<a class="headerlink" href="#working-with-the-page" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Metrics tab.</strong> A running training job has a Metrics tab in its side panel. It shows GPU use, GPU memory, GPU power and
+  network traffic for every node and GPU of the job, over the last 15 minutes up to 6 hours. <strong>Charts</strong> lets you add CPU, host
+  memory, GPU temperature, disk and Ray object store charts, or remove any of them; the page remembers your choice. The numbers
+  come from the job's own Prometheus, so the charts are there about a minute after the job starts.</li>
+<li><strong>MLflow from the start.</strong> A training job shows its MLflow link as soon as it runs. Until the run is created (about two minutes,
+  once Ray's workers are up) the link opens MLflow filtered to that job; after that it opens the run.</li>
+<li><strong>Hold to confirm.</strong> Remove, Delete files, Restart and Resume act only when you hold the button down for a second. A quick click
+  just tells you to hold it. A Restart or Resume shows a spinner while it is sent.</li>
+<li><strong>Menus open on hover.</strong> The More and New buttons, the filters, help, notifications, your account and the free-GPU count open
+  when the mouse rests on them. A click works too, and is the way on a touch screen or from the keyboard.</li>
+<li><strong>Filters are remembered.</strong> Each list page keeps its search text and tab in your browser, so they are still set when you come
+  back. <strong>Clear filters</strong> forgets them.</li>
+<li><strong>Home charts.</strong> The <strong>Charts</strong> switch at the top of Home shows or hides the Training activity and Eval loss charts.</li>
+<li><strong>Notifications.</strong> The first time you click on the page, the browser asks whether ExaAI may show notifications. If you allow it,
+  you get one when a job of yours finishes, fails, hits its time limit or is cancelled, even when the tab is in the background.</li>
+<li><strong>Back.</strong> In the start dialog, going from Train from a saved recipe to New recipe (or from a new recipe on to Train) gives you a
+  <strong>Back</strong> button that returns to the form before, as you left it.</li>
+<li><strong>Ended jobs.</strong> Jobs that ended in the last 30 days are listed, with their logs. Set <code>BHASKERA_JOB_HISTORY_DAYS</code> before starting
+  the dashboard to change that.</li>
 </ul>
 <h2 id="mlflow-and-the-ray-dashboard">MLflow and the Ray Dashboard<a class="headerlink" href="#mlflow-and-the-ray-dashboard" title="Permanent link">&para;</a></h2>
 <p>Both are on the Home page and on Monitor. The ExaAI dashboard is the one address for them; they are reached through the same tunnel (see <a href="../monitoring/#ray-dashboard-charts-and-mlflow-in-one-place">Monitoring</a>), so you never open a second one.</p>
