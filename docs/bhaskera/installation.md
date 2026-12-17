@@ -15,6 +15,8 @@ $ module load bhaskera/1.0.0
 
 There is only one shared version, named `bhaskera/1.0.0`. The maintainers update it in place when a new release is ready (the code, the job scripts and the recipes change; the name does not), so you never have to change what you type. `module load bhaskera` with no version gives the same thing.
 
+Your run folder keeps up by itself: each time you run `./submit.sh` or open the dashboard, the job scripts in your folder (`submit.sh` and the `*.sbatch` files) are replaced by the installed version's. A script you changed is kept next to it as `<name>.before-<date>`. Recipes, data and logs are never touched. To do it by hand: `python -m bhaskera.paths refresh <run folder>`.
+
 The module provides:
 
 | Item | Where |

@@ -188,7 +188,7 @@ Users need to set nothing: ExaAI asks Slurm for each user's account (the login n
 A new version needs three things, in this order:
 
 1. Update the source: `git -C $PREFIX/src fetch && git -C $PREFIX/src checkout <ref>`.
-2. **Copy the job scripts again.** The install copies `submit.sh`, the `*.sbatch` files, recipes and profiles into `share/kit/` as separate files, so updating the source does not update them. Rerun `install-bhaskera.sh`, or copy the files from `$PREFIX/src/slurm/` into `$PREFIX/share/kit/` yourself. Users who already copied the kit keep their own copy and have to copy the new scripts too.
+2. **Copy the job scripts again.** The install copies `submit.sh`, the `*.sbatch` files, recipes and profiles into `share/kit/` as separate files, so updating the source does not update them. Rerun `install-bhaskera.sh`, or copy the files from `$PREFIX/src/slurm/` into `$PREFIX/share/kit/` yourself. Users' run folders pick up the new scripts on their next `./submit.sh` or dashboard start, keeping any changed copy as `<name>.before-<date>`.
 3. `chmod -R a+rX $PREFIX`.
 
 Restart the dashboard after an update: a page that is already running keeps the old code.
