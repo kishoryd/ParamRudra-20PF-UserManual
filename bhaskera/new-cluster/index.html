@@ -3196,7 +3196,7 @@ Check what ExaAI reads from it:</p>
 <p>A new version needs three things, in this order:</p>
 <ol>
 <li>Update the source: <code>git -C $PREFIX/src fetch &amp;&amp; git -C $PREFIX/src checkout &lt;ref&gt;</code>.</li>
-<li><strong>Copy the job scripts again.</strong> The install copies <code>submit.sh</code>, the <code>*.sbatch</code> files, recipes and profiles into <code>share/kit/</code> as separate files, so updating the source does not update them. Rerun <code>install-bhaskera.sh</code>, or copy the files from <code>$PREFIX/src/slurm/</code> into <code>$PREFIX/share/kit/</code> yourself. Users who already copied the kit keep their own copy and have to copy the new scripts too.</li>
+<li><strong>Copy the job scripts again.</strong> The install copies <code>submit.sh</code>, the <code>*.sbatch</code> files, recipes and profiles into <code>share/kit/</code> as separate files, so updating the source does not update them. Rerun <code>install-bhaskera.sh</code>, or copy the files from <code>$PREFIX/src/slurm/</code> into <code>$PREFIX/share/kit/</code> yourself. Users' run folders pick up the new scripts on their next <code>./submit.sh</code> or dashboard start, keeping any changed copy as <code>&lt;name&gt;.before-&lt;date&gt;</code>.</li>
 <li><code>chmod -R a+rX $PREFIX</code>.</li>
 </ol>
 <p>Restart the dashboard after an update: a page that is already running keeps the old code.</p>

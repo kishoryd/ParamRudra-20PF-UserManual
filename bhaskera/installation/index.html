@@ -2763,6 +2763,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>$<span class="w"> </span>module<span class="w"> </span>load<span class="w"> </span>bhaskera/1.0.0
 </code></pre></div>
 <p>There is only one shared version, named <code>bhaskera/1.0.0</code>. The maintainers update it in place when a new release is ready (the code, the job scripts and the recipes change; the name does not), so you never have to change what you type. <code>module load bhaskera</code> with no version gives the same thing.</p>
+<p>Your run folder keeps up by itself: each time you run <code>./submit.sh</code> or open the dashboard, the job scripts in your folder (<code>submit.sh</code> and the <code>*.sbatch</code> files) are replaced by the installed version's. A script you changed is kept next to it as <code>&lt;name&gt;.before-&lt;date&gt;</code>. Recipes, data and logs are never touched. To do it by hand: <code>python -m bhaskera.paths refresh &lt;run folder&gt;</code>.</p>
 <p>The module provides:</p>
 <table>
 <thead>
