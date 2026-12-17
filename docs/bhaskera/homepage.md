@@ -56,6 +56,28 @@ In every dialog, the help for a field is behind the small **i** beside its name:
 - **Cluster limits and node health** (on Monitor): your job slots in each partition, and any node a job found faulty.
   New jobs keep away from those nodes for three days.
 
+## Working with the page
+
+- **Metrics tab.** A running training job has a Metrics tab in its side panel. It shows GPU use, GPU memory, GPU power and
+  network traffic for every node and GPU of the job, over the last 15 minutes up to 6 hours. **Charts** lets you add CPU, host
+  memory, GPU temperature, disk and Ray object store charts, or remove any of them; the page remembers your choice. The numbers
+  come from the job's own Prometheus, so the charts are there about a minute after the job starts.
+- **MLflow from the start.** A training job shows its MLflow link as soon as it runs. Until the run is created (about two minutes,
+  once Ray's workers are up) the link opens MLflow filtered to that job; after that it opens the run.
+- **Hold to confirm.** Remove, Delete files, Restart and Resume act only when you hold the button down for a second. A quick click
+  just tells you to hold it. A Restart or Resume shows a spinner while it is sent.
+- **Menus open on hover.** The More and New buttons, the filters, help, notifications, your account and the free-GPU count open
+  when the mouse rests on them. A click works too, and is the way on a touch screen or from the keyboard.
+- **Filters are remembered.** Each list page keeps its search text and tab in your browser, so they are still set when you come
+  back. **Clear filters** forgets them.
+- **Home charts.** The **Charts** switch at the top of Home shows or hides the Training activity and Eval loss charts.
+- **Notifications.** The first time you click on the page, the browser asks whether ExaAI may show notifications. If you allow it,
+  you get one when a job of yours finishes, fails, hits its time limit or is cancelled, even when the tab is in the background.
+- **Back.** In the start dialog, going from Train from a saved recipe to New recipe (or from a new recipe on to Train) gives you a
+  **Back** button that returns to the form before, as you left it.
+- **Ended jobs.** Jobs that ended in the last 30 days are listed, with their logs. Set `BHASKERA_JOB_HISTORY_DAYS` before starting
+  the dashboard to change that.
+
 ## MLflow and the Ray Dashboard
 
 Both are on the Home page and on Monitor. The ExaAI dashboard is the one address for them; they are reached through the same tunnel (see [Monitoring](monitoring.md#ray-dashboard-charts-and-mlflow-in-one-place)), so you never open a second one.
