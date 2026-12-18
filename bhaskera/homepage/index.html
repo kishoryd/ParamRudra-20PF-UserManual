@@ -1603,6 +1603,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#adding-a-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a dataset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#create-a-recipe" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1688,6 +1710,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Test the model on your own questions, and find what to correct">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-on-held-out-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test on held-out data
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2959,6 +2998,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#adding-a-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a dataset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#create-a-recipe" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3044,6 +3105,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Test the model on your own questions, and find what to correct">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-on-held-out-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test on held-out data
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3371,9 +3449,35 @@ shard size or stages do not divide the GPUs of the nodes you chose.</p>
 <li><strong>Suggest a setup for this model</strong> (in Create recipe, under the base model). It fills in the method and settings measured for that model, says why, and how many nodes to use. It starts nothing.</li>
 <li><strong>Merge model</strong> (Registry, or a run's Actions menu). Pick a trained run and a folder name. A small CPU job adds the adapter into the base model and writes <code>exports/&lt;name&gt;</code> in your run folder: an ordinary Hugging Face model folder that other tools can load.</li>
 <li><strong>Clean a data file</strong> (Registry, Data). Type the path of a data file or folder (JSONL, JSON, CSV, TSV, Parquet, Arrow or plain text, also <code>.gz</code>), pick its layout, and choose whether to hide personal data (e-mail addresses, phone numbers, card, Aadhaar and social security numbers, IP addresses, passwords and keys). A small CPU job writes <code>data/clean/&lt;name&gt;.jsonl</code>.</li>
-<li><strong>Judge a model</strong> (Evaluate). Pick a trained run, then either compare it with the base model, score each answer from 1 to 10, or run code tests. For the first two, pick a stronger judge model. This is a one-node GPU job; see <a href="../export-and-serve/#evaluate-with-a-judge-model-and-with-code-tests">Export, Recommend and Serve</a> for what it does and how many questions to ask.</li>
+<li>
+<p><strong>Judge a model</strong> (Evaluate). Pick a trained run, then either compare it with the base model, score each answer from 1 to 10, or run code tests. For the first two, pick a stronger judge model. This is a one-node GPU job; see <a href="../export-and-serve/#evaluate-with-a-judge-model-and-with-code-tests">Export, Recommend and Serve</a> for what it does and how many questions to ask.</p>
+</li>
+<li>
+<p><strong>Split data</strong> (Datasets, More). Pick a dataset or a path, set the validation and test shares (2% each to start), and name the result. A small CPU job writes <code>data/split/&lt;name&gt;/train.jsonl</code>, <code>validation.jsonl</code> and <code>test.jsonl</code> and registers them as one dataset. Folders of pictures per class are split class by class.</p>
+</li>
 </ul>
-<p><strong>Check first</strong> works for merge, clean and judge as for every other job.</p>
+<p><strong>Check first</strong> works for merge, clean, split and judge as for every other job.</p>
+<h2 id="adding-a-dataset">Adding a dataset<a class="headerlink" href="#adding-a-dataset" title="Permanent link">&para;</a></h2>
+<p><strong>Datasets › Add dataset</strong> has three ways in.</p>
+<p><strong>Upload from your computer.</strong> First say what you have:</p>
+<ul>
+<li><em>One set of files</em>. Drop the files or a folder, or choose them. Files and folders named train, validation (val, dev) and test are kept apart as they are. Tick <strong>Hold out a validation and a test part</strong> to have the missing parts split off the training rows (2% each by default).</li>
+<li><em>Separate train, validation and test</em>. Three boxes, one per part; only training is needed.</li>
+</ul>
+<p>Row files (JSONL, JSON, CSV, Parquet) and pictures in one folder per class both work. Many small files, such as the 27,000 pictures of EuroSAT, go much faster as one <code>.zip</code> or <code>.tar</code> file: it is unpacked on the cluster after the upload and the archive file is removed. When the archive holds a single folder, its contents become the dataset. A file inside an archive that would land outside the dataset folder stops the unpacking.</p>
+<p><strong>Download from Hugging Face.</strong> See <a href="../downloads/">Downloads and Dataset Versions</a>. The parts are found by their names.</p>
+<p><strong>Register a folder</strong> that is already on the cluster. Give the folder or file, and the validation and test data when they live somewhere else. The same hold-out option makes the missing parts; for row files over 4 GB use Split data instead.</p>
+<p>The row's bin deletes a version. It deletes the files only when they are yours and inside your run folder; otherwise it takes the version off the list and leaves the files where they are.</p>
+<h2 id="adding-a-model">Adding a model<a class="headerlink" href="#adding-a-model" title="Permanent link">&para;</a></h2>
+<p><strong>Models › Add model</strong> uploads a Hugging Face model folder from your computer. Drop the folder, choose the folder, or choose the files themselves. A folder dialog only shows folders, so if you want to see and pick the <code>.safetensors</code> files, use <em>choose the files</em> and select them all, together with <code>config.json</code> and the tokenizer files.</p>
+<p>Before anything is sent, the dialog lists what it found: <code>config.json</code>, the weight files with their total size, and the tokenizer files. It will not start when something needed is missing:</p>
+<ul>
+<li><code>config.json</code> or the weight files are not there;</li>
+<li>a weight file of a sharded model is missing (for example <code>model-00003-of-00004.safetensors</code>);</li>
+<li>the files are a LoRA adapter (<code>adapter_config.json</code>): merge it into its base model first with Save as full model, or upload the base model;</li>
+<li>the files are GGUF, which is for llama.cpp, not for ExaAI.</li>
+</ul>
+<p>Missing tokenizer files only bring a warning, but chat and training need them. <strong>Add a folder on the cluster</strong> runs the same checks.</p>
 <h2 id="create-a-recipe">Create a recipe<a class="headerlink" href="#create-a-recipe" title="Permanent link">&para;</a></h2>
 <p>A recipe is the saved list of choices for one training run: which model to teach, which examples to teach it with, and for how long. The page asks
 for what you know and fills in the rest.</p>
@@ -3548,6 +3652,13 @@ you skip all of this: the chat window opens by itself when the model is loaded.<
 that can be worded many ways, change <code>metric_list</code> in the generated file (the
 <a href="https://github.com/EleutherAI/lm-evaluation-harness">lm-evaluation-harness</a> documents the options), or write the test as multiple choice.
 During training, <code>logging.mlflow_eval_samples: &lt;n&gt;</code> also stores example predictions on your validation split at every evaluation.</p>
+<h3 id="test-on-held-out-data">Test on held-out data<a class="headerlink" href="#test-on-held-out-data" title="Permanent link">&para;</a></h3>
+<p>A dataset with a test part (see <a href="../data/#training-validation-and-test-parts">Training, validation and test parts</a>) can score a model directly. In <strong>Benchmark</strong>, open <em>Add a test of your own</em> and choose <strong>Held-out test data</strong>. Each dataset that has a test part is offered; one click fills in the file and a name. Tick the new test and run it like any other.</p>
+<p>The model reads every row of the test data and the score is how well it predicts that text: word and byte perplexity and bits per byte, lower is better. Compare the base model with the tuned one, or two runs trained on the same data. From the terminal:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>init-task<span class="w"> </span>--kind<span class="w"> </span>text<span class="w"> </span>--name<span class="w"> </span>support_test<span class="w"> </span>--data<span class="w"> </span>/path/to/test.jsonl
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>./submit.sh<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--tasks<span class="w"> </span>support_test
+</code></pre></div>
+<p><code>--data</code> may also be a folder of test files of one type, such as a downloaded dataset's <code>_splits/test</code>.</p>
 <h2 id="models">Models<a class="headerlink" href="#models" title="Permanent link">&para;</a></h2>
 <p>The <strong>Registry</strong> page lists every registered model version: the model, its version, the run it came from, its aliases and its evaluation loss, with <strong>Chat</strong> and <strong>Benchmark</strong>
 buttons. Only versions that ExaAI registered are listed. It is read from the registry directly, so it works with no job running and does not need MLflow's own page. A pencil next to the name means a hand-off note is kept with the

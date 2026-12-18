@@ -4908,6 +4908,10 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <td><code>./submit.sh tool data_tools clean in.jsonl out.jsonl --mask-pii</code></td>
 </tr>
 <tr>
+<td>Split into train, validation and test</td>
+<td><code>./submit.sh tool data_tools split in.jsonl --test-fraction 0.02</code></td>
+</tr>
+<tr>
 <td>The page, MLflow and the laptop tunnel</td>
 <td><code>bhaskera-dashboard ray</code></td>
 </tr>
@@ -5257,7 +5261,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tbody>
 </table>
 <h4 id="bhaskera-data-split">bhaskera-data split<a class="headerlink" href="#bhaskera-data-split" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>bhaskera-data split [-h] [--val-fraction VAL_FRACTION] [--seed SEED] [--train-out TRAIN_OUT] [--val-out VAL_OUT] input
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>bhaskera-data split [-h] [--val-fraction VAL_FRACTION] [--seed SEED] [--train-out TRAIN_OUT] [--val-out VAL_OUT] [--test-fraction TEST_FRACTION] [--test-out TEST_OUT] [--register NAME] input
 </code></pre></div>
 <table>
 <thead>
@@ -5287,8 +5291,21 @@ This page lists every option ExaAI has: each command with every flag (the comman
 <td><code>--val-out VAL_OUT</code></td>
 <td>validation file (default <input>.val.jsonl)</td>
 </tr>
+<tr>
+<td><code>--test-fraction TEST_FRACTION</code></td>
+<td>share of rows held out for the test file (default 0.02; 0: no test file)</td>
+</tr>
+<tr>
+<td><code>--test-out TEST_OUT</code></td>
+<td>test file (default <input>.test.jsonl)</td>
+</tr>
+<tr>
+<td><code>--register NAME</code></td>
+<td>register the three files as a dataset under this name (its next version if the name exists)</td>
+</tr>
 </tbody>
 </table>
+<p>A folder with one sub-folder of pictures per class is split class by class into lists of pictures and labels.</p>
 <h3 id="bhaskera-evaluate">bhaskera-evaluate<a class="headerlink" href="#bhaskera-evaluate" title="Permanent link">&para;</a></h3>
 <p>Benchmark a tuned model against its base: text benchmarks (run) and pictures, video or audio (media).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>bhaskera-evaluate [-h] {run,prepare,init-task,review,show,where,media} ...
@@ -5397,7 +5414,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tbody>
 </table>
 <h4 id="bhaskera-evaluate-init-task">bhaskera-evaluate init-task<a class="headerlink" href="#bhaskera-evaluate-init-task" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>bhaskera-evaluate init-task [-h] --name NAME --data DATA [--question-field QUESTION_FIELD] [--answer-field ANSWER_FIELD] [--out OUT]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>bhaskera-evaluate init-task [-h] --name NAME --data DATA [--kind {qa,text}] [--question-field QUESTION_FIELD] [--answer-field ANSWER_FIELD] [--out OUT]
 </code></pre></div>
 <table>
 <thead>
@@ -5413,7 +5430,11 @@ This page lists every option ExaAI has: each command with every flag (the comman
 </tr>
 <tr>
 <td><code>--data DATA</code></td>
-<td>JSONL file, one example per line</td>
+<td>JSONL file, one example per line (with --kind text: a test file or folder)</td>
+</tr>
+<tr>
+<td><code>--kind {qa,text}</code></td>
+<td>qa: questions and answers, scored on the answer (default); text: held-out test data, scored on perplexity</td>
 </tr>
 <tr>
 <td><code>--question-field QUESTION_FIELD</code></td>

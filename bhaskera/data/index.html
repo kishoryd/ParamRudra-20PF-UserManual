@@ -1613,6 +1613,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#training-validation-and-test-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training, validation and test parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#data-you-tokenised-yourself" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2748,6 +2759,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#training-validation-and-test-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training, validation and test parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#data-you-tokenised-yourself" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2934,7 +2956,7 @@ image classifiers (a JSONL of <code>{"image", "label"}</code> or a folder per cl
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>clean<span class="w">   </span>raw.parquet<span class="w"> </span>clean.jsonl<span class="w"> </span>--format<span class="w"> </span>chatml<span class="w"> </span>--mask-pii<span class="w"> </span>--max-tokens<span class="w"> </span><span class="m">4096</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>clean<span class="w">   </span>books/<span class="w"> </span>clean.jsonl<span class="w"> </span>--format<span class="w"> </span>text<span class="w"> </span>--text-split<span class="w"> </span>paragraphs<span class="w">        </span><span class="c1"># plain text</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>convert<span class="w"> </span>data.csv.gz<span class="w"> </span>data.jsonl<span class="w">                                           </span><span class="c1"># just change the type</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>split<span class="w">   </span>clean.jsonl<span class="w"> </span>--val-fraction<span class="w"> </span><span class="m">0</span>.02<span class="w">                                  </span><span class="c1"># train and validation files</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>split<span class="w">   </span>clean.jsonl<span class="w"> </span>--val-fraction<span class="w"> </span><span class="m">0</span>.02<span class="w"> </span>--test-fraction<span class="w"> </span><span class="m">0</span>.02<span class="w">             </span><span class="c1"># train, validation and test files</span>
 </code></pre></div>
 <p><code>clean</code> makes one pass and says what it dropped and why:</p>
 <ul>
@@ -2944,6 +2966,37 @@ image classifiers (a JSONL of <code>{"image", "label"}</code> or a folder per cl
 <li><strong>masks personal data</strong> with <code>--mask-pii</code>: e-mail addresses, phone numbers (international, American and Indian mobile numbers, also at the end of a sentence), card numbers (only those that start like a real card and pass the Luhn check), Aadhaar numbers (they must pass their check digit), US social security numbers, IP addresses (both kinds), passwords and keys (<code>password=…</code>, <code>api_key: …</code>, <code>Bearer …</code>, <code>sk-…</code>, <code>hf_…</code>, <code>AKIA…</code>) become <code>[EMAIL]</code>, <code>[PHONE]</code>, <code>[CARD]</code>, <code>[AADHAAR]</code>, <code>[SSN]</code>, <code>[IP]</code>, <code>[SECRET]</code>. This is pattern matching: it misses names and street addresses, and a version number such as <code>1.22.15.159</code> looks like an IP address, so it lowers the risk and does not remove it. A 3.2 GB JSONL file took about 12 minutes to clean on 8 CPUs, and a 1.5 GB Parquet file about 6 minutes in 2 GB of memory (it is read in pieces). Big files can run as a job: <code>./submit.sh tool data_tools clean &lt;input&gt; &lt;output.jsonl&gt; --mask-pii</code>.</li>
 </ul>
 <p><code>--format</code> is any of the nine layouts, or <code>text</code> for plain text rows (<code>{"text": "..."}</code>). Parquet and Arrow need <code>pyarrow</code>, which the training environment has.</p>
+<h2 id="training-validation-and-test-parts">Training, validation and test parts<a class="headerlink" href="#training-validation-and-test-parts" title="Permanent link">&para;</a></h2>
+<p>A dataset can have three parts, and each has its own job:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Training</strong></td>
+<td>What the model learns from.</td>
+</tr>
+<tr>
+<td><strong>Validation</strong></td>
+<td>Checked while training runs: the eval loss, which checkpoint is best, early stopping. The model never learns from it, but the choices made on it make it slightly optimistic.</td>
+</tr>
+<tr>
+<td><strong>Test</strong></td>
+<td>Held out. Training never reads it, so a score on it at the end is a fair measure of the finished model.</td>
+</tr>
+</tbody>
+</table>
+<p>ExaAI finds the parts by their names. Files or folders called <code>train</code>, <code>validation</code> (also <code>valid</code>, <code>val</code> or <code>dev</code>) and <code>test</code> are kept apart as they are, whether they come from Hugging Face, an upload or a folder you register. A dataset that ships only train and test keeps its test part as the test part; it is not used for validation.</p>
+<p>When your data is one set, split it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.data_tools<span class="w"> </span>split<span class="w"> </span>clean.jsonl<span class="w"> </span>--val-fraction<span class="w"> </span><span class="m">0</span>.02<span class="w"> </span>--test-fraction<span class="w"> </span><span class="m">0</span>.02<span class="w"> </span>--seed<span class="w"> </span><span class="m">0</span>
+</code></pre></div>
+<p>This writes <code>clean.train.jsonl</code>, <code>clean.val.jsonl</code> and <code>clean.test.jsonl</code>. The same seed gives the same split every time, so a later run can be compared with an earlier one. <code>--test-fraction 0</code> makes no test file. <code>--register NAME</code> also registers the three files as one dataset version that remembers its parts. On the page the same tool is <strong>Datasets › More › Split data</strong>; it runs as a small CPU job and writes to <code>data/split/&lt;name&gt;/</code>.</p>
+<p>A folder of pictures with one sub-folder per class (<code>EuroSAT/Forest/*.jpg</code>, <code>EuroSAT/River/*.jpg</code>) is split class by class, so every part has every class in the same proportion. The split writes lists of pictures and their labels (<code>{"image": ..., "label": ...}</code> per line); the pictures themselves are not copied or moved.</p>
+<p>To score a finished model on the test part, see <a href="../homepage/#test-on-held-out-data">Test on held-out data</a>.</p>
 <h2 id="data-you-tokenised-yourself">Data you tokenised yourself<a class="headerlink" href="#data-you-tokenised-yourself" title="Permanent link">&para;</a></h2>
 <p>A folder of Parquet files with <code>input_ids</code> and <code>labels</code> (and <code>attention_mask</code>, or set <code>data.pack_sequences: true</code>) works as <code>data.tokenized_path</code>, without ExaAI's tokenise step. Rename columns with <code>data.column_map</code>. Write a <code>metadata.json</code> (<code>{"model_name": "&lt;model folder&gt;", "seq_len": 4096}</code>) next to the files: without it ExaAI cannot check that the length and tokenizer match, and the dashboard does not list the folder. Rows are never re-padded, so <code>data.seq_len</code> must equal their length.</p>
 <p>Getting data in from Hugging Face, and naming and versioning it: <a href="../downloads/">Downloads and Dataset Versions</a>.</p>
