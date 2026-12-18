@@ -3224,6 +3224,13 @@ starts also stops any MLflow that earlier pages of yours on the same login node 
   setting up (node check, Ray, loading the model), training, and wrapping up. Below it, every stage is listed with its time
   and how long it took until the next one, and the longest stage is marked, so a slow start explains itself. Training
   jobs record their stages in <code>logs/timeline_&lt;job id&gt;.tsv</code> next to the log; for older jobs only Slurm's times are shown.</li>
+<li><strong>How it runs.</strong> A job's panel has a <strong>How it runs</strong> button. It opens a full-width drawing of that job, made from its
+  own recipe and the model's <code>config.json</code>. For training you see how the data reaches the GPUs, what each GPU holds
+  (DDP, FSDP, HSDP, pipeline, QLoRA, expert or context parallel), one training step with its optimizer and learning-rate
+  schedule, what gets saved, and the model's layers, dense or mixture of experts. Data preparation, benchmarks and chat
+  servers have their own drawings. Press Back or Esc to return to the job.</li>
+<li><strong>Side menu.</strong> The menu on the left shrinks to icons while a details panel is open. The button at the top left keeps it
+  as icons only; click it again for the full menu.</li>
 <li><strong>The command behind each start.</strong> Check first shows the <code>./submit.sh</code> line it ran, and each job started from the page has a
   <strong>Command</strong> row in its Details, with <strong>Copy</strong>: paste it in a terminal to run the same job again, or change it in a script.</li>
 <li><strong>Settings.</strong> Your account menu (the round button at the top right) has a Settings section: <strong>Dark theme</strong>, <strong>Charts on Home</strong>,
