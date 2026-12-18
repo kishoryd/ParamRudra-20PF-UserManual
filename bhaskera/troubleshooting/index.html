@@ -2056,6 +2056,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#many-of-your-python-processes-on-a-login-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Many of your python processes on a login node
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#module-bhaskera-is-unknown" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2914,6 +2925,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#many-of-your-python-processes-on-a-login-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Many of your python processes on a login node
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#module-bhaskera-is-unknown" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3219,6 +3241,12 @@
 <li>If the MLflow entries are greyed out, MLflow is still starting (the page starts it in the background); wait a few seconds. Restart the page if it does not come.</li>
 <li>The ExaAI dashboard's <strong>Models</strong> and <strong>Runs</strong> sections do not need MLflow's page: they read the same files directly.</li>
 </ul>
+<h2 id="many-of-your-python-processes-on-a-login-node">Many of your python processes on a login node<a class="headerlink" href="#many-of-your-python-processes-on-a-login-node" title="Permanent link">&para;</a></h2>
+<p>Older versions left the dashboard's MLflow running when the page was not closed cleanly (a killed page or a dropped SSH connection), each with four worker processes, so a login node could collect gigabytes of them over a few weeks. ExaAI now stops MLflow with its page and clears these leftovers the next time you open the dashboard on that login node. To clear them without opening the page:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>module<span class="w"> </span>load<span class="w"> </span>bhaskera
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from bhaskera.launcher import dashboard; print(dashboard.sweep_orphan_mlflow(), 'stopped')"</span>
+</code></pre></div>
+<p>It only stops MLflow servers whose page is gone, on the login node you run it on.</p>
 <h2 id="module-bhaskera-is-unknown">"module bhaskera is unknown"<a class="headerlink" href="#module-bhaskera-is-unknown" title="Permanent link">&para;</a></h2>
 <p>On PARAM Rudra the module is found on every login node except login04, whose <code>MODULEPATH</code> lacks <code>/home/apps/AIStack</code> (a setup difference on that node, not an ExaAI fault). Use another login node, or add the path yourself: <code>module use /home/apps/AIStack</code>, then load it. If it is unknown elsewhere, the module cache may be out of date: <code>module --ignore_cache load bhaskera/1.0.0</code>. This also happens for a few minutes after a new version is installed, until the system refreshes its module list.</p>
 
