@@ -44,7 +44,9 @@ The menus across the top follow the order of the work. Point at a name to see it
 | **Monitor** | Every part of MLflow and of the running job's Ray Dashboard, one entry each; your jobs and runs; cluster limits and node health |
 | **Docs** | The guides |
 
-Your name at the top right opens the account menu with **Log out**. Log out asks first, then stops the page; jobs you already started keep running.
+The round button with your initial at the top right opens the account menu: your run folder (a click copies its path), Settings, **Hugging Face access** and **Log out**. Log out asks first, then stops the page; jobs you already started keep running.
+
+The button next to it shows how many GPUs are free right now, with a small bar for the free share. A click opens every partition's free GPUs and its free, busy, reserved and down nodes. Reserved nodes are held for a reservation, so they are not counted as free.
 
 In every dialog, the help for a field is behind the small **i** beside its name: point at it to read it. Path boxes suggest folders and files: an empty box offers your run folder, home, scratch and the shared data and model folders, and as you type it lists what is inside the folder typed so far.
 
@@ -100,8 +102,8 @@ In every dialog, the help for a field is behind the small **i** beside its name:
   kept in this browser only. The sun and moon switch in the top bar also changes the theme.
 - **Back.** In the start dialog, going from Train from a saved recipe to New recipe (or from a new recipe on to Train) gives you a
   **Back** button that returns to the form before, as you left it.
-- **Ended jobs.** Jobs that ended in the last 30 days are listed, with their logs. Set `BHASKERA_JOB_HISTORY_DAYS` before starting
-  the dashboard to change that.
+- **Ended jobs.** Every ended job that Slurm still keeps is listed, with its log; nothing is dropped after a set time. To list only the last few days,
+  set `BHASKERA_JOB_HISTORY_DAYS` before starting the dashboard.
 
 ## MLflow and the Ray Dashboard
 
