@@ -44,7 +44,7 @@ The menus across the top follow the order of the work. Point at a name to see it
 | **Monitor** | Every part of MLflow and of the running job's Ray Dashboard, one entry each; your jobs and runs; cluster limits and node health |
 | **Docs** | The guides |
 
-The round button with your initial at the top right opens the account menu: your run folder (a click copies its path), Settings, **Hugging Face access** and **Log out**. Log out asks first, then stops the page; jobs you already started keep running.
+The round button with your initial at the top right opens the account menu: your run folder (a click copies its path, and the row shows a tick), Settings, **Hugging Face access** and **Log out**. Log out asks first, then stops the page; jobs you already started keep running. To open the page again, run your `ssh` command again and reload the tab.
 
 The button next to it shows how many GPUs are free right now, with a small bar for the free share. A click opens every partition's free GPUs and its free, busy, reserved and down nodes. Reserved nodes are held for a reservation, so they are not counted as free.
 
