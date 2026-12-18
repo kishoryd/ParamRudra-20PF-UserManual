@@ -3176,7 +3176,8 @@ starts also stops any MLflow that earlier pages of yours on the same login node 
 </tr>
 </tbody>
 </table>
-<p>Your name at the top right opens the account menu with <strong>Log out</strong>. Log out asks first, then stops the page; jobs you already started keep running.</p>
+<p>The round button with your initial at the top right opens the account menu: your run folder (a click copies its path), Settings, <strong>Hugging Face access</strong> and <strong>Log out</strong>. Log out asks first, then stops the page; jobs you already started keep running.</p>
+<p>The button next to it shows how many GPUs are free right now, with a small bar for the free share. A click opens every partition's free GPUs and its free, busy, reserved and down nodes. Reserved nodes are held for a reservation, so they are not counted as free.</p>
 <p>In every dialog, the help for a field is behind the small <strong>i</strong> beside its name: point at it to read it. Path boxes suggest folders and files: an empty box offers your run folder, home, scratch and the shared data and model folders, and as you type it lists what is inside the folder typed so far.</p>
 <h2 id="what-it-shows">What it shows<a class="headerlink" href="#what-it-shows" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3230,8 +3231,8 @@ starts also stops any MLflow that earlier pages of yours on the same login node 
   kept in this browser only. The sun and moon switch in the top bar also changes the theme.</li>
 <li><strong>Back.</strong> In the start dialog, going from Train from a saved recipe to New recipe (or from a new recipe on to Train) gives you a
   <strong>Back</strong> button that returns to the form before, as you left it.</li>
-<li><strong>Ended jobs.</strong> Jobs that ended in the last 30 days are listed, with their logs. Set <code>BHASKERA_JOB_HISTORY_DAYS</code> before starting
-  the dashboard to change that.</li>
+<li><strong>Ended jobs.</strong> Every ended job that Slurm still keeps is listed, with its log; nothing is dropped after a set time. To list only the last few days,
+  set <code>BHASKERA_JOB_HISTORY_DAYS</code> before starting the dashboard.</li>
 </ul>
 <h2 id="mlflow-and-the-ray-dashboard">MLflow and the Ray Dashboard<a class="headerlink" href="#mlflow-and-the-ray-dashboard" title="Permanent link">&para;</a></h2>
 <p>Both are on the Home page and on Monitor. The ExaAI dashboard is the one address for them; they are reached through the same tunnel (see <a href="../monitoring/#ray-dashboard-charts-and-mlflow-in-one-place">Monitoring</a>), so you never open a second one.</p>
