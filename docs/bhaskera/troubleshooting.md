@@ -132,6 +132,17 @@ The page's links to MLflow and to each job's Ray Dashboard use addresses like `m
   SSH command, `-L [::1]:8265:localhost:<port>` (the same port as the first `-L`), or use Chrome or Firefox, which resolve `*.localhost` themselves.
 - If the MLflow entries are greyed out, MLflow is still starting (the page starts it in the background); wait a few seconds. Restart the page if it does not come.
 - The ExaAI dashboard's **Models** and **Runs** sections do not need MLflow's page: they read the same files directly.
+## Many of your python processes on a login node
+
+Older versions left the dashboard's MLflow running when the page was not closed cleanly (a killed page or a dropped SSH connection), each with four worker processes, so a login node could collect gigabytes of them over a few weeks. ExaAI now stops MLflow with its page and clears these leftovers the next time you open the dashboard on that login node. To clear them without opening the page:
+
+```bash
+module load bhaskera
+python -c "from bhaskera.launcher import dashboard; print(dashboard.sweep_orphan_mlflow(), 'stopped')"
+```
+
+It only stops MLflow servers whose page is gone, on the login node you run it on.
+
 ## "module bhaskera is unknown"
 
 On PARAM Rudra the module is found on every login node except login04, whose `MODULEPATH` lacks `/home/apps/AIStack` (a setup difference on that node, not an ExaAI fault). Use another login node, or add the path yourself: `module use /home/apps/AIStack`, then load it. If it is unknown elsewhere, the module cache may be out of date: `module --ignore_cache load bhaskera/1.0.0`. This also happens for a few minutes after a new version is installed, until the system refreshes its module list.

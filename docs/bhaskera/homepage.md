@@ -28,6 +28,9 @@ the Ray Dashboards of your jobs and your chat servers are reached through socket
 so no other user of a login node can open them. (`bhaskera-dashboard start`, MLflow on its own,
 still listens on a port; use `bhaskera-dashboard ray` on shared login nodes.)
 
+The page's MLflow stops when the page stops, however it ends: closed, killed, or cut off when the SSH connection drops. A page that
+starts also stops any MLflow that earlier pages of yours on the same login node left running, so nothing of yours keeps using the login node's memory.
+
 ## The pages
 
 The menus across the top follow the order of the work. Point at a name to see its menu, or click it to open its page. The ExaAI logo returns to Home (your running jobs and a few numbers).
@@ -47,7 +50,7 @@ In every dialog, the help for a field is behind the small **i** beside its name:
 
 ## What it shows
 
-- **Jobs**: state, partition, nodes and GPUs, a labelled progress bar (once the first step is done) and a labelled time-limit bar, and the live numbers from the job log (loss,
+- **Jobs**: state, partition, nodes and GPUs, the progress (a step bar while training, the stage in words before and after it), the time used of the time limit, and the live numbers from the job log (loss,
   evaluation loss and accuracy, MFU, tokens per second, step time, and the GPU energy used so far). The GPU load of each node is one click away. Buttons
   open the Ray Dashboard, the log, and the run in MLflow. Jobs of yours that ExaAI did not start are shown as such, with their log only.
 - **Runs**: your recent MLflow runs that ExaAI made, including finished and failed ones. The table shows the latest 10; **Show 10 more**, **Show all** and **Show fewer** change that.
@@ -67,6 +70,7 @@ In every dialog, the help for a field is behind the small **i** beside its name:
 - **Hold to confirm.** Remove, Delete files, Restart, Resume, Cancel job and Stop endpoint act only when you hold the button down
   for a second; the button fills while you hold it. A quick click just tells you to hold it. A Restart, Resume or Cancel shows a
   spinner while it is sent, and a job you start shows a tick when Slurm has taken it.
+- **A tick when it worked.** Copy buttons (the log, a command) and Verify on a dataset turn into a green tick for a moment instead of showing a message.
 - **Menus open on hover.** The More and New buttons, the filters, help, notifications, your account and the free-GPU count open
   when the mouse rests on them. A click works too, and is the way on a touch screen or from the keyboard. If you prefer clicking,
   turn **Open menus on hover** off in Settings.
