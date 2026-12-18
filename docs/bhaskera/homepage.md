@@ -95,6 +95,13 @@ In every dialog, the help for a field is behind the small **i** beside its name:
   setting up (node check, Ray, loading the model), training, and wrapping up. Below it, every stage is listed with its time
   and how long it took until the next one, and the longest stage is marked, so a slow start explains itself. Training
   jobs record their stages in `logs/timeline_<job id>.tsv` next to the log; for older jobs only Slurm's times are shown.
+- **How it runs.** A job's panel has a **How it runs** button. It opens a full-width drawing of that job, made from its
+  own recipe and the model's `config.json`. For training you see how the data reaches the GPUs, what each GPU holds
+  (DDP, FSDP, HSDP, pipeline, QLoRA, expert or context parallel), one training step with its optimizer and learning-rate
+  schedule, what gets saved, and the model's layers, dense or mixture of experts. Data preparation, benchmarks and chat
+  servers have their own drawings. Press Back or Esc to return to the job.
+- **Side menu.** The menu on the left shrinks to icons while a details panel is open. The button at the top left keeps it
+  as icons only; click it again for the full menu.
 - **The command behind each start.** Check first shows the `./submit.sh` line it ran, and each job started from the page has a
   **Command** row in its Details, with **Copy**: paste it in a terminal to run the same job again, or change it in a script.
 - **Settings.** Your account menu (the round button at the top right) has a Settings section: **Dark theme**, **Charts on Home**,
