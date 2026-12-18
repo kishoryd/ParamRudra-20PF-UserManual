@@ -166,7 +166,39 @@ When you press **Start**, the page answers at once and the dialog closes: `submi
 - **Clean a data file** (Registry, Data). Type the path of a data file or folder (JSONL, JSON, CSV, TSV, Parquet, Arrow or plain text, also `.gz`), pick its layout, and choose whether to hide personal data (e-mail addresses, phone numbers, card, Aadhaar and social security numbers, IP addresses, passwords and keys). A small CPU job writes `data/clean/<name>.jsonl`.
 - **Judge a model** (Evaluate). Pick a trained run, then either compare it with the base model, score each answer from 1 to 10, or run code tests. For the first two, pick a stronger judge model. This is a one-node GPU job; see [Export, Recommend and Serve](export-and-serve.md#evaluate-with-a-judge-model-and-with-code-tests) for what it does and how many questions to ask.
 
-**Check first** works for merge, clean and judge as for every other job.
+- **Split data** (Datasets, More). Pick a dataset or a path, set the validation and test shares (2% each to start), and name the result. A small CPU job writes `data/split/<name>/train.jsonl`, `validation.jsonl` and `test.jsonl` and registers them as one dataset. Folders of pictures per class are split class by class.
+
+**Check first** works for merge, clean, split and judge as for every other job.
+
+## Adding a dataset
+
+**Datasets › Add dataset** has three ways in.
+
+**Upload from your computer.** First say what you have:
+
+- *One set of files*. Drop the files or a folder, or choose them. Files and folders named train, validation (val, dev) and test are kept apart as they are. Tick **Hold out a validation and a test part** to have the missing parts split off the training rows (2% each by default).
+- *Separate train, validation and test*. Three boxes, one per part; only training is needed.
+
+Row files (JSONL, JSON, CSV, Parquet) and pictures in one folder per class both work. Many small files, such as the 27,000 pictures of EuroSAT, go much faster as one `.zip` or `.tar` file: it is unpacked on the cluster after the upload and the archive file is removed. When the archive holds a single folder, its contents become the dataset. A file inside an archive that would land outside the dataset folder stops the unpacking.
+
+**Download from Hugging Face.** See [Downloads and Dataset Versions](downloads.md). The parts are found by their names.
+
+**Register a folder** that is already on the cluster. Give the folder or file, and the validation and test data when they live somewhere else. The same hold-out option makes the missing parts; for row files over 4 GB use Split data instead.
+
+The row's bin deletes a version. It deletes the files only when they are yours and inside your run folder; otherwise it takes the version off the list and leaves the files where they are.
+
+## Adding a model
+
+**Models › Add model** uploads a Hugging Face model folder from your computer. Drop the folder, choose the folder, or choose the files themselves. A folder dialog only shows folders, so if you want to see and pick the `.safetensors` files, use *choose the files* and select them all, together with `config.json` and the tokenizer files.
+
+Before anything is sent, the dialog lists what it found: `config.json`, the weight files with their total size, and the tokenizer files. It will not start when something needed is missing:
+
+- `config.json` or the weight files are not there;
+- a weight file of a sharded model is missing (for example `model-00003-of-00004.safetensors`);
+- the files are a LoRA adapter (`adapter_config.json`): merge it into its base model first with Save as full model, or upload the base model;
+- the files are GGUF, which is for llama.cpp, not for ExaAI.
+
+Missing tokenizer files only bring a warning, but chat and training need them. **Add a folder on the cluster** runs the same checks.
 
 ## Create a recipe
 
@@ -300,6 +332,19 @@ The model is asked `Question: ... Answer:`, and the test passes an example when 
 that can be worded many ways, change `metric_list` in the generated file (the
 [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness) documents the options), or write the test as multiple choice.
 During training, `logging.mlflow_eval_samples: <n>` also stores example predictions on your validation split at every evaluation.
+
+### Test on held-out data
+
+A dataset with a test part (see [Training, validation and test parts](data.md#training-validation-and-test-parts)) can score a model directly. In **Benchmark**, open *Add a test of your own* and choose **Held-out test data**. Each dataset that has a test part is offered; one click fills in the file and a name. Tick the new test and run it like any other.
+
+The model reads every row of the test data and the score is how well it predicts that text: word and byte perplexity and bits per byte, lower is better. Compare the base model with the tuned one, or two runs trained on the same data. From the terminal:
+
+```bash
+python -m bhaskera.launcher.evaluate init-task --kind text --name support_test --data /path/to/test.jsonl
+./submit.sh eval --run <run id> --tasks support_test
+```
+
+`--data` may also be a folder of test files of one type, such as a downloaded dataset's `_splits/test`.
 
 ## Models
 

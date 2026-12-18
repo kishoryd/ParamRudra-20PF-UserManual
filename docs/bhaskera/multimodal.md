@@ -101,6 +101,8 @@ lora: {enabled: false}                 # true: LoRA on the attention, the new he
 checkpoint: {enabled: true, save_dir: ./checkpoints/vit-food}
 ```
 
+A folder of pictures per class can be uploaded from the page as one `.zip` file (Datasets, Add dataset). Folders named `train`, `val` and `test` with class folders inside are kept as the parts. Otherwise tick *Hold out a validation and a test part*, or use Split data: each class is split on its own, and the parts are lists of the pictures with their labels, which `train_path` and `val_path` read as they are.
+
 DDP, FSDP2 and HSDP (`fsdp.sharding_strategy: HYBRID_SHARD`) work as for language models. The pictures are shuffled once with the run's seed
 (class-per-folder data lists one class after another), each GPU opens its own pictures in the background, and the step line shows images per
 second, patch tokens per second, MFU and memory. The trained model is saved as a Hugging Face folder in `<save_dir>/final` with its classes.

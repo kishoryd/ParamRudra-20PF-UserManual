@@ -77,7 +77,7 @@ python -m bhaskera.launcher.data_tools inspect raw.parquet --format chatml --seq
 python -m bhaskera.launcher.data_tools clean   raw.parquet clean.jsonl --format chatml --mask-pii --max-tokens 4096
 python -m bhaskera.launcher.data_tools clean   books/ clean.jsonl --format text --text-split paragraphs        # plain text
 python -m bhaskera.launcher.data_tools convert data.csv.gz data.jsonl                                           # just change the type
-python -m bhaskera.launcher.data_tools split   clean.jsonl --val-fraction 0.02                                  # train and validation files
+python -m bhaskera.launcher.data_tools split   clean.jsonl --val-fraction 0.02 --test-fraction 0.02             # train, validation and test files
 ```
 
 `clean` makes one pass and says what it dropped and why:
@@ -88,6 +88,30 @@ python -m bhaskera.launcher.data_tools split   clean.jsonl --val-fraction 0.02  
 - **masks personal data** with `--mask-pii`: e-mail addresses, phone numbers (international, American and Indian mobile numbers, also at the end of a sentence), card numbers (only those that start like a real card and pass the Luhn check), Aadhaar numbers (they must pass their check digit), US social security numbers, IP addresses (both kinds), passwords and keys (`password=…`, `api_key: …`, `Bearer …`, `sk-…`, `hf_…`, `AKIA…`) become `[EMAIL]`, `[PHONE]`, `[CARD]`, `[AADHAAR]`, `[SSN]`, `[IP]`, `[SECRET]`. This is pattern matching: it misses names and street addresses, and a version number such as `1.22.15.159` looks like an IP address, so it lowers the risk and does not remove it. A 3.2 GB JSONL file took about 12 minutes to clean on 8 CPUs, and a 1.5 GB Parquet file about 6 minutes in 2 GB of memory (it is read in pieces). Big files can run as a job: `./submit.sh tool data_tools clean <input> <output.jsonl> --mask-pii`.
 
 `--format` is any of the nine layouts, or `text` for plain text rows (`{"text": "..."}`). Parquet and Arrow need `pyarrow`, which the training environment has.
+
+## Training, validation and test parts
+
+A dataset can have three parts, and each has its own job:
+
+| Part | What it is for |
+|---|---|
+| **Training** | What the model learns from. |
+| **Validation** | Checked while training runs: the eval loss, which checkpoint is best, early stopping. The model never learns from it, but the choices made on it make it slightly optimistic. |
+| **Test** | Held out. Training never reads it, so a score on it at the end is a fair measure of the finished model. |
+
+ExaAI finds the parts by their names. Files or folders called `train`, `validation` (also `valid`, `val` or `dev`) and `test` are kept apart as they are, whether they come from Hugging Face, an upload or a folder you register. A dataset that ships only train and test keeps its test part as the test part; it is not used for validation.
+
+When your data is one set, split it:
+
+```bash
+python -m bhaskera.launcher.data_tools split clean.jsonl --val-fraction 0.02 --test-fraction 0.02 --seed 0
+```
+
+This writes `clean.train.jsonl`, `clean.val.jsonl` and `clean.test.jsonl`. The same seed gives the same split every time, so a later run can be compared with an earlier one. `--test-fraction 0` makes no test file. `--register NAME` also registers the three files as one dataset version that remembers its parts. On the page the same tool is **Datasets › More › Split data**; it runs as a small CPU job and writes to `data/split/<name>/`.
+
+A folder of pictures with one sub-folder per class (`EuroSAT/Forest/*.jpg`, `EuroSAT/River/*.jpg`) is split class by class, so every part has every class in the same proportion. The split writes lists of pictures and their labels (`{"image": ..., "label": ...}` per line); the pictures themselves are not copied or moved.
+
+To score a finished model on the test part, see [Test on held-out data](homepage.md#test-on-held-out-data).
 
 ## Data you tokenised yourself
 

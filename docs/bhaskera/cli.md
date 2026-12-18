@@ -23,6 +23,7 @@ This page lists every option ExaAI has: each command with every flag (the comman
 | Benchmark it (pictures, video, audio) | `python -m bhaskera.launcher.evaluate media --run <run id> --data val.jsonl` |
 | Merged Hugging Face folder | `./submit.sh tool export merge --run <run id> --out exports/my-model` |
 | Clean a data file | `./submit.sh tool data_tools clean in.jsonl out.jsonl --mask-pii` |
+| Split into train, validation and test | `./submit.sh tool data_tools split in.jsonl --test-fraction 0.02` |
 | The page, MLflow and the laptop tunnel | `bhaskera-dashboard ray` |
 
 ## submit.sh
@@ -175,7 +176,7 @@ bhaskera-data filter [-h] [--format FORMAT] [--text-split {file,paragraphs,lines
 #### bhaskera-data split
 
 ```
-bhaskera-data split [-h] [--val-fraction VAL_FRACTION] [--seed SEED] [--train-out TRAIN_OUT] [--val-out VAL_OUT] input
+bhaskera-data split [-h] [--val-fraction VAL_FRACTION] [--seed SEED] [--train-out TRAIN_OUT] [--val-out VAL_OUT] [--test-fraction TEST_FRACTION] [--test-out TEST_OUT] [--register NAME] input
 ```
 
 | Option | Meaning |
@@ -185,6 +186,11 @@ bhaskera-data split [-h] [--val-fraction VAL_FRACTION] [--seed SEED] [--train-ou
 | `--seed SEED` | random seed for the split |
 | `--train-out TRAIN_OUT` | training file (default <input>.train.jsonl) |
 | `--val-out VAL_OUT` | validation file (default <input>.val.jsonl) |
+| `--test-fraction TEST_FRACTION` | share of rows held out for the test file (default 0.02; 0: no test file) |
+| `--test-out TEST_OUT` | test file (default <input>.test.jsonl) |
+| `--register NAME` | register the three files as a dataset under this name (its next version if the name exists) |
+
+A folder with one sub-folder of pictures per class is split class by class into lists of pictures and labels.
 
 ### bhaskera-evaluate
 
@@ -236,13 +242,14 @@ bhaskera-evaluate prepare [-h] [--tasks TASKS] [--tasks-dir TASKS_DIR]
 #### bhaskera-evaluate init-task
 
 ```
-bhaskera-evaluate init-task [-h] --name NAME --data DATA [--question-field QUESTION_FIELD] [--answer-field ANSWER_FIELD] [--out OUT]
+bhaskera-evaluate init-task [-h] --name NAME --data DATA [--kind {qa,text}] [--question-field QUESTION_FIELD] [--answer-field ANSWER_FIELD] [--out OUT]
 ```
 
 | Option | Meaning |
 |---|---|
 | `--name NAME` | name of the new test |
-| `--data DATA` | JSONL file, one example per line |
+| `--data DATA` | JSONL file, one example per line (with --kind text: a test file or folder) |
+| `--kind {qa,text}` | qa: questions and answers, scored on the answer (default); text: held-out test data, scored on perplexity |
 | `--question-field QUESTION_FIELD` | field that holds the question (default question) |
 | `--answer-field ANSWER_FIELD` | field that holds the answer (default answer) |
 | `--out OUT` | folder for the task definition (default ./tasks) |

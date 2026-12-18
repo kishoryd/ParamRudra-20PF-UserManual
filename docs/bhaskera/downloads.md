@@ -55,7 +55,9 @@ In **Data** on the Train page press **Register data**, give a name, and choose a
 - A version shows **unchanged**, **changed** or **folder missing**, checked without reading the files; **Verify** reads them and compares the fingerprint.
 - A run records its data version (`dataset.name`, `dataset.version` in MLflow), shown beside the run name.
 - **Training on data that changed after registering is refused**, naming the version, until you register it as a new version or restore the files. Data never registered is not affected.
-- **Forget** removes a version from the list; files are never touched. Runs made before this show no version.
+- A version remembers its **training, validation and test parts** when it has them (found by name, given by you, or split off when it was added). The Datasets table shows them with their row counts, and picking the dataset in Create recipe fills in the training and validation files. The test part is left out of training.
+- **Delete** (the bin on the row, held down to confirm) removes the version. When its files are yours and inside your run folder, they are deleted too. Files outside the run folder, shared folders, and files another version still uses are never deleted: only the entry goes, and the message says so. A running job that uses the files stops the delete.
+- A Hugging Face dataset with a test part keeps it apart (`_splits/test`); the recipe gets it as `data.test_path`. If the dataset has no validation part, 2% of the training rows become one, written once next to the download.
 
 ```bash
 $ python -m bhaskera.dataversions add --name support --path /scratch/<project>/<username>/data/train.jsonl --note "first cut"
