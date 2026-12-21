@@ -4,7 +4,8 @@ icon: material/download
 
 # Installation
 
-There are two ways to use ExaAI on PARAM Rudra. Most users should load the module.
+There are two ways to use ExaAI on PARAM Rudra. Most users should load the module. To use ExaAI on your own GPU machines,
+without Slurm, see [Option C](#option-c-without-slurm).
 
 ## Option A: Module (recommended)
 
@@ -72,6 +73,54 @@ Then tell the job scripts where ExaAI is, and copy the job scripts and recipes:
 $ export BHASKERA_DIR=/scratch/<project>/<username>/Bhaskera   # the clone; add this line to ~/.bashrc
 $ cp -r $BHASKERA_DIR/slurm /scratch/<project>/<username>/bhaskera-runs
 ```
+
+## Option C: Without Slurm
+
+ExaAI does not need Slurm or a shared install. Slurm is only used to get nodes; the training itself runs on Ray, which
+`bhaskera-train` starts by itself. Install your own copy as in Option B on any Linux machine with NVIDIA GPUs (run
+`setup.sh` on the GPU machine, or set `BHASKERA_CUDA`, so that it installs the CUDA build of PyTorch).
+
+**One machine, all its GPUs**
+
+```bash
+$ source .venv/bin/activate
+$ cp configs/text/ddp.yaml my.yaml        # set model.name and the data paths
+$ bhaskera-tokenize --config my.yaml      # once per model family and dataset
+$ bhaskera-train --config my.yaml         # every visible GPU; --num-workers N for fewer
+$ CUDA_VISIBLE_DEVICES=0,1 bhaskera-train --config my.yaml   # or pick the GPUs
+```
+
+DDP, FSDP2, HSDP and QLoRA work the same way as in a job. Without internet on the machine, set `model.name` to a
+local folder.
+
+**Several machines, no scheduler**
+
+Install the same copy at the same path on every machine, or on a file system they all see. Join them into one Ray
+cluster and start training on the first machine:
+
+```bash
+# machine 1
+$ ray start --head --port=6379 --num-gpus=8
+# every other machine
+$ ray start --address=<machine-1-ip>:6379 --num-gpus=8
+
+# machine 1: --num-workers is the total number of GPUs
+$ export RAY_ADDRESS=<machine-1-ip>:6379
+$ bhaskera-train --config my.yaml --num-workers 16
+$ ray stop                                # on every machine when done
+```
+
+If the machines have more than one network, set `NCCL_SOCKET_IFNAME` and `GLOO_SOCKET_IFNAME` to the fast interface
+on every machine before `ray start`, as `train.sbatch` does inside a job.
+
+**What works without Slurm**
+
+| Works | Needs Slurm |
+|---|---|
+| Training, tokenising, data tools (`bhaskera-data`) | `submit.sh` and the queue checks |
+| MLflow records in `~/mlflow-runs` (`mlflow ui --backend-store-uri ~/mlflow-runs`) | Automatic restart after a node fault |
+| Resume: run `bhaskera-train` again with the same config (`checkpoint.resume_step` picks an earlier step) | The Jobs and Cluster pages of the dashboard |
+| Export (`python -m bhaskera.launcher.export`), `bhaskera-infer`, `bhaskera-evaluate` | Sweeps (`bhaskera-sweep submit`) |
 
 ## Verify
 

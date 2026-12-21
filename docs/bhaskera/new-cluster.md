@@ -8,8 +8,8 @@ This page is for the person who installs ExaAI on a cluster for the first time: 
 The other pages of this guide describe PARAM Rudra, where ExaAI has been built and tested. Everything that is specific to a cluster lives in two places you will edit (a cluster profile and a modulefile), so no code needs to change.
 
 !!! warning "What has been tested"
-    ExaAI has been run end to end only on PARAM Rudra: A100 80 GB GPUs, 2 GPUs per node, InfiniBand, Slurm, Lmod, and compute nodes without internet. On any other cluster, treat your first job as a test and follow the check at the end of this page before you tell users it works.
-    GPUs other than the A100 80 GB, CPUs other than x86-64, and CUDA versions other than 12.x have not been tried.
+    ExaAI has been run end to end on PARAM Rudra (A100 80 GB, 2 GPUs per node, InfiniBand, Slurm, Lmod, compute nodes without internet), and its tests and short training runs have passed on H100 nodes. On any other cluster, treat your first job as a test and follow the check at the end of this page before you tell users it works.
+    Other GPUs, CPUs other than x86-64, and CUDA versions other than 12.x have not been tried.
 
 ## What your cluster needs
 
@@ -25,6 +25,8 @@ The other pages of this guide describe PARAM Rudra, where ExaAI has been built a
 
 Helpful but optional: Lmod or Environment Modules (users then run `module load bhaskera`), `sacctmgr` (so the page can show each user's job limits), and a place to keep shared models and data.
 Compute nodes without internet are fine, and are the usual case: ExaAI switches Hugging Face to offline mode inside jobs.
+
+No Slurm? ExaAI also runs on GPU machines without a scheduler, joined with Ray: see [Installation, Option C](installation.md#option-c-without-slurm).
 
 ## Decide these first
 
