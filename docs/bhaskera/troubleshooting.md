@@ -10,7 +10,7 @@ icon: material/lifebuoy
 |---|---|---|
 | `InvalidAuthToken: Authentication token is missing or incorrect`, job ends after ~15 s | Ray newer than 2.56 in your own installation | Install the pinned versions from [Installation](installation.md#option-b-your-own-installation) |
 | `Timed out while waiting for GCS to become available` | Ray could not start on the job's first node | Resubmit; if it repeats on the same node, exclude it (below) |
-| `torch.version.cuda` is `None`, or `CUDA built: None` after `setup.sh` | `setup.sh` ran on a login node without `BHASKERA_CUDA=12.4` | Delete `.venv` and rerun `BHASKERA_CUDA=12.4 bash setup.sh` |
+| `torch.version.cuda` is `None`, or `CUDA built: None` after `setup.sh` | `setup.sh` ran on a login node without `BHASKERA_CUDA=12.8` | Delete `.venv` and rerun `BHASKERA_CUDA=12.8 bash setup.sh` |
 | `preflight reported FAIL` from `submit.sh` | The run does not fit in GPU memory as configured | Use the QLoRA or Pipeline recipe, more stages, or `batch_size: 1` |
 | `CUDA out of memory` | Model or batch too large for the strategy | As above; lower `batch_size` and raise `grad_accum` |
 | `node running low on memory` (Ray kills workers) | Host RAM (about 187 GB per node) exhausted while loading a very large model | Use the Pipeline recipe for that model |

@@ -228,7 +228,7 @@ in GPU memory), then picks the partition and submits:
 Preflight: recipes/qwen3-14b-qlora.yaml
 [PASS] model weights              8 safetensors file(s) in /scratch/<project>/<username>/models/Qwen3-14B
 [PASS] tokenizer                  Qwen2TokenizerFast, vocab 151669
-[PASS] flash-attn                 2.7.3 imports against this torch
+[PASS] flash-attn                 2.8.3 imports against this torch
 [PASS] liger-kernel               imports
 [PASS] tokenized_path             1 parquet file(s), seq_len/model match
 [PASS] val_tokenized_path         1 parquet file(s), seq_len/model match

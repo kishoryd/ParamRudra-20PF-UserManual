@@ -16,7 +16,7 @@ The other pages of this guide describe PARAM Rudra, where ExaAI has been built a
 | Need | Why | Check |
 |---|---|---|
 | Slurm with GPUs requested as `--gres=gpu:N` | Every job goes through `sbatch` | `sinfo -o '%P %G %l'` lists a GPU partition |
-| NVIDIA GPUs and a driver that supports CUDA 12.4 | The installed PyTorch is built for CUDA 12.4 | `nvidia-smi` on a GPU node |
+| NVIDIA GPUs and a driver for CUDA 12 | The installed PyTorch 2.8 is built for CUDA 12.8, which runs on any CUDA 12 driver | `nvidia-smi` on a GPU node |
 | Linux on x86-64 | The prebuilt flash-attention package is for it | `uname -m` prints `x86_64` |
 | A shared file system that the login nodes and all compute nodes see at the same path | The install, recipes, data and checkpoints are read by every node | The same `ls` on a login node and in a job |
 | A login node with internet (compute nodes do not need it) | The installer downloads Python packages and flash-attention; models and datasets are downloaded there too | `curl -sI https://pypi.org` |
@@ -61,17 +61,17 @@ The script makes, under `PREFIX`:
 | Folder | What it holds |
 |---|---|
 | `src/` | The ExaAI source, at `REF` |
-| `python/`, `venv/` | A Python 3.11 interpreter and an environment with PyTorch 2.6 (CUDA 12.4), flash-attention 2.7.3, bitsandbytes, Ray, PEFT and the pinned versions below |
+| `python/`, `venv/` | A Python 3.11 interpreter and an environment with PyTorch 2.8 (CUDA 12.8), transformers 5.25, flash-attention 2.8.3, bitsandbytes, Ray, PEFT and the pinned versions below |
 | `observability/` | Prometheus and Grafana, unless skipped |
 | `share/kit/` | The job scripts (`submit.sh`, `*.sbatch`), ready recipes, the text and multimodal starter configs (`configs/`) and cluster profiles, which users copy |
 
 !!! note "Why the versions are pinned"
     `slurm/requirements-paramrudra.lock` is the exact set of package versions used for every benchmark. With newer Ray and grpcio releases, multi-node jobs fail at start-up (`InvalidAuthToken`, or workers timing out while they wait for the first node). The file's name says PARAM Rudra, but it is simply the tested set. Keep it.
 
-A login node has no GPU, so the installer names CUDA 12.4 itself. At the end it prints one line with the installed versions; check that torch reports a CUDA build, not `cpu`:
+A login node has no GPU, so the installer names CUDA 12.8 itself. At the end it prints one line with the installed versions; check that torch reports a CUDA build, not `cpu`:
 
 ```text
-OK  torch 2.6.0+cu124 (CUDA 12.4)  flash-attn 2.7.3  bitsandbytes 0.50.2  transformers 4.57.6  ray 2.56.1  peft 0.20.0
+OK  torch 2.8.0+cu128 (CUDA 12.8)  flash-attn 2.8.3  bitsandbytes 0.51.0  transformers 5.25.1  ray 2.56.1  peft 0.22.0
 ```
 
 If the login node cannot reach the internet, the installer cannot run as it is: it needs `pypi.org`, `download.pytorch.org` and `github.com`. Use a machine that can, or an internal mirror; offline installs have not been tried.
@@ -127,7 +127,7 @@ export MLFLOW_ALLOW_FILE_STORE=true
 export PATH=$PREFIX/venv/bin:$PATH
 ```
 
-Then look at `$PREFIX/src/bhaskera-activate.sh`, which every job sources. The installer wrote it, and it loads a `cuda/12.4` module when one exists. If your CUDA module has another name, edit that line. A name that cannot be loaded does not stop the job (the load is allowed to fail), so a wrong one shows only as a missing CUDA toolkit; read the first lines of a job log once.
+Then look at `$PREFIX/src/bhaskera-activate.sh`, which every job sources. The installer wrote it, and it loads a `cuda/12.8` module when one exists (PyTorch brings its own CUDA libraries, so the module is only needed for tools that compile, such as SGLang). If your CUDA module has another name, edit that line. A name that cannot be loaded does not stop the job (the load is allowed to fail), so a wrong one shows only as a missing CUDA toolkit; read the first lines of a job log once.
 
 ## Step 4: Shared models and data (optional, recommended)
 
@@ -154,7 +154,7 @@ Do this from a normal user account, not the one that installed. Each step names 
 ```bash
 $ module load bhaskera/1.0.0                         # or the exports above
 $ python -c "import torch, flash_attn, bitsandbytes, bhaskera; print('OK', torch.__version__, torch.version.cuda)"
-OK 2.6.0+cu124 12.4
+OK 2.8.0+cu128 12.8
 $ mkdir -p ~/bhaskera-runs && cp -r $BHASKERA_KIT/. ~/bhaskera-runs/ && cd ~/bhaskera-runs   # or any folder you choose
 $ DRY_RUN=1 ./submit.sh recipes/qwen3-14b-qlora.yaml 1 1      # every check, nothing submitted
 ```

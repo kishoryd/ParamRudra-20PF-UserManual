@@ -4,8 +4,18 @@ icon: material/download
 
 # Installation
 
-There are two ways to use ExaAI on PARAM Rudra. Most users should load the module. To use ExaAI on your own GPU machines,
-without Slurm, see [Option C](#option-c-without-slurm).
+ExaAI can be used with or without Slurm, and with or without a shared installation. Pick the row that fits you:
+
+| Your situation | What to do |
+|---|---|
+| Your cluster already has ExaAI installed (on PARAM Rudra it is) | [Option A: load the module](#option-a-module-recommended) |
+| A shared install exists, but your cluster has no `module` command | [Option A without modules](#option-a-without-modules) |
+| A Slurm cluster, and you want your own copy: no administrator, no modulefile, or you want to change the code | [Option B: your own installation](#option-b-your-own-installation) |
+| No Slurm: one GPU machine, or several machines you can log in to | [Option C: without Slurm](#option-c-without-slurm) |
+| You look after a cluster and want one install for all its users | [Setting Up on Another Cluster](new-cluster.md) (the modulefile is optional there too) |
+
+All of them install the same tested set: Python 3.11, PyTorch 2.8 (CUDA 12.8), transformers 5.25 and flash-attention 2.8.3.
+Options B and C need a Linux x86-64 machine with internet for the install, and NVIDIA GPUs with a CUDA 12 driver to train.
 
 ## Option A: Module (recommended)
 
@@ -42,37 +52,63 @@ then `export BHASKERA_SGLANG_HOME=` that folder).
 
 Continue with the [End-to-end Example](workflow.md).
 
+### Option A without modules
+
+If ExaAI is installed centrally but there is no `module` command, set what the module would set. Ask your administrator
+for the install folder (`<prefix>` below), or put these lines in `~/.bashrc`:
+
+```bash
+$ export BHASKERA_HOME=<prefix>
+$ export BHASKERA_DIR=<prefix>/src BHASKERA_KIT=<prefix>/share/kit
+$ export BHASKERA_CLUSTER_PROFILE=<prefix>/share/kit/clusters/<your cluster>.yaml
+$ export MLFLOW_ALLOW_FILE_STORE=true PATH=<prefix>/venv/bin:$PATH
+```
+
+Then copy the kit into your run folder as shown above and use `./submit.sh` as usual.
+
 ## Option B: Your Own Installation
 
-Install once from a login node into your `/scratch` area (5 to 15 minutes, depending on file-system load). Use this if the module is
-not available, or if you want to change ExaAI's code.
+Use this on a Slurm cluster where ExaAI is not installed, where you cannot or do not want to add a modulefile, or when you
+want to change ExaAI's code. Nothing needs an administrator: everything goes in a folder you own. Install once from a
+login node with internet (5 to 15 minutes, depending on file-system load):
 
 ```bash
 $ cd /scratch/<project>/<username>
 $ git clone https://github.com/kishoryd/Bhaskera.git
 $ cd Bhaskera
-$ BHASKERA_CUDA=12.4 bash setup.sh
+$ BHASKERA_CUDA=12.8 bash setup.sh
 $ source .venv/bin/activate
-$ uv pip install "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.3/flash_attn-2.7.3+cu12torch2.6cxx11abiFALSE-cp311-cp311-linux_x86_64.whl"
 $ uv pip install -r slurm/requirements-paramrudra.lock
 ```
 
 !!! warning "Why each step is needed"
-    - **`BHASKERA_CUDA=12.4`**: login nodes have no GPU. Without it, `setup.sh` finds no CUDA and
-      installs a CPU-only PyTorch that cannot train.
-    - **Prebuilt flash-attention**: `setup.sh` tries to compile flash-attention, which needs the CUDA
-      compiler (`nvcc`); there is no CUDA 12 compiler module on PARAM Rudra, so that step fails. The
-      prebuilt package needs no compiler. All recipes need flash-attention (sequence packing uses it).
-    - **`requirements-paramrudra.lock`**: the exact package versions used for every benchmark run.
-      With newer Ray and grpcio releases, multi-node jobs fail at start-up (`InvalidAuthToken`, or the
-      worker nodes time out waiting for the first node).
+    - **Run it inside the clone.** `setup.sh` writes `bhaskera-activate.sh` into the current folder, and every job sources
+      it from there.
+    - **`BHASKERA_CUDA=12.8`**: login nodes have no GPU. Without it, `setup.sh` finds no CUDA and installs a CPU-only
+      PyTorch that cannot train. On a machine with a GPU it is not needed.
+    - **flash-attention** comes as a prebuilt package for PyTorch 2.8, so no CUDA compiler is needed. `setup.sh` only
+      tries to compile it when the prebuilt package does not fit (not x86-64, or another PyTorch).
+    - **`requirements-paramrudra.lock`**: the exact package versions used for every benchmark run. The name says PARAM
+      Rudra, but it is simply the tested set and works on any cluster. With newer Ray and grpcio releases, multi-node
+      jobs fail at start-up (`InvalidAuthToken`, or the worker nodes time out waiting for the first node).
 
-Then tell the job scripts where ExaAI is, and copy the job scripts and recipes:
+Then tell the job scripts where ExaAI is, and copy the job scripts and recipes into a run folder:
 
 ```bash
 $ export BHASKERA_DIR=/scratch/<project>/<username>/Bhaskera   # the clone; add this line to ~/.bashrc
 $ cp -r $BHASKERA_DIR/slurm /scratch/<project>/<username>/bhaskera-runs
+$ cd /scratch/<project>/<username>/bhaskera-runs
 ```
+
+On a cluster other than PARAM Rudra, tell ExaAI its partitions and nodes with a cluster profile in your run folder:
+
+```bash
+$ mkdir -p .bhaskera && cp clusters/example.yaml .bhaskera/cluster.yaml   # edit partitions, GPUs per node, memory
+$ python -m bhaskera.launcher.cluster_profile show
+```
+
+Without a profile, `./submit.sh` uses the partition in `$BHASKERA_PARTITION` and the hours you give it. Everything else,
+including the dashboard (`bhaskera-dashboard ray`), works as with the module.
 
 ## Option C: Without Slurm
 
@@ -126,5 +162,5 @@ on every machine before `ray start`, as `train.sbatch` does inside a job.
 
 ```bash
 $ python -c "import torch, flash_attn, bitsandbytes, bhaskera; print('OK', torch.__version__, torch.version.cuda)"
-OK 2.6.0+cu124 12.4
+OK 2.8.0+cu128 12.8
 ```
