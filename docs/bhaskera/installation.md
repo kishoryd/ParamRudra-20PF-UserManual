@@ -110,6 +110,13 @@ $ python -m bhaskera.launcher.cluster_profile show
 Without a profile, `./submit.sh` uses the partition in `$BHASKERA_PARTITION` and the hours you give it. Everything else,
 including the dashboard (`bhaskera-dashboard ray`), works as with the module.
 
+Check the install with a short job before anything long (it runs 10 steps):
+
+```bash
+$ ./submit.sh tokenize recipes/tokenize-chatml.yaml
+$ ./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 1 1     # recipe, nodes, hours
+```
+
 ## Option C: Without Slurm
 
 ExaAI does not need Slurm or a shared install. Slurm is only used to get nodes; the training itself runs on Ray, which
@@ -118,21 +125,45 @@ ExaAI does not need Slurm or a shared install. Slurm is only used to get nodes; 
 
 **One machine, all its GPUs**
 
-```bash
-$ source .venv/bin/activate
-$ cp configs/text/ddp.yaml my.yaml        # set model.name and the data paths
-$ bhaskera-tokenize --config my.yaml      # once per model family and dataset
-$ bhaskera-train --config my.yaml         # every visible GPU; --num-workers N for fewer
-$ CUDA_VISIBLE_DEVICES=0,1 bhaskera-train --config my.yaml   # or pick the GPUs
-```
+1. Install your own copy as in Option B, on the GPU machine itself, and activate it:
 
-DDP, FSDP2, HSDP and QLoRA work the same way as in a job. Without internet on the machine, set `model.name` to a
-local folder.
+    ```bash
+    $ cd Bhaskera && source .venv/bin/activate
+    ```
+
+2. Get the model and the data onto the machine. A Hugging Face name works when the machine has internet; otherwise
+   download the model folder first (`python -m bhaskera.downloads get --kind model --repo Qwen/Qwen3-14B --target models/Qwen3-14B`) and use its path.
+
+3. Tokenise the data. Copy the tokenising config and set the model, the data file and its format:
+
+    ```bash
+    $ cp configs/text/tokenize.yaml tok.yaml     # model.name, data.train_path, data.format
+    $ bhaskera-tokenize --config tok.yaml
+    ```
+
+    It prints two folders: the training and the validation cache.
+
+4. Make the training config. Copy a starter, set the same `model.name`, and put the two printed folders into
+   `data.tokenized_path` and `data.val_tokenized_path`:
+
+    ```bash
+    $ cp configs/text/ddp.yaml train.yaml        # or fsdp.yaml, hsdp.yaml; QLoRA: model.quantization: qlora
+    ```
+
+5. Train:
+
+    ```bash
+    $ bhaskera-train --config train.yaml                           # every visible GPU
+    $ CUDA_VISIBLE_DEVICES=0,1 bhaskera-train --config train.yaml  # only GPUs 0 and 1
+    ```
+
+    Checkpoints go to `checkpoints/<run name>` and the run is recorded in `~/mlflow-runs`. Set
+    `training.max_steps: 10` for a first try; it shows within minutes whether everything is in place.
 
 **Several machines, no scheduler**
 
-Install the same copy at the same path on every machine, or on a file system they all see. Join them into one Ray
-cluster and start training on the first machine:
+Do steps 1 to 4 above, with the copy, the model and the data at the same path on every machine (or on a file system
+they all see). Then join the machines into one Ray cluster and start training on the first one:
 
 ```bash
 # machine 1
@@ -142,7 +173,7 @@ $ ray start --address=<machine-1-ip>:6379 --num-gpus=8
 
 # machine 1: --num-workers is the total number of GPUs
 $ export RAY_ADDRESS=<machine-1-ip>:6379
-$ bhaskera-train --config my.yaml --num-workers 16
+$ bhaskera-train --config train.yaml --num-workers 16
 $ ray stop                                # on every machine when done
 ```
 
