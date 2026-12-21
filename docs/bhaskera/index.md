@@ -44,7 +44,7 @@ Two ways to use it: the **command line** (this guide's focus: `./submit.sh` and 
 
 | | |
 |---|---|
-| **Version** | 1.0.0 (Python 3.11, PyTorch 2.6 with CUDA 12.4, transformers 4.57). On PARAM Rudra there is one shared install, `bhaskera/1.0.0`, and it is kept up to date in place, so the name never changes |
+| **Version** | 1.0.0 (Python 3.11, PyTorch 2.8 with CUDA 12.8, transformers 5.25). On PARAM Rudra there is one shared install, `bhaskera/1.0.0`, and it is kept up to date in place, so the name never changes |
 | **Tested models** | Text: Qwen3-14B, Llama-3.3-70B, Mistral-Large-123B (dense); Qwen3-30B-A3B, Qwen3-235B-A22B (MoE). Multimodal: Qwen3-VL-2B, 8B, 32B and 30B-A3B, Qwen2.5-Omni-3B and 7B. Image classes: ViT-Base, Large and Huge, DINOv2-giant |
 | **Parallelism** | QLoRA + DDP (4-bit), DDP, Pipeline, FSDP2, HSDP; expert parallelism and context parallelism (experimental) on DDP |
 | **Multimodal** | Images, video and audio with Qwen3-VL and Qwen2.5-Omni (DDP, FSDP2, HSDP); image classifiers (DDP, FSDP2, HSDP, LoRA) |

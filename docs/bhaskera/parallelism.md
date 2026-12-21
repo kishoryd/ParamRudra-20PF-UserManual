@@ -7,9 +7,9 @@ icon: material/sitemap
 
 | Strategy | In plain words | Use it for | Avoid when |
 |---|---|---|---|
-| **DDP** | Every GPU holds the whole model; only the small LoRA updates cross the network | Models that fit one GPU in bf16 (≈ 14 B and below) | The model is larger than 80 GB |
-| **QLoRA + DDP** | The frozen model is stored in 4-bit so it fits one GPU | 70 B–123 B dense models: fastest at scale | MoE models; Qwen3-235B does not fit |
-| **Pipeline** | Model layers split into stages on different GPUs, like an assembly line | Very large models and **all MoE models** | Very small models |
+| **DDP** | Every GPU holds the whole model; only the small LoRA updates cross the network | Models that fit one GPU in bf16 (≈ 14 B and below), including Qwen3-30B-A3B (MoE), where it is the fastest | The model is larger than 80 GB |
+| **QLoRA + DDP** | The frozen model is stored in 4-bit so it fits one GPU | 70 B–123 B dense models: fastest at scale | MoE models: their stacked experts stay in 16 bits, so it saves little memory; Qwen3-235B does not fit |
+| **Pipeline** | Model layers split into stages on different GPUs, like an assembly line | Very large models, and the fastest choice for Qwen3-235B-A22B | Very small models |
 | **FSDP** | The model is cut into pieces over all GPUs and fetched every step | Only when nothing else fits | Large node counts on PARAM Rudra |
 | **HSDP** | FSDP inside small groups of GPUs | As FSDP; keep a group within one node | Groups spanning nodes (no gain here) |
 
@@ -82,7 +82,7 @@ It gives the same loss and gradients as one process holding every expert (checke
 | DDP, all experts on every GPU | 61.6 GB | about 11 s | 1.5848 |
 | DDP with `expert_parallel: 2` | 34.6 GB | 4.3 to 5.2 s | 1.5845 |
 
-On two nodes (four GPUs, groups of two) the same run reached about 1,600 tokens per second. Checkpoints, evaluation and resuming work with it. The benchmark tables in this guide used Pipeline for the mixture-of-experts models; expert parallelism was not part of them, so compare the two on your own model.
+On two nodes (four GPUs, groups of two) the same run reached about 1,600 tokens per second. Checkpoints, evaluation and resuming work with it. The benchmark tables in this guide do not include expert parallelism, so compare it with plain DDP on your own model.
 
 ## Context parallelism (long sequences, DDP), experimental
 
