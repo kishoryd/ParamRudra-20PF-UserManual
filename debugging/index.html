@@ -3111,7 +3111,7 @@
 <h3 id="using-gdb-example-inspecting-the-code">Using gdb (example – inspecting the code)<a class="headerlink" href="#using-gdb-example-inspecting-the-code" title="Permanent link">&para;</a></h3>
 <p>For this case study, we have a small program that generates a long unique random number for each run.</p>
 <p>Let’s look at the code we have.</p>
-<p><img alt="Debugging code" loading="lazy" src="assets/img/Debug1.png" /></p>
+<p><img alt="Debugging code" loading="lazy" src="../assets/img/Debug1.png" /></p>
 <p>Figure - Snapshot of debugging process </p>
 <p><strong>Things to note:</strong></p>
 <p>1) We have a few libraries included for the functions that are used in the program.</p>
@@ -3121,7 +3121,7 @@
 <p>3) Then, we have a function by name ‘rand_fract’ that iterates over two loops and using the values of iterators (‘i’ and ‘j’), it calculates a small random number. Since, ‘rand()’ function is used for the outer loop, its number of iterations cannot be clearly defined which gives the function a random nature.</p>
 <p>4) The next function is as simple as its name is. It just takes an unsigned integer and returns its factorial.</p>
 <p>PART 2:</p>
-<p><img alt=" Debugging Code " loading="lazy" src="assets/img/Debug2.png" /></p>
+<p><img alt=" Debugging Code " loading="lazy" src="../assets/img/Debug2.png" /></p>
 <p>Figure - Snapshot of debugging process </p>
 <p><strong>Things to note:</strong></p>
 <p>1) This is the main function of the program.</p>
@@ -3135,89 +3135,89 @@
 <p>g) The remaining partial part of the final random value is generated using a basic rand() modulo 10 operation.</p>
 <h3 id="using-gdb-example-using-the-debugger">Using gdb (example – using the debugger)<a class="headerlink" href="#using-gdb-example-using-the-debugger" title="Permanent link">&para;</a></h3>
 <p>The code that we looked upon seems correct, as well as it compiles successfully without any errors. But, when we run this code snippet, this is the result we get.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug3.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug3.png" /></p>
 <p>Figure- Output at a debugging stage</p>
 <p>The program ended up with a core dump without giving much information but just ‘Floating point exception’. Now let’s compile the code with debugging information and run the program simply with gdb.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug4.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug4.png" /></p>
 <p>Figure-  Snapshot of debugging process</p>
 <p>Here we compiled the code using ‘-g’ and then used the ‘run’ command we studied earlier for running the program. You can observe that the debugger stopped at line number 13 where the ‘Floating point exception (SIGFPE)’ occurred. At this point we can even go and check the code at line number 13. But for now, let’s check what other information we can get from the debugger. Let’s check the values of the variables ‘i’ and ‘j’ at this point.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug5.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug5.png" /></p>
 <p>Figure- Output depicting “Arithmetic Exception”</p>
 <p>The values of both ‘i’ and ‘j’ appear to be ‘0’ and thus a divide by zero exception is what caused our program to terminate. Let’s update the code such that the value of ‘i’ and ‘j’ will never become ‘0’. This is the modified code:</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug6.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug6.png" /></p>
 <p>Figure-  Snapshot of debugging process</p>
 <p>Thus, we just updated the loop index variables to start from ‘1’ instead of ‘0’. Thus, using gdb, it was very simple to identify the point where the error occurred. Let’s re-run our updated code and check what we get.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug7.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug7.png" /></p>
 <p>Figure-  Well, we dumped core !!</p>
 <p>What!? This is unexpected. We just cured the error part of our program and still getting an FPE. Let’s go through the debugger and check where the error point is right now.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug8.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug8.png" /></p>
 <p>Figure- Snapshot of debugging process</p>
 <p>The debugger output shows that the error occurred on the same line as earlier. But in this case, the value of ‘i’ and ‘j’ are not ‘0,0’ but they are ‘1, -1’ which is causing the denominator at line 13 to be ‘0’ and thus, causing an FPE. In addition to print commands, we have also issued the ‘list’ command which shows the nearby 10 lines of the code where the program stopped.</p>
 <p>You can observe that some bugs in the programs are easier to debug but some aren’t.</p>
 <p>We will have to dig in much more to find out what is going on. Also, to be noted, we have our inner loop iterating from 1 to N (which is 100), but still the value of ‘j’ is printed out to be ‘-1’. How is this even possible!? Smart programmers would have the problem identified, but let’s stick to the basics on how to gdb. Let us use the ‘break’ command and set a breakpoint at line number 13 and observe what is going on.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug9.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug9.png" /></p>
 <p>Figure- Setting Breakpoint</p>
 <p>Thus, using the command ‘break 13’ we have set the breakpoint at line number 13 which was verified using the ‘info breakpoint’ command. Then, we reran the program with the ‘run’ command. At line 13 the program stopped and using the ‘print’ command we checked the values of ‘i’ and ‘j’. t this point, all seems to be well. Now, let’s proceed further. For stepping 1 instruction we can use the ‘step’ command. Let’s do that and observe the value of ‘j’.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug10.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug10.png" /></p>
 <p>Figure- single stepping through to catch error!!</p>
 <p>You can observe the usage of the ‘step’ command. We are going through the program line by line and checking the values of the variable ‘j’.</p>
 <p>There seems to be a lot of writing/typing of the ‘step’ command just to proceed with the program. Since we have already set a breakpoint at line 13, we can use another command called ‘continue’. This command continues the program till the next breakpoint or the end of the program.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug11.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug11.png" /></p>
 <p>Figure- Debugging continued</p>
 <p>You can see that we reduced the typing of the ‘step’ command by 3 times to a ‘continue’ command just 1 time. But this is also having us write ‘continue’ and ‘print’ multiple times. Let us use some other utility in gdb known as ‘data breakpoints’ also known as watchpoints. But before that, let us delete the existing breakpoint using the ‘delete’ command.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug12.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug12.png" /></p>
 <p>Figure-  Debugging continued</p>
 <p>Now let us see how to set a watchpoint.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug13.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug13.png" /></p>
 <p>Figure-  Setting a watchpoint</p>
 <p>Thus, using the command ‘watch j’ we have set a watchpoint over ‘j’. Now every time when the value of ‘j’ changes, a break will occur. You can also note the old and new values of ‘j’ printed out at each break. Another point to note is that after having one ‘continue’ command, the program had a break. Further, by just pressing the ‘Enter/Return’ button on the keyboard, the continue command was repeated. Thus, by pressing the ‘Enter/Return’ button, the last command is repeated. At this point, we have learned much about the debugger, but we are still not able to proceed fast with our error. Is there any other way to proceed? Well, yes!!</p>
 <p>We want to observe at the point where the value of ‘j’ reaches closer to ‘N i.e. 100’. Which means that we are only concerned about what happens after ‘j’ reaches 99. Here, we land up on using what are called conditional breakpoints. First, we will delete our watchpoint and then make use of the conditional breakpoint.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug14.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug14.png" /></p>
 <p>Figure- Debugging continued</p>
 <p>You can observe another variant of the ‘break’ command. We have explicitly stated the file and the line number along with a condition to stop. This is useful, when the source code is large and has multiple files. After setting a conditional break, we stopped at the point where the value of ‘j’ becomes ‘99’. Now, let us see what happens next. Since, this is a critical point at which we could observe the program, it is better if we step in the program using the ‘step’ command instead of relying on any break/watch points.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug15.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug15.png" /></p>
 <p>Figure-  Well, Back to square one !!</p>
 <p>This is unexpected!! The value of ‘j’ should never be 100 or anything above it.</p>
 <p>Thus, something is wrong with the conditional statement!!</p>
 <p>By observation, we have figured out that the condition is itself wrong. It should have been ‘j &lt; N’ instead of ‘i &lt; N’. This is a silly mistake of the programmer that led us to this much of an effort.</p>
 <p>Also, the value of ‘j’ which was observed as ‘-1’ was an outcome of the ‘short’ data type overflow i.e. the value of ‘j’ went from 1 to 32767 (assuming short as 2 bytes) and then from -32768 to -1.</p>
 <p>Finally, a hard programming bug was discovered. Let us correct this error and rerun the program.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug16.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug16.png" /></p>
 <p>Figure- Again, Dumping Core!! Things are getting interesting or frustrating or both!!</p>
 <p>Sometimes the program is getting the correct output, but sometimes, we are getting a segmentation fault. Debugging such a program may be tricky since the occurrence of the bug is low. We will proceed with our standard debugger steps to identify the error.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug17.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug17.png" /></p>
 <p>Figure-  Debugging continued</p>
 <p>We compiled the code and ran it using the debugger. But the program completed successfully. Let us rerun it till a point where the program fails.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug18.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug18.png" /></p>
 <p>Figure- Debugging continued</p>
 <p>Here we observe a point where the program exited at the function ‘factorial’.</p>
 <p>This is a point where the debugger didn’t give much information about what the value of the variable ‘x’ was. It just pointed out that the program failed at the function named ‘factorial’. That’s it!</p>
 <p>Another reason for such kind of output would be because of the recursive nature of the function. The stack frame where the function ‘factorial’ failed could be in a long nest of recursive calls. At such points, it would be better to inspect the program at an earlier point and look for errors. Let us have a breakpoint before the ‘factorial’ function was called and view the value of the parameters that are passed to the function.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug19.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug19.png" /></p>
 <p>Figure- Debugging continued (Will it ever end?)</p>
 <p>Thus, we have set a breakpoint before the call of the function ‘factorial’ and run the program. For the value of ‘f1 = 8’ for the ‘factorial’ function the process seems to exit normally. Let us rerun.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug20.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug20.png" /></p>
 <p>Figure-  We are almost there!!</p>
 <p>Unexpectedly, we have got the value of ‘f1’ as ‘-8’ and the program seems to have crashed. Let us observe the ‘rand_fract’ function and ‘factorial’ function once again. And study the behavior of the functions where we could get a negative number.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug21.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug21.png" /></p>
 <p>Figure- Debugging continued</p>
 <p>Important points here to observe are:</p>
 <p>The ‘rand_fract’ function is returning a datatype of ‘short’ while the calculation of the return value could be significantly large which may overflow the size of ‘short’, thus, causing a negative answer.</p>
 <p>The function ‘factorial’ is expecting a value of type ‘unsigned int’. Since the value passed to the function is a negative value, having an implicit conversion from a negative number to an unsigned number means that we are having a very large value passed to the factorial function.</p>
 <p>Also, since the ‘factorial’ function is recursive, passing a very large number to it could cause multiple calls to the same function and thus, overflowing the stack provided to the user.</p>
 <p>Now let us step further into our program and see whether what we are discussing is the same behavior that is being observed.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug22.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug22.png" /></p>
 <p>Figure-  At last, a clue!!!</p>
 <p>This is what we had expected.</p>
 <p>A number ‘-1’ passed to the ‘factorial’ function is being implicitly converted to a very large number ‘4294967295’.</p>
 <p>Stepping in more reveals the recursive behavior of the ‘factorial’ function i.e. each call is having a sub call to the same function with one value less. Thus, what to do in these types of cases. Assume you have a large code where these functions are called from multiple locations.</p>
 <p>Modifying the signature of any of the functions means changing the code everywhere where the function is called. This is not affordable. These are some cases, where a choice is to be made where patching the code is necessary for semantics of the program.</p>
 <p>Let us observe a piece of code where this change can be made and then test our program for the expected results.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug23.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug23.png" /></p>
 <p>Figure- Correction applied</p>
 <p>By observing the code, we find out that the expected value of ‘f1’ is between ‘0 to 9’ (because of the modulo 10 operation).</p>
 <p>Thus, without changing the signature of any function, we have inserted a patch (the highlighted) portion, that maintains the semantics of the code as well cures the problem that we had. Now let us rerun and check our final program.</p>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug24.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug24.png" /></p>
 <p>Figure-  Resolved</p>
 <p>Thus, we are getting the correct results as expected.</p>
 <h3 id="conclusion">Conclusion<a class="headerlink" href="#conclusion" title="Permanent link">&para;</a></h3>
@@ -3231,14 +3231,14 @@
 <li>Using simple utilities from the ‘GNU Debugger’ can help in getting rid of problems causing bugs in large programs.</li>
 </ul>
 <h3 id="overall-coding-modifications-done">Overall Coding Modifications Done<a class="headerlink" href="#overall-coding-modifications-done" title="Permanent link">&para;</a></h3>
-<p><img alt="Debugging" loading="lazy" src="assets/img/Debug25.png" /></p>
+<p><img alt="Debugging" loading="lazy" src="../assets/img/Debug25.png" /></p>
 <p>Figure-  What all we did to get things right !</p>
 <p>Typical session:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>(gdb) break main
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>(gdb) run
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>(gdb) next
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>(gdb) print myvar
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>(gdb) watch total          # stop when 'total' changes
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>(gdb) watch total          # stop when &#39;total&#39; changes
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>(gdb) continue
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>(gdb) backtrace            # where am I when it crashed?
 </code></pre></div>
@@ -3259,7 +3259,7 @@
 <li><strong>Exit codes.</strong> Any non-zero exit code marks the job <code>FAILED</code>. If a signal
    killed it, the signal number is shown after the exit code (e.g. <code>9:0</code>).</li>
 <li><strong>Why is it pending?</strong>
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>scontrol<span class="w"> </span>show<span class="w"> </span>job<span class="w"> </span>&lt;jobid&gt;<span class="w">      </span><span class="c1"># read the 'Reason' field</span>
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>scontrol<span class="w"> </span>show<span class="w"> </span>job<span class="w"> </span>&lt;jobid&gt;<span class="w">      </span><span class="c1"># read the &#39;Reason&#39; field</span>
 </code></pre></div></li>
 </ol>
 <h2 id="common-pitfalls-from-real-cases">Common pitfalls (from real cases)<a class="headerlink" href="#common-pitfalls-from-real-cases" title="Permanent link">&para;</a></h2>

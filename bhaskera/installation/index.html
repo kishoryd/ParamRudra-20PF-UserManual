@@ -1877,6 +1877,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Option A: Module (recommended)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#option-a-without-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option A without modules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1884,6 +1901,17 @@
     <span class="md-ellipsis">
       
         Option B: Your Own Installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#option-c-without-slurm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option C: Without Slurm
       
     </span>
   </a>
@@ -2690,6 +2718,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Option A: Module (recommended)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#option-a-without-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option A without modules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2697,6 +2742,17 @@
     <span class="md-ellipsis">
       
         Option B: Your Own Installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#option-c-without-slurm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option C: Without Slurm
       
     </span>
   </a>
@@ -2757,7 +2813,39 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<p>There are two ways to use ExaAI on PARAM Rudra. Most users should load the module.</p>
+<p>ExaAI can be used with or without Slurm, and with or without a shared installation. Pick the row that fits you:</p>
+<table>
+<thead>
+<tr>
+<th>Your situation</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your cluster already has ExaAI installed (on PARAM Rudra it is)</td>
+<td><a href="#option-a-module-recommended">Option A: load the module</a></td>
+</tr>
+<tr>
+<td>A shared install exists, but your cluster has no <code>module</code> command</td>
+<td><a href="#option-a-without-modules">Option A without modules</a></td>
+</tr>
+<tr>
+<td>A Slurm cluster, and you want your own copy: no administrator, no modulefile, or you want to change the code</td>
+<td><a href="#option-b-your-own-installation">Option B: your own installation</a></td>
+</tr>
+<tr>
+<td>No Slurm: one GPU machine, or several machines you can log in to</td>
+<td><a href="#option-c-without-slurm">Option C: without Slurm</a></td>
+</tr>
+<tr>
+<td>You look after a cluster and want one install for all its users</td>
+<td><a href="../new-cluster/">Setting Up on Another Cluster</a> (the modulefile is optional there too)</td>
+</tr>
+</tbody>
+</table>
+<p>All of them install the same tested set: Python 3.11, PyTorch 2.8 (CUDA 12.8), transformers 5.25 and flash-attention 2.8.3.
+Options B and C need a Linux x86-64 machine with internet for the install, and NVIDIA GPUs with a CUDA 12 driver to train.</p>
 <h2 id="option-a-module-recommended">Option A: Module (recommended)<a class="headerlink" href="#option-a-module-recommended" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$<span class="w"> </span>module<span class="w"> </span>avail<span class="w"> </span>bhaskera
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>$<span class="w"> </span>module<span class="w"> </span>load<span class="w"> </span>bhaskera/1.0.0
@@ -2801,37 +2889,109 @@
 <code>--engine sglang</code>, install it once into your own folder on a login node with internet (<code>bash install-sglang.sh /scratch/&lt;project&gt;/&lt;username&gt;/sglang</code>,
 then <code>export BHASKERA_SGLANG_HOME=</code> that folder).</p>
 <p>Continue with the <a href="../workflow/">End-to-end Example</a>.</p>
+<h3 id="option-a-without-modules">Option A without modules<a class="headerlink" href="#option-a-without-modules" title="Permanent link">&para;</a></h3>
+<p>If ExaAI is installed centrally but there is no <code>module</code> command, set what the module would set. Ask your administrator
+for the install folder (<code>&lt;prefix&gt;</code> below), or put these lines in <code>~/.bashrc</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">BHASKERA_HOME</span><span class="o">=</span>&lt;prefix&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">BHASKERA_DIR</span><span class="o">=</span>&lt;prefix&gt;/src<span class="w"> </span><span class="nv">BHASKERA_KIT</span><span class="o">=</span>&lt;prefix&gt;/share/kit
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">BHASKERA_CLUSTER_PROFILE</span><span class="o">=</span>&lt;prefix&gt;/share/kit/clusters/&lt;your<span class="w"> </span>cluster&gt;.yaml
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">MLFLOW_ALLOW_FILE_STORE</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span>&lt;prefix&gt;/venv/bin:<span class="nv">$PATH</span>
+</code></pre></div>
+<p>Then copy the kit into your run folder as shown above and use <code>./submit.sh</code> as usual.</p>
 <h2 id="option-b-your-own-installation">Option B: Your Own Installation<a class="headerlink" href="#option-b-your-own-installation" title="Permanent link">&para;</a></h2>
-<p>Install once from a login node into your <code>/scratch</code> area (5 to 15 minutes, depending on file-system load). Use this if the module is
-not available, or if you want to change ExaAI's code.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>$<span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/kishoryd/Bhaskera.git
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>Bhaskera
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>$<span class="w"> </span><span class="nv">BHASKERA_CUDA</span><span class="o">=</span><span class="m">12</span>.4<span class="w"> </span>bash<span class="w"> </span>setup.sh
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>$<span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.3/flash_attn-2.7.3+cu12torch2.6cxx11abiFALSE-cp311-cp311-linux_x86_64.whl"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>$<span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>slurm/requirements-paramrudra.lock
+<p>Use this on a Slurm cluster where ExaAI is not installed, where you cannot or do not want to add a modulefile, or when you
+want to change ExaAI's code. Nothing needs an administrator: everything goes in a folder you own. Install once from a
+login node with internet (5 to 15 minutes, depending on file-system load):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>$<span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/kishoryd/Bhaskera.git
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>Bhaskera
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>$<span class="w"> </span><span class="nv">BHASKERA_CUDA</span><span class="o">=</span><span class="m">12</span>.8<span class="w"> </span>bash<span class="w"> </span>setup.sh
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>$<span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>slurm/requirements-paramrudra.lock
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Why each step is needed</p>
 <ul>
-<li><strong><code>BHASKERA_CUDA=12.4</code></strong>: login nodes have no GPU. Without it, <code>setup.sh</code> finds no CUDA and
-  installs a CPU-only PyTorch that cannot train.</li>
-<li><strong>Prebuilt flash-attention</strong>: <code>setup.sh</code> tries to compile flash-attention, which needs the CUDA
-  compiler (<code>nvcc</code>); there is no CUDA 12 compiler module on PARAM Rudra, so that step fails. The
-  prebuilt package needs no compiler. All recipes need flash-attention (sequence packing uses it).</li>
-<li><strong><code>requirements-paramrudra.lock</code></strong>: the exact package versions used for every benchmark run.
-  With newer Ray and grpcio releases, multi-node jobs fail at start-up (<code>InvalidAuthToken</code>, or the
-  worker nodes time out waiting for the first node).</li>
+<li><strong>Run it inside the clone.</strong> <code>setup.sh</code> writes <code>bhaskera-activate.sh</code> into the current folder, and every job sources
+  it from there.</li>
+<li><strong><code>BHASKERA_CUDA=12.8</code></strong>: login nodes have no GPU. Without it, <code>setup.sh</code> finds no CUDA and installs a CPU-only
+  PyTorch that cannot train. On a machine with a GPU it is not needed.</li>
+<li><strong>flash-attention</strong> comes as a prebuilt package for PyTorch 2.8, so no CUDA compiler is needed. <code>setup.sh</code> only
+  tries to compile it when the prebuilt package does not fit (not x86-64, or another PyTorch).</li>
+<li><strong><code>requirements-paramrudra.lock</code></strong>: the exact package versions used for every benchmark run. The name says PARAM
+  Rudra, but it is simply the tested set and works on any cluster. With newer Ray and grpcio releases, multi-node
+  jobs fail at start-up (<code>InvalidAuthToken</code>, or the worker nodes time out waiting for the first node).</li>
 </ul>
 </div>
-<p>Then tell the job scripts where ExaAI is, and copy the job scripts and recipes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">BHASKERA_DIR</span><span class="o">=</span>/scratch/&lt;project&gt;/&lt;username&gt;/Bhaskera<span class="w">   </span><span class="c1"># the clone; add this line to ~/.bashrc</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>$<span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span><span class="nv">$BHASKERA_DIR</span>/slurm<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs
+<p>Then tell the job scripts where ExaAI is, and copy the job scripts and recipes into a run folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">BHASKERA_DIR</span><span class="o">=</span>/scratch/&lt;project&gt;/&lt;username&gt;/Bhaskera<span class="w">   </span><span class="c1"># the clone; add this line to ~/.bashrc</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>$<span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span><span class="nv">$BHASKERA_DIR</span>/slurm<span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/scratch/&lt;project&gt;/&lt;username&gt;/bhaskera-runs
 </code></pre></div>
+<p>On a cluster other than PARAM Rudra, tell ExaAI its partitions and nodes with a cluster profile in your run folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>$<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>.bhaskera<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>clusters/example.yaml<span class="w"> </span>.bhaskera/cluster.yaml<span class="w">   </span><span class="c1"># edit partitions, GPUs per node, memory</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.cluster_profile<span class="w"> </span>show
+</code></pre></div>
+<p>Without a profile, <code>./submit.sh</code> uses the partition in <code>$BHASKERA_PARTITION</code> and the hours you give it. Everything else,
+including the dashboard (<code>bhaskera-dashboard ray</code>), works as with the module.</p>
+<h2 id="option-c-without-slurm">Option C: Without Slurm<a class="headerlink" href="#option-c-without-slurm" title="Permanent link">&para;</a></h2>
+<p>ExaAI does not need Slurm or a shared install. Slurm is only used to get nodes; the training itself runs on Ray, which
+<code>bhaskera-train</code> starts by itself. Install your own copy as in Option B on any Linux machine with NVIDIA GPUs (run
+<code>setup.sh</code> on the GPU machine, or set <code>BHASKERA_CUDA</code>, so that it installs the CUDA build of PyTorch).</p>
+<p><strong>One machine, all its GPUs</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>$<span class="w"> </span>cp<span class="w"> </span>configs/text/ddp.yaml<span class="w"> </span>my.yaml<span class="w">        </span><span class="c1"># set model.name and the data paths</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>$<span class="w"> </span>bhaskera-tokenize<span class="w"> </span>--config<span class="w"> </span>my.yaml<span class="w">      </span><span class="c1"># once per model family and dataset</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>$<span class="w"> </span>bhaskera-train<span class="w"> </span>--config<span class="w"> </span>my.yaml<span class="w">         </span><span class="c1"># every visible GPU; --num-workers N for fewer</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>$<span class="w"> </span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="m">0</span>,1<span class="w"> </span>bhaskera-train<span class="w"> </span>--config<span class="w"> </span>my.yaml<span class="w">   </span><span class="c1"># or pick the GPUs</span>
+</code></pre></div>
+<p>DDP, FSDP2, HSDP and QLoRA work the same way as in a job. Without internet on the machine, set <code>model.name</code> to a
+local folder.</p>
+<p><strong>Several machines, no scheduler</strong></p>
+<p>Install the same copy at the same path on every machine, or on a file system they all see. Join them into one Ray
+cluster and start training on the first machine:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># machine 1</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>$<span class="w"> </span>ray<span class="w"> </span>start<span class="w"> </span>--head<span class="w"> </span>--port<span class="o">=</span><span class="m">6379</span><span class="w"> </span>--num-gpus<span class="o">=</span><span class="m">8</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># every other machine</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>$<span class="w"> </span>ray<span class="w"> </span>start<span class="w"> </span>--address<span class="o">=</span>&lt;machine-1-ip&gt;:6379<span class="w"> </span>--num-gpus<span class="o">=</span><span class="m">8</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># machine 1: --num-workers is the total number of GPUs</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">RAY_ADDRESS</span><span class="o">=</span>&lt;machine-1-ip&gt;:6379
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>$<span class="w"> </span>bhaskera-train<span class="w"> </span>--config<span class="w"> </span>my.yaml<span class="w"> </span>--num-workers<span class="w"> </span><span class="m">16</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>$<span class="w"> </span>ray<span class="w"> </span>stop<span class="w">                                </span><span class="c1"># on every machine when done</span>
+</code></pre></div>
+<p>If the machines have more than one network, set <code>NCCL_SOCKET_IFNAME</code> and <code>GLOO_SOCKET_IFNAME</code> to the fast interface
+on every machine before <code>ray start</code>, as <code>train.sbatch</code> does inside a job.</p>
+<p><strong>What works without Slurm</strong></p>
+<table>
+<thead>
+<tr>
+<th>Works</th>
+<th>Needs Slurm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training, tokenising, data tools (<code>bhaskera-data</code>)</td>
+<td><code>submit.sh</code> and the queue checks</td>
+</tr>
+<tr>
+<td>MLflow records in <code>~/mlflow-runs</code> (<code>mlflow ui --backend-store-uri ~/mlflow-runs</code>)</td>
+<td>Automatic restart after a node fault</td>
+</tr>
+<tr>
+<td>Resume: run <code>bhaskera-train</code> again with the same config (<code>checkpoint.resume_step</code> picks an earlier step)</td>
+<td>The Jobs and Cluster pages of the dashboard</td>
+</tr>
+<tr>
+<td>Export (<code>python -m bhaskera.launcher.export</code>), <code>bhaskera-infer</code>, <code>bhaskera-evaluate</code></td>
+<td>Sweeps (<code>bhaskera-sweep submit</code>)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>$<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import torch, flash_attn, bitsandbytes, bhaskera; print('OK', torch.__version__, torch.version.cuda)"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>OK<span class="w"> </span><span class="m">2</span>.6.0+cu124<span class="w"> </span><span class="m">12</span>.4
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>$<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import torch, flash_attn, bitsandbytes, bhaskera; print(&#39;OK&#39;, torch.__version__, torch.version.cuda)&quot;</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>OK<span class="w"> </span><span class="m">2</span>.8.0+cu128<span class="w"> </span><span class="m">12</span>.8
 </code></pre></div>
 
 

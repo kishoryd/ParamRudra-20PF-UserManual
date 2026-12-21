@@ -3011,8 +3011,8 @@
 </tr>
 <tr>
 <td><code>torch.version.cuda</code> is <code>None</code>, or <code>CUDA built: None</code> after <code>setup.sh</code></td>
-<td><code>setup.sh</code> ran on a login node without <code>BHASKERA_CUDA=12.4</code></td>
-<td>Delete <code>.venv</code> and rerun <code>BHASKERA_CUDA=12.4 bash setup.sh</code></td>
+<td><code>setup.sh</code> ran on a login node without <code>BHASKERA_CUDA=12.8</code></td>
+<td>Delete <code>.venv</code> and rerun <code>BHASKERA_CUDA=12.8 bash setup.sh</code></td>
 </tr>
 <tr>
 <td><code>preflight reported FAIL</code> from <code>submit.sh</code></td>
@@ -3244,7 +3244,7 @@
 <h2 id="many-of-your-python-processes-on-a-login-node">Many of your python processes on a login node<a class="headerlink" href="#many-of-your-python-processes-on-a-login-node" title="Permanent link">&para;</a></h2>
 <p>Older versions left the dashboard's MLflow running when the page was not closed cleanly (a killed page or a dropped SSH connection), each with four worker processes, so a login node could collect gigabytes of them over a few weeks. ExaAI now stops MLflow with its page and clears these leftovers the next time you open the dashboard on that login node. To clear them without opening the page:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>module<span class="w"> </span>load<span class="w"> </span>bhaskera
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from bhaskera.launcher import dashboard; print(dashboard.sweep_orphan_mlflow(), 'stopped')"</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;from bhaskera.launcher import dashboard; print(dashboard.sweep_orphan_mlflow(), &#39;stopped&#39;)&quot;</span>
 </code></pre></div>
 <p>It only stops MLflow servers whose page is gone, on the login node you run it on.</p>
 <h2 id="module-bhaskera-is-unknown">"module bhaskera is unknown"<a class="headerlink" href="#module-bhaskera-is-unknown" title="Permanent link">&para;</a></h2>

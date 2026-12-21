@@ -2915,8 +2915,8 @@
 The other pages of this guide describe PARAM Rudra, where ExaAI has been built and tested. Everything that is specific to a cluster lives in two places you will edit (a cluster profile and a modulefile), so no code needs to change.</p>
 <div class="admonition warning">
 <p class="admonition-title">What has been tested</p>
-<p>ExaAI has been run end to end only on PARAM Rudra: A100 80 GB GPUs, 2 GPUs per node, InfiniBand, Slurm, Lmod, and compute nodes without internet. On any other cluster, treat your first job as a test and follow the check at the end of this page before you tell users it works.
-GPUs other than the A100 80 GB, CPUs other than x86-64, and CUDA versions other than 12.x have not been tried.</p>
+<p>ExaAI has been run end to end on PARAM Rudra (A100 80 GB, 2 GPUs per node, InfiniBand, Slurm, Lmod, compute nodes without internet), and its tests and short training runs have passed on H100 nodes. On any other cluster, treat your first job as a test and follow the check at the end of this page before you tell users it works.
+Other GPUs, CPUs other than x86-64, and CUDA versions other than 12.x have not been tried.</p>
 </div>
 <h2 id="what-your-cluster-needs">What your cluster needs<a class="headerlink" href="#what-your-cluster-needs" title="Permanent link">&para;</a></h2>
 <table>
@@ -2934,8 +2934,8 @@ GPUs other than the A100 80 GB, CPUs other than x86-64, and CUDA versions other 
 <td><code>sinfo -o '%P %G %l'</code> lists a GPU partition</td>
 </tr>
 <tr>
-<td>NVIDIA GPUs and a driver that supports CUDA 12.4</td>
-<td>The installed PyTorch is built for CUDA 12.4</td>
+<td>NVIDIA GPUs and a driver for CUDA 12</td>
+<td>The installed PyTorch 2.8 is built for CUDA 12.8, which runs on any CUDA 12 driver</td>
 <td><code>nvidia-smi</code> on a GPU node</td>
 </tr>
 <tr>
@@ -2967,6 +2967,7 @@ GPUs other than the A100 80 GB, CPUs other than x86-64, and CUDA versions other 
 </table>
 <p>Helpful but optional: Lmod or Environment Modules (users then run <code>module load bhaskera</code>), <code>sacctmgr</code> (so the page can show each user's job limits), and a place to keep shared models and data.
 Compute nodes without internet are fine, and are the usual case: ExaAI switches Hugging Face to offline mode inside jobs.</p>
+<p>No Slurm? ExaAI also runs on GPU machines without a scheduler, joined with Ray: see <a href="../installation/#option-c-without-slurm">Installation, Option C</a>.</p>
 <h2 id="decide-these-first">Decide these first<a class="headerlink" href="#decide-these-first" title="Permanent link">&para;</a></h2>
 <p>You will write these down once, in the cluster profile.</p>
 <table>
@@ -3026,7 +3027,7 @@ Compute nodes without internet are fine, and are the usual case: ExaAI switches 
 </tr>
 <tr>
 <td><code>python/</code>, <code>venv/</code></td>
-<td>A Python 3.11 interpreter and an environment with PyTorch 2.6 (CUDA 12.4), flash-attention 2.7.3, bitsandbytes, Ray, PEFT and the pinned versions below</td>
+<td>A Python 3.11 interpreter and an environment with PyTorch 2.8 (CUDA 12.8), transformers 5.25, flash-attention 2.8.3, bitsandbytes, Ray, PEFT and the pinned versions below</td>
 </tr>
 <tr>
 <td><code>observability/</code></td>
@@ -3042,8 +3043,8 @@ Compute nodes without internet are fine, and are the usual case: ExaAI switches 
 <p class="admonition-title">Why the versions are pinned</p>
 <p><code>slurm/requirements-paramrudra.lock</code> is the exact set of package versions used for every benchmark. With newer Ray and grpcio releases, multi-node jobs fail at start-up (<code>InvalidAuthToken</code>, or workers timing out while they wait for the first node). The file's name says PARAM Rudra, but it is simply the tested set. Keep it.</p>
 </div>
-<p>A login node has no GPU, so the installer names CUDA 12.4 itself. At the end it prints one line with the installed versions; check that torch reports a CUDA build, not <code>cpu</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>OK  torch 2.6.0+cu124 (CUDA 12.4)  flash-attn 2.7.3  bitsandbytes 0.50.2  transformers 4.57.6  ray 2.56.1  peft 0.20.0
+<p>A login node has no GPU, so the installer names CUDA 12.8 itself. At the end it prints one line with the installed versions; check that torch reports a CUDA build, not <code>cpu</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>OK  torch 2.8.0+cu128 (CUDA 12.8)  flash-attn 2.8.3  bitsandbytes 0.51.0  transformers 5.25.1  ray 2.56.1  peft 0.22.0
 </code></pre></div>
 <p>If the login node cannot reach the internet, the installer cannot run as it is: it needs <code>pypi.org</code>, <code>download.pytorch.org</code> and <code>github.com</code>. Use a machine that can, or an internal mirror; offline installs have not been tried.</p>
 <h2 id="step-2-write-the-cluster-profile">Step 2: Write the cluster profile<a class="headerlink" href="#step-2-write-the-cluster-profile" title="Permanent link">&para;</a></h2>
@@ -3052,12 +3053,12 @@ Compute nodes without internet are fine, and are the usual case: ExaAI switches 
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">My Cluster</span><span class="w">          </span><span class="c1"># shown on the dashboard</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nt">gpus_per_node</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">gpu_mem_gb</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span><span class="w">            </span><span class="c1"># memory of one GPU; the "will it fit" check before a job uses it</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">gpu_mem_gb</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span><span class="w">            </span><span class="c1"># memory of one GPU; the &quot;will it fit&quot; check before a job uses it</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nt">cpus_per_node</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64</span><span class="w">         </span><span class="c1"># CPUs asked for on each node</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nt">mem_per_node</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">400G</span><span class="w">        </span><span class="c1"># host memory asked for on each node</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nt">net_interface</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ib0</span><span class="w">        </span><span class="c1"># for NCCL and Ray; "" = not set</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nt">net_interface</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ib0</span><span class="w">        </span><span class="c1"># for NCCL and Ray; &quot;&quot; = not set</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nt">docs_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://example.org/bhaskera</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nt">partitions</span><span class="p">:</span><span class="w">               </span><span class="c1"># smallest jobs first; max_hours is the partition's time limit</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nt">partitions</span><span class="p">:</span><span class="w">               </span><span class="c1"># smallest jobs first; max_hours is the partition&#39;s time limit</span>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">max_nodes</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="nt">  name</span><span class="p">:</span><span class="w"> </span><span class="nv">debug</span><span class="p p-Indicator">,</span><span class="nt"> max_hours</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">}</span>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">max_nodes</span><span class="p">:</span><span class="w"> </span><span class="nv">32</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">gpu</span><span class="p p-Indicator">,</span><span class="nt">   max_hours</span><span class="p">:</span><span class="w"> </span><span class="nv">48</span><span class="p p-Indicator">}</span>
 </code></pre></div>
@@ -3080,7 +3081,7 @@ Check what ExaAI reads from it:</p>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">MLFLOW_ALLOW_FILE_STORE</span><span class="o">=</span><span class="nb">true</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PREFIX</span>/venv/bin:<span class="nv">$PATH</span>
 </code></pre></div>
-<p>Then look at <code>$PREFIX/src/bhaskera-activate.sh</code>, which every job sources. The installer wrote it, and it loads a <code>cuda/12.4</code> module when one exists. If your CUDA module has another name, edit that line. A name that cannot be loaded does not stop the job (the load is allowed to fail), so a wrong one shows only as a missing CUDA toolkit; read the first lines of a job log once.</p>
+<p>Then look at <code>$PREFIX/src/bhaskera-activate.sh</code>, which every job sources. The installer wrote it, and it loads a <code>cuda/12.8</code> module when one exists (PyTorch brings its own CUDA libraries, so the module is only needed for tools that compile, such as SGLang). If your CUDA module has another name, edit that line. A name that cannot be loaded does not stop the job (the load is allowed to fail), so a wrong one shows only as a missing CUDA toolkit; read the first lines of a job log once.</p>
 <h2 id="step-4-shared-models-and-data-optional-recommended">Step 4: Shared models and data (optional, recommended)<a class="headerlink" href="#step-4-shared-models-and-data-optional-recommended" title="Permanent link">&para;</a></h2>
 <p>Compute nodes have no internet, so models and data must be on disk first. A shared place saves every user a download:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>$<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="k">$(</span>dirname<span class="w"> </span><span class="nv">$PREFIX</span><span class="k">)</span>/models<span class="w"> </span><span class="k">$(</span>dirname<span class="w"> </span><span class="nv">$PREFIX</span><span class="k">)</span>/data
@@ -3116,8 +3117,8 @@ Check what ExaAI reads from it:</p>
 <h2 id="step-6-check-it-as-an-ordinary-user">Step 6: Check it as an ordinary user<a class="headerlink" href="#step-6-check-it-as-an-ordinary-user" title="Permanent link">&para;</a></h2>
 <p>Do this from a normal user account, not the one that installed. Each step names what should happen.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>$<span class="w"> </span>module<span class="w"> </span>load<span class="w"> </span>bhaskera/1.0.0<span class="w">                         </span><span class="c1"># or the exports above</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>$<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import torch, flash_attn, bitsandbytes, bhaskera; print('OK', torch.__version__, torch.version.cuda)"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>OK<span class="w"> </span><span class="m">2</span>.6.0+cu124<span class="w"> </span><span class="m">12</span>.4
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>$<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import torch, flash_attn, bitsandbytes, bhaskera; print(&#39;OK&#39;, torch.__version__, torch.version.cuda)&quot;</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>OK<span class="w"> </span><span class="m">2</span>.8.0+cu128<span class="w"> </span><span class="m">12</span>.8
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>$<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/bhaskera-runs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span><span class="nv">$BHASKERA_KIT</span>/.<span class="w"> </span>~/bhaskera-runs/<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/bhaskera-runs<span class="w">   </span><span class="c1"># or any folder you choose</span>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>$<span class="w"> </span><span class="nv">DRY_RUN</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>./submit.sh<span class="w"> </span>recipes/qwen3-14b-qlora.yaml<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span><span class="w">      </span><span class="c1"># every check, nothing submitted</span>
 </code></pre></div>

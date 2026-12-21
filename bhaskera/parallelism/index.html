@@ -2748,19 +2748,19 @@
 <tr>
 <td><strong>DDP</strong></td>
 <td>Every GPU holds the whole model; only the small LoRA updates cross the network</td>
-<td>Models that fit one GPU in bf16 (≈ 14 B and below)</td>
+<td>Models that fit one GPU in bf16 (≈ 14 B and below), including Qwen3-30B-A3B (MoE), where it is the fastest</td>
 <td>The model is larger than 80 GB</td>
 </tr>
 <tr>
 <td><strong>QLoRA + DDP</strong></td>
 <td>The frozen model is stored in 4-bit so it fits one GPU</td>
 <td>70 B–123 B dense models: fastest at scale</td>
-<td>MoE models; Qwen3-235B does not fit</td>
+<td>MoE models: their stacked experts stay in 16 bits, so it saves little memory; Qwen3-235B does not fit</td>
 </tr>
 <tr>
 <td><strong>Pipeline</strong></td>
 <td>Model layers split into stages on different GPUs, like an assembly line</td>
-<td>Very large models and <strong>all MoE models</strong></td>
+<td>Very large models, and the fastest choice for Qwen3-235B-A22B</td>
 <td>Very small models</td>
 </tr>
 <tr>
@@ -2856,7 +2856,7 @@ drops at 128 nodes (MFU 5–7%).</p>
 </tr>
 </tbody>
 </table>
-<p>On two nodes (four GPUs, groups of two) the same run reached about 1,600 tokens per second. Checkpoints, evaluation and resuming work with it. The benchmark tables in this guide used Pipeline for the mixture-of-experts models; expert parallelism was not part of them, so compare the two on your own model.</p>
+<p>On two nodes (four GPUs, groups of two) the same run reached about 1,600 tokens per second. Checkpoints, evaluation and resuming work with it. The benchmark tables in this guide do not include expert parallelism, so compare it with plain DDP on your own model.</p>
 <h2 id="context-parallelism-long-sequences-ddp-experimental">Context parallelism (long sequences, DDP), experimental<a class="headerlink" href="#context-parallelism-long-sequences-ddp-experimental" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">model</span><span class="p">:</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">attn_impl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sdpa</span>

@@ -3303,7 +3303,7 @@ Once the prerequisite job finishes the dependent job is dispatched.</p>
 </code></pre></div>
 <p>1.4 <strong>Submitting multiple jobs with minor or no changes (array jobs)</strong></p>
 <p>A SLURM job array is a collection of jobs that differs from each other by only a single index parameter. Job arrays can be used to submit and manage a large number of jobs with similar settings.</p>
-<p><img alt="SLURM job array" loading="lazy" src="assets/img/Resource1.png" /></p>
+<p><img alt="SLURM job array" loading="lazy" src="../assets/img/Resource1.png" /></p>
 <p>Figure: Snapshot depicting the usage of “Job Array” </p>
 <p>N1 is specifying the number of nodes you want to use for your job. </p>
 <p>example: N1 -one node, N4 - four nodes. Instead of tmp here you can use the below example script.</p>
@@ -3522,7 +3522,7 @@ Once the prerequisite job finishes the dependent job is dispatched.</p>
 <a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>spack<span class="w"> </span>load<span class="w"> </span>intel-oneapi-compilers<span class="w"> </span>/nizifpn
 <a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
 <a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># Change to the job submission directory</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SLURM_SUBMIT_DIR</span><span class="s2">"</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SLURM_SUBMIT_DIR</span><span class="s2">&quot;</span>
 <a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>
 <a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="c1"># Intel MPI settings</span>
 <a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="nb">export</span><span class="w"> </span><span class="nv">I_MPI_FALLBACK</span><span class="o">=</span>disable
@@ -3551,7 +3551,7 @@ Once the prerequisite job finishes the dependent job is dispatched.</p>
 <p>It will report more detailed information about nodes, partitions, jobs, job steps, and configuration.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$<span class="w"> </span>scontrol<span class="w"> </span>show<span class="w"> </span>job<span class="w"> </span>&lt;jobid&gt;
 </code></pre></div>
-<p><img alt="&quot;scontrol command&quot;" loading="lazy" src="assets/img/Resource2.png" /></p>
+<p><img alt="&quot;scontrol command&quot;" loading="lazy" src="../assets/img/Resource2.png" /></p>
 <p>Figure: scontrol show job displays specific job information</p>
 <p><code>scontrol update job &lt;jobid&gt;- set &lt;new attribute value&gt;</code></p>
 <p>The above command change attributes of submitted job. Like time limit, nodelist, number of nodes, etc. For example:</p>
@@ -3589,7 +3589,7 @@ Once the prerequisite job finishes the dependent job is dispatched.</p>
 <h2 id="getting-node-and-partition-details">Getting Node and Partition details<a class="headerlink" href="#getting-node-and-partition-details" title="Permanent link">&para;</a></h2>
 <p><code>scontrol show node &lt;node name&gt;</code> - shows detailed information about compute nodes.</p>
 <p><code>scontrol show partition &lt;partition name&gt;</code>- shows detailed information about a specific partition</p>
-<p><img alt="&quot;scontrol partition command" loading="lazy" src="assets/img/par1.png" /></p>
+<p><img alt="&quot;scontrol partition command" loading="lazy" src="../assets/img/par1.png" /></p>
 <p>Figure: scontrol show partition displays specific partition details</p>
 <h3 id="accounting">Accounting<a class="headerlink" href="#accounting" title="Permanent link">&para;</a></h3>
 <p>Accounting system tracks and manages HPC resource usage. As jobs are completed or resources are utilized, accounts are charged and resource usage is recorded. Accounting policy is like a Banking System, where each department can be allocated with some predefined budget on a quarterly basis for CPU usage. As and when the resources are utilized, the amount will be deducted. The allocation will be reset half yearly. Depending upon the policy, users will be informed when their account is created about how much CPU hours have been allocated to them.</p>
