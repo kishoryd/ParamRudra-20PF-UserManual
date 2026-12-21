@@ -3,7 +3,7 @@ icon: material/brain
 title: ExaAI
 ---
 
-# ![ExaAI, built with Bhaskera](assets/exaai-logo.svg){ width="330" }
+# ![ExaAI, an extension of Bhaskera](assets/exaai-logo.svg){ width="330" }
 
 ## Introduction
 
