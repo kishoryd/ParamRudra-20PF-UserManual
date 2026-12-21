@@ -2707,7 +2707,7 @@
   
 
 
-<h1 id="_1"><img alt="ExaAI, powered by Bhaskera" src="assets/exaai-logo.svg" width="330" /><a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<h1 id="_1"><img alt="ExaAI, built on Bhaskera" src="assets/exaai-logo.svg" width="330" /><a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <h2 id="introduction">Introduction<a class="headerlink" href="#introduction" title="Permanent link">&para;</a></h2>
 <p>ExaAI teaches a pre-trained language model something new, on a cluster of GPUs, from the command line. You give it three things: a <strong>model</strong> to start from, <strong>data</strong> to learn from, and one small file (a <em>recipe</em>) that says how. It does the rest: it checks that everything is in place, asks Slurm for the GPUs, starts the training across all of them, saves progress as it goes, and keeps a record of every run. It handles text models, models that also read images, video and audio, and image classifiers (ViT, DINOv2).</p>
 <p>This is called <strong>fine-tuning</strong>. A model such as Qwen3 or Llama has learned general language from a huge amount of text. Fine-tuning continues its training on your own examples (your support tickets, your documents, your question and answer pairs) so that it answers the way you need. ExaAI is for people who want to do that on a shared Slurm cluster without writing the distributed-training code themselves.</p>
