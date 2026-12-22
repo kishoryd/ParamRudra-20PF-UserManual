@@ -62,9 +62,7 @@ newest. Raise `keep_last_n` beforehand if you want more than the latest two to c
 
 ## When a run cannot be resumed
 
-The page and the command say why: the job is still running, no checkpoint was saved (the recipe had `save_every_steps: 0` and the job
-stopped before the first epoch ended), the recipe file is gone, or Slurm no longer remembers the job (its accounting keeps jobs for a
-limited time). If the recipe's `checkpoint.save_dir` is a relative path, submit from the folder the first job was submitted from, because
+The page and the command say why. Usually the job is still running, no checkpoint was saved yet (with `save_every_steps: 0`, nothing is saved before the first epoch ends), the recipe file is gone, or Slurm has forgotten the job (it keeps old jobs only for a while). If the recipe's `checkpoint.save_dir` is a relative path, submit from the folder the first job was submitted from, because
 a relative folder means a different place from anywhere else. An absolute path avoids the problem.
 
 ## What usually goes wrong, and what to do
@@ -82,6 +80,6 @@ a relative folder means a different place from anywhere else. An absolute path a
 
 When one training process dies but its node is still healthy (the process is killed, or crashes on its own), the job does not stop. Ray restarts all the training processes inside the same job and they go on from the newest checkpoint; the log shows `[FailurePolicy] RETRY` with the rank and node that failed. This happens at most twice per job (`--max-failures`, 2 by default). In a test on 5 nodes, a training process killed with `kill -9` at step 15 cost five steps: the job went back to the step 10 checkpoint and finished all 40 steps.
 
-If that is not enough, the next layer takes over. A training job that stops because of a **node** (a GPU error or a missing GPU, the node's network, a node failure reported by Slurm) is submitted again by itself: the new job has the same options, keeps away from the nodes named, and continues from the newest checkpoint, so at most the steps since the last checkpoint are lost. The log of the failed job says `=== restarted as job <id> ... ===`. Causes a restart would not fix (out of memory, a full disk, a wrong recipe, the time limit) are not restarted.
+If that is not enough, the next layer takes over. A training job that stops because of a **node** (a GPU error or a missing GPU, the node's network, a node failure reported by Slurm) is submitted again by itself. The new job has the same options, stays off the named nodes and continues from the newest checkpoint, so you lose at most the steps since that checkpoint. The log of the failed job says `=== restarted as job <id> ... ===`. Causes a restart would not fix (out of memory, a full disk, a wrong recipe, the time limit) are not restarted.
 
 It restarts at most twice in a row (`BHASKERA_MAX_RESTARTS`), and not again when a restarted job saved no new checkpoint (a fault that comes back at once is not a node fault). `BHASKERA_AUTO_RESTART=0` turns it off. If the cluster refuses the new job (for example a limit on submitted jobs), the failed job is put back in the queue instead; if that is refused too, the log says so and you resume by hand as above.

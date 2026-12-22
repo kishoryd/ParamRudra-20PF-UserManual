@@ -89,7 +89,7 @@ $ uv pip install -r slurm/requirements-paramrudra.lock
     - **flash-attention** comes as a prebuilt package for PyTorch 2.8, so no CUDA compiler is needed. `setup.sh` only
       tries to compile it when the prebuilt package does not fit (not x86-64, or another PyTorch).
     - **`requirements-paramrudra.lock`**: the exact package versions used for every benchmark run. The name says PARAM
-      Rudra, but it is simply the tested set and works on any cluster. With newer Ray and grpcio releases, multi-node
+      Rudra, but it is just the tested set and works on any cluster. With newer Ray and grpcio releases, multi-node
       jobs fail at start-up (`InvalidAuthToken`, or the worker nodes time out waiting for the first node).
 
 Then tell the job scripts where ExaAI is, and copy the job scripts and recipes into a run folder:

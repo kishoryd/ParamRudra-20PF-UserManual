@@ -52,9 +52,9 @@ $ REF=main PREFIX=/apps/bhaskera/1.0.0 bash slurm/install-bhaskera.sh
 
 `REF` is what to install (a branch, a tag or a commit); the script's default is `main`, the latest code. `PREFIX` is the install folder. `WITH_CHARTS=0` skips Prometheus and Grafana (the time-series charts of the Ray Dashboard; the dashboard still lists nodes and GPUs without them), `WITH_EVAL=0` skips the benchmark package, and `WITH_ENGINES=1` also installs vLLM and SGLang as chat engines (each in its own environment, a few GB).
 
-Once the first install works, later updates are one command: `bash scripts/update_central.sh`, run as the account that owns the install folder. It downloads the latest code (or a branch or tag you name), checks that it needs the same packages as the installed one, keeps a dated backup, switches the code, job scripts, recipes and modulefile in place, leaves the default version alone, and checks that the new module loads. It refuses while ExaAI jobs are running. If the new code needs different packages, build the environment again with `install-bhaskera.sh` into a new folder and point the modulefile's `root` at it.
+Once the first install works, later updates are one command: `bash scripts/update_central.sh`, run as the account that owns the install folder. It downloads the latest code (or a branch or tag you name) and checks that it needs the same packages as the installed one. It keeps a dated backup, swaps in the new code, job scripts, recipes and modulefile, and checks that the module still loads. The default version is left alone. It refuses while ExaAI jobs are running. If the new code needs different packages, build the environment again with `install-bhaskera.sh` into a new folder and point the modulefile's `root` at it.
 
-Two lines of the cluster profile matter for the engines and the dashboard: `download_hosts` names the login nodes that have internet (the dashboard moves to one of them, and downloads run there), and `cuda_home` names a CUDA toolkit with `nvcc` (SGLang compiles its kernels with it).
+Two lines of the cluster profile matter for the engines and the dashboard. `download_hosts` names the login nodes with internet: the dashboard moves to one of them and downloads run there. `cuda_home` names a CUDA toolkit with `nvcc`, which SGLang needs to compile its kernels.
 
 The script makes, under `PREFIX`:
 
@@ -66,7 +66,7 @@ The script makes, under `PREFIX`:
 | `share/kit/` | The job scripts (`submit.sh`, `*.sbatch`), ready recipes, the text and multimodal starter configs (`configs/`) and cluster profiles, which users copy |
 
 !!! note "Why the versions are pinned"
-    `slurm/requirements-paramrudra.lock` is the exact set of package versions used for every benchmark. With newer Ray and grpcio releases, multi-node jobs fail at start-up (`InvalidAuthToken`, or workers timing out while they wait for the first node). The file's name says PARAM Rudra, but it is simply the tested set. Keep it.
+    `slurm/requirements-paramrudra.lock` is the exact set of package versions used for every benchmark. With newer Ray and grpcio releases, multi-node jobs fail at start-up (`InvalidAuthToken`, or workers timing out while they wait for the first node). The file's name says PARAM Rudra, but it is just the tested set. Keep it.
 
 A login node has no GPU, so the installer names CUDA 12.8 itself. At the end it prints one line with the installed versions; check that torch reports a CUDA build, not `cpu`:
 
@@ -168,7 +168,7 @@ The dry run should end with `RESULT: OK`, or fail only on the placeholders in th
 
 Then try 2 nodes. A single node working does not prove the network settings: most multi-node problems show up only here.
 
-Users need to set nothing: ExaAI asks Slurm for each user's account (the login name if it is one of their accounts, otherwise their default account), and the page makes `~/bhaskera-runs` for them on first start. A user with several accounts can choose one with `export SLURM_ACCOUNT=<account>`. ExaAI checks the free space of a disk before it writes anything large (checkpoints, prepared data, downloads) and refuses a job on a disk with under 1 GB free, and the page warns on Home below 20 GB; a per-user quota is not visible to it. If home folders have small quotas, tell users to keep their run folder on the large file system (`mkdir -p <big folder>/bhaskera-runs && cp -r $BHASKERA_KIT/. <big folder>/bhaskera-runs/`, then start the page from it): checkpoints are large.
+Users need to set nothing: ExaAI asks Slurm for each user's account (the login name if it is one of their accounts, otherwise their default account), and the page makes `~/bhaskera-runs` for them on first start. A user with several accounts can choose one with `export SLURM_ACCOUNT=<account>`. Before writing anything large (checkpoints, prepared data, downloads), ExaAI checks the disk's free space and refuses a job when under 1 GB is free. The page warns when Home has less than 20 GB. It cannot see a per-user quota. If home folders have small quotas, tell users to keep their run folder on the large file system (`mkdir -p <big folder>/bhaskera-runs && cp -r $BHASKERA_KIT/. <big folder>/bhaskera-runs/`, then start the page from it): checkpoints are large.
 
 ## Where it breaks on a new cluster
 

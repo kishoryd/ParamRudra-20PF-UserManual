@@ -92,7 +92,7 @@ The command has two hops because `paramrudra.cdacb.in` hands out a different log
     `ssh -J <user>@paramrudra.cdacb.in:4422 <user>@login01` does not work: the login nodes refuse to pass a connection on to another machine. Use the two-hop command above.
 
 !!! warning "MLflow stops when you log out"
-    The MLflow started by `bhaskera-dashboard start` ends when the login session that started it ends (checked on PARAM Rudra: started over a one-line `ssh`, it was gone afterwards). Keep a session open for as long as you look at the charts: the tunnel command above leaves you in a shell on that node, so the simplest way is to run `bhaskera-dashboard start` in that shell, in a second terminal opened with the same `ssh ... login01` hop, or to use the dashboard (`bhaskera-dashboard ray`), which starts MLflow itself and keeps it while the page runs.
+    The MLflow started by `bhaskera-dashboard start` ends when the login session that started it ends (checked on PARAM Rudra: started over a one-line `ssh`, it was gone afterwards). Keep a session open while you look at the charts. The tunnel command above leaves you in a shell on that node, so the easiest way is to run `bhaskera-dashboard start` there, in a second terminal opened with the same `ssh ... login01` hop, or to use the dashboard (`bhaskera-dashboard ray`), which starts MLflow itself and keeps it while the page runs.
 
 !!! tip "Closing it"
     Press `Ctrl-C` in the laptop terminal, or type `exit`. The tunnel closes. Run `bhaskera-dashboard stop` on the login node if MLflow is still running.

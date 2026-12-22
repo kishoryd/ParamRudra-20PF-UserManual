@@ -124,7 +124,7 @@ resolved: model.name -> .../models/Qwen__Qwen3-0.6B; data.train_path -> .../_spl
 Submitted batch job <id>
 ```
 
-What happened: `./submit.sh` saw two Hugging Face names, downloaded them into `models/` and `data/hf/` in your run folder (on a login node that has internet; some do not, and this is handled for you, see the note below), and ran a *resolved copy* of your recipe with the real folders in it. Your recipe is unchanged, and a download that finished is not repeated.
+What happened: `./submit.sh` saw two Hugging Face names and downloaded them into `models/` and `data/hf/` in your run folder (from a login node with internet; see the note below). It then ran a *resolved copy* of your recipe with the real folders in it. Your recipe is unchanged, and a download that finished is not repeated.
 
 The tokenise job takes a few minutes on CPUs (52,000 examples). When it ends, its log prints the cache path:
 

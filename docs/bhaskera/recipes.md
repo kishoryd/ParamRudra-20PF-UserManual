@@ -51,10 +51,7 @@ Tokenise recipes (run once per model and dataset, on one CPU node; use the same 
 Copy one, replace `<project>/<username>` and the model and data paths, and run it. The layouts are in [Data Format](data.md).
 
 !!! note "How the recipes relate to the benchmark"
-    The speed and memory in each header are the measured benchmark numbers for that model and method. The recipes were written
-    to the same settings (LoRA rank 16, sequence length 4096, the shard group sizes above) and every one loads cleanly in
-    ExaAI's configuration check, but a recipe is a starting point: run `DRY_RUN=1 ./submit.sh recipes/<name>.yaml <nodes> 1`
-    first, which checks the model, data, GPU memory estimate and node count without submitting.
+    The speed and memory in each header are the measured benchmark numbers for that model and method. All recipes use the same settings (LoRA rank 16, sequence length 4096, the shard group sizes above) and pass ExaAI's configuration check. Treat a recipe as a starting point: run `DRY_RUN=1 ./submit.sh recipes/<name>.yaml <nodes> 1` first. It checks the model, data, GPU memory and node count without submitting.
 
 A pipeline recipe splits the model into *stages* on different GPUs, so the number of GPUs (2 per node) must be
 a multiple of the number of stages. `submit.sh` checks this before it submits.
@@ -316,9 +313,7 @@ logging:
 **Checkpoints.** Every recipe saves a checkpoint every 500 steps (`checkpoint.save_every_steps`) and when the run ends, and keeps the
 newest two (`keep_last_n`). A LoRA checkpoint holds the adapter and its optimizer state (about 1 GB for a 14B model).
 
-**Runs longer than the time limit.** Set `max_steps` for the whole run and give the job the partition's longest time. When the job hits the limit
-(or fails), continue it with `./submit.sh resume --run <run id>` (or **Resume** on the dashboard): it starts from the last checkpoint with the same
-recipe, nodes and hours, the optimizer and learning-rate schedule where they were, and skips the training data already used. A job stopped by a node
+**Runs longer than the time limit.** Set `max_steps` for the whole run and give the job the partition's longest time. When the job hits its time limit or fails, continue it with `./submit.sh resume --run <run id>` (or **Resume** on the dashboard). It starts from the last checkpoint with the same recipe, nodes and hours, picks up the optimizer and learning-rate schedule where they were, and skips the data already used. A job stopped by a node
 fault restarts itself (at most twice). See [Resuming a Job](resume.md).
 
 Time for **one epoch of a 1.24-billion-token dataset** (scale it by your own token count):

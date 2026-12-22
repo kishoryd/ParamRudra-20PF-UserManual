@@ -157,7 +157,7 @@ same `submit.sh` you would run by hand, so every check still applies, and none c
 still has `<project>/<username>` placeholders is listed but cannot be started. A recipe that uses HSDP or Pipeline is refused, with the reason, when its
 shard size or stages do not divide the GPUs of the nodes you chose.
 
-When you press **Start**, the page answers at once and the dialog closes: `submit.sh` finishes in the background (on a busy login node it can take a minute), a message tells you the job number when it is done, and if the job is refused the reason appears when you open the dialog again.
+When you press **Start**, the dialog closes at once and `submit.sh` finishes in the background (on a busy login node this can take a minute). A message gives you the job number when it is done. If the job is refused, the reason shows when you open the dialog again.
 
 ## Helpers: suggest, merge, clean and judge
 

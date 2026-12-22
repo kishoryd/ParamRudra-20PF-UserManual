@@ -33,9 +33,7 @@ register it with `--alias champion` again and the alias moves; the old version s
 
 ## The hand-off note
 
-Each version also keeps a note for whoever picks it up next: the text you wrote (what it is for, which data, what it gets wrong), followed by what ExaAI fills in from the run:
-the base model, the run, the LoRA settings, steps, learning rate, batch and sequence length, the training data, the results (evaluation loss and accuracy, benchmark scores), and how to use
-the adapter. The adapter needs the base model at the same path, so the note says where it was. `register show <name>:<version>` prints it, and the dashboard shows it when you hover over the row.
+Each version also keeps a note for whoever picks it up next. It starts with what you wrote (what it is for, which data, what it gets wrong). ExaAI then adds what it knows from the run: the base model, the LoRA settings, steps, learning rate, batch and sequence length, the training data, the results, and how to use the adapter. The adapter needs the base model at the same path, so the note says where it was. `register show <name>:<version>` prints it, and the dashboard shows it when you hover over the row.
 
 ## Using a registered model
 

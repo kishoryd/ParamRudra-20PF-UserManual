@@ -50,7 +50,7 @@ Environment: `SLURM_ACCOUNT` (optional; looked up when unset), `BHASKERA_EXCLUDE
 Run a training job's Ray program (submit.sh and the dashboard call it inside the Slurm job).
 
 ```
-train.py [-h] --config CONFIG [--num-workers NUM_WORKERS] [--max-failures MAX_FAILURES] [--storage-path STORAGE_PATH] [--no-dashboard] [--dashboard-port DASHBOARD_PORT]
+bhaskera-train [-h] --config CONFIG [--num-workers NUM_WORKERS] [--max-failures MAX_FAILURES] [--storage-path STORAGE_PATH] [--no-dashboard] [--dashboard-port DASHBOARD_PORT]
 ```
 
 ExaAI training launcher
@@ -197,7 +197,7 @@ A folder with one sub-folder of pictures per class is split class by class into 
 Benchmark a tuned model against its base: text benchmarks (run) and pictures, video or audio (media).
 
 ```
-bhaskera-evaluate [-h] {run,prepare,init-task,review,show,where,media} ...
+bhaskera-evaluate [-h] {run,prepare,cached,init-task,review,show,where,media} ...
 ```
 
 Benchmark a tuned model against its base model.
@@ -265,6 +265,17 @@ bhaskera-evaluate review [-h] [--show SHOW] [--threshold THRESHOLD] folder
 | `folder` | the folder --save-samples wrote |
 | `--show SHOW` | examples to print per group (default 3) |
 | `--threshold THRESHOLD` | a score at or above this counts as right |
+
+#### bhaskera-evaluate cached
+
+```
+bhaskera-evaluate cached [-h] [--tasks TASKS] [--tasks-dir TASKS_DIR]
+```
+
+| Option | Meaning |
+|---|---|
+| `--tasks TASKS` | comma-separated tests |
+| `--tasks-dir TASKS_DIR` | folder of your own tests (default ./tasks) |
 
 #### bhaskera-evaluate show
 
@@ -356,13 +367,14 @@ bhaskera-sweep report [-h] [--store STORE] [--top TOP] name
 The ExaAI page (Train, Serve, Evaluate, Registry, Monitor) and MLflow, with the tunnel command for your laptop.
 
 ```
-bhaskera-dashboard [-h] [--login-port PORT] [--job ID] [--ray-port RAY_PORT] [--info] [--store URI] [--port PORT] [--login-node HOSTNAME] [--stay] [--node LOGIN_NODE] [--user USER] [--bind ADDRESS] [--hub-port PORT] [--no-save] [-v] [{start,stop,status,tunnel,ray,ssh-config,portal}]
+bhaskera-dashboard [-h] [--login-port PORT] [--job ID] [--ray-port RAY_PORT] [--info] [--store URI] [--port PORT] [--login-node HOSTNAME] [--here] [--stay] [--workdir FOLDER] [--node LOGIN_NODE] [--user USER] [--bind ADDRESS]
+                          [--hub-port PORT] [--no-save] [-v]
+                          [{start,stop,status,tunnel,ray,ssh-config,portal}]
 ```
-
-Manage the MLflow UI for ExaAI training runs.
 
 | Option | Meaning |
 |---|---|
+| `action` | Subcommand (default: start). 'ray' prints the commands for the Ray Dashboard of a running job; 'ssh-config' prints a laptop SSH entry that shortens them. (start, stop, status, tunnel, ray, ssh-config, portal) |
 | `--login-port PORT` | SSH port used to log in to the cluster (saved by 'start'; env: BHASKERA_LOGIN_PORT). |
 | `--job ID` | Slurm job id for the 'ray' subcommand (default: your newest ExaAI job, running or queued). |
 | `--ray-port RAY_PORT` | Port on your laptop for the Ray Dashboard in the printed command (default: 8265). |
@@ -370,7 +382,9 @@ Manage the MLflow UI for ExaAI training runs.
 | `--store URI` | MLflow file-store path (default: ~/mlflow-runs). Env override: MLFLOW_TRACKING_URI. |
 | `--port PORT` | Port for the MLflow UI (default: 5000). Env override: MLFLOW_PORT. |
 | `--login-node HOSTNAME` | Login-node hostname to print in the ssh -L command (default: current hostname). |
+| `--here` | With 'ray': run the page in this terminal, for a tunnel you make yourself. Without it, 'ray' typed on the cluster only prints the laptop command, and that command starts the page. |
 | `--stay` | With 'ray': do not move to a login node with internet when this one has none. |
+| `--workdir FOLDER` | The run folder to work in (one with submit.sh; an empty or new folder gets a copy of the kit). Default: the current folder if it has submit.sh, else the run folder you used last, else your default folder. Start one page per folder to keep work apart. |
 | `--node LOGIN_NODE` | With 'ray': the login node to run the page on, for example login01 (the one with internet). The printed command logs in and goes on to that node. |
 | `--user USER` | SSH username for the tunnel command (default: omitted). |
 | `--bind ADDRESS` | 'portal' only: the address to listen on (the portal's proxy must reach it). Default 127.0.0.1. |
@@ -378,173 +392,22 @@ Manage the MLflow UI for ExaAI training runs.
 | `--no-save` | Do not persist config to ~/.bhaskera/mlflow-ui.json. |
 | `-v, --verbose` | Enable debug logging. |
 
-#### bhaskera-dashboard start
+What each action does:
 
-```
-bhaskera-dashboard [-h] [--login-port PORT] [--job ID] [--ray-port RAY_PORT] [--info] [--store URI] [--port PORT] [--login-node HOSTNAME] [--stay] [--node LOGIN_NODE] [--user USER] [--bind ADDRESS] [--hub-port PORT] [--no-save] [-v] [{start,stop,status,tunnel,ray,ssh-config,portal}]
-```
-
-| Option | Meaning |
+| Action | What it does |
 |---|---|
-| `--login-port PORT` | SSH port used to log in to the cluster (saved by 'start'; env: BHASKERA_LOGIN_PORT). |
-| `--job ID` | Slurm job id for the 'ray' subcommand (default: your newest ExaAI job, running or queued). |
-| `--ray-port RAY_PORT` | Port on your laptop for the Ray Dashboard in the printed command (default: 8265). |
-| `--info` | With 'ray': only print the laptop command, do not wait for a job. |
-| `--store URI` | MLflow file-store path (default: ~/mlflow-runs). Env override: MLFLOW_TRACKING_URI. |
-| `--port PORT` | Port for the MLflow UI (default: 5000). Env override: MLFLOW_PORT. |
-| `--login-node HOSTNAME` | Login-node hostname to print in the ssh -L command (default: current hostname). |
-| `--stay` | With 'ray': do not move to a login node with internet when this one has none. |
-| `--node LOGIN_NODE` | With 'ray': the login node to run the page on, for example login01 (the one with internet). The printed command logs in and goes on to that node. |
-| `--user USER` | SSH username for the tunnel command (default: omitted). |
-| `--bind ADDRESS` | 'portal' only: the address to listen on (the portal's proxy must reach it). Default 127.0.0.1. |
-| `--hub-port PORT` | the port the page listens on ('ray': the one the tunnel command forwards to; set by that command). |
-| `--no-save` | Do not persist config to ~/.bhaskera/mlflow-ui.json. |
-| `-v, --verbose` | Enable debug logging. |
-
-#### bhaskera-dashboard stop
-
-```
-bhaskera-dashboard [-h] [--login-port PORT] [--job ID] [--ray-port RAY_PORT] [--info] [--store URI] [--port PORT] [--login-node HOSTNAME] [--stay] [--node LOGIN_NODE] [--user USER] [--bind ADDRESS] [--hub-port PORT] [--no-save] [-v] [{start,stop,status,tunnel,ray,ssh-config,portal}]
-```
-
-| Option | Meaning |
-|---|---|
-| `--login-port PORT` | SSH port used to log in to the cluster (saved by 'start'; env: BHASKERA_LOGIN_PORT). |
-| `--job ID` | Slurm job id for the 'ray' subcommand (default: your newest ExaAI job, running or queued). |
-| `--ray-port RAY_PORT` | Port on your laptop for the Ray Dashboard in the printed command (default: 8265). |
-| `--info` | With 'ray': only print the laptop command, do not wait for a job. |
-| `--store URI` | MLflow file-store path (default: ~/mlflow-runs). Env override: MLFLOW_TRACKING_URI. |
-| `--port PORT` | Port for the MLflow UI (default: 5000). Env override: MLFLOW_PORT. |
-| `--login-node HOSTNAME` | Login-node hostname to print in the ssh -L command (default: current hostname). |
-| `--stay` | With 'ray': do not move to a login node with internet when this one has none. |
-| `--node LOGIN_NODE` | With 'ray': the login node to run the page on, for example login01 (the one with internet). The printed command logs in and goes on to that node. |
-| `--user USER` | SSH username for the tunnel command (default: omitted). |
-| `--bind ADDRESS` | 'portal' only: the address to listen on (the portal's proxy must reach it). Default 127.0.0.1. |
-| `--hub-port PORT` | the port the page listens on ('ray': the one the tunnel command forwards to; set by that command). |
-| `--no-save` | Do not persist config to ~/.bhaskera/mlflow-ui.json. |
-| `-v, --verbose` | Enable debug logging. |
-
-#### bhaskera-dashboard status
-
-```
-bhaskera-dashboard [-h] [--login-port PORT] [--job ID] [--ray-port RAY_PORT] [--info] [--store URI] [--port PORT] [--login-node HOSTNAME] [--stay] [--node LOGIN_NODE] [--user USER] [--bind ADDRESS] [--hub-port PORT] [--no-save] [-v] [{start,stop,status,tunnel,ray,ssh-config,portal}]
-```
-
-| Option | Meaning |
-|---|---|
-| `--login-port PORT` | SSH port used to log in to the cluster (saved by 'start'; env: BHASKERA_LOGIN_PORT). |
-| `--job ID` | Slurm job id for the 'ray' subcommand (default: your newest ExaAI job, running or queued). |
-| `--ray-port RAY_PORT` | Port on your laptop for the Ray Dashboard in the printed command (default: 8265). |
-| `--info` | With 'ray': only print the laptop command, do not wait for a job. |
-| `--store URI` | MLflow file-store path (default: ~/mlflow-runs). Env override: MLFLOW_TRACKING_URI. |
-| `--port PORT` | Port for the MLflow UI (default: 5000). Env override: MLFLOW_PORT. |
-| `--login-node HOSTNAME` | Login-node hostname to print in the ssh -L command (default: current hostname). |
-| `--stay` | With 'ray': do not move to a login node with internet when this one has none. |
-| `--node LOGIN_NODE` | With 'ray': the login node to run the page on, for example login01 (the one with internet). The printed command logs in and goes on to that node. |
-| `--user USER` | SSH username for the tunnel command (default: omitted). |
-| `--bind ADDRESS` | 'portal' only: the address to listen on (the portal's proxy must reach it). Default 127.0.0.1. |
-| `--hub-port PORT` | the port the page listens on ('ray': the one the tunnel command forwards to; set by that command). |
-| `--no-save` | Do not persist config to ~/.bhaskera/mlflow-ui.json. |
-| `-v, --verbose` | Enable debug logging. |
-
-#### bhaskera-dashboard tunnel
-
-```
-bhaskera-dashboard [-h] [--login-port PORT] [--job ID] [--ray-port RAY_PORT] [--info] [--store URI] [--port PORT] [--login-node HOSTNAME] [--stay] [--node LOGIN_NODE] [--user USER] [--bind ADDRESS] [--hub-port PORT] [--no-save] [-v] [{start,stop,status,tunnel,ray,ssh-config,portal}]
-```
-
-| Option | Meaning |
-|---|---|
-| `--login-port PORT` | SSH port used to log in to the cluster (saved by 'start'; env: BHASKERA_LOGIN_PORT). |
-| `--job ID` | Slurm job id for the 'ray' subcommand (default: your newest ExaAI job, running or queued). |
-| `--ray-port RAY_PORT` | Port on your laptop for the Ray Dashboard in the printed command (default: 8265). |
-| `--info` | With 'ray': only print the laptop command, do not wait for a job. |
-| `--store URI` | MLflow file-store path (default: ~/mlflow-runs). Env override: MLFLOW_TRACKING_URI. |
-| `--port PORT` | Port for the MLflow UI (default: 5000). Env override: MLFLOW_PORT. |
-| `--login-node HOSTNAME` | Login-node hostname to print in the ssh -L command (default: current hostname). |
-| `--stay` | With 'ray': do not move to a login node with internet when this one has none. |
-| `--node LOGIN_NODE` | With 'ray': the login node to run the page on, for example login01 (the one with internet). The printed command logs in and goes on to that node. |
-| `--user USER` | SSH username for the tunnel command (default: omitted). |
-| `--bind ADDRESS` | 'portal' only: the address to listen on (the portal's proxy must reach it). Default 127.0.0.1. |
-| `--hub-port PORT` | the port the page listens on ('ray': the one the tunnel command forwards to; set by that command). |
-| `--no-save` | Do not persist config to ~/.bhaskera/mlflow-ui.json. |
-| `-v, --verbose` | Enable debug logging. |
-
-#### bhaskera-dashboard ray
-
-```
-bhaskera-dashboard [-h] [--login-port PORT] [--job ID] [--ray-port RAY_PORT] [--info] [--store URI] [--port PORT] [--login-node HOSTNAME] [--stay] [--node LOGIN_NODE] [--user USER] [--bind ADDRESS] [--hub-port PORT] [--no-save] [-v] [{start,stop,status,tunnel,ray,ssh-config,portal}]
-```
-
-| Option | Meaning |
-|---|---|
-| `--login-port PORT` | SSH port used to log in to the cluster (saved by 'start'; env: BHASKERA_LOGIN_PORT). |
-| `--job ID` | Slurm job id for the 'ray' subcommand (default: your newest ExaAI job, running or queued). |
-| `--ray-port RAY_PORT` | Port on your laptop for the Ray Dashboard in the printed command (default: 8265). |
-| `--info` | With 'ray': only print the laptop command, do not wait for a job. |
-| `--store URI` | MLflow file-store path (default: ~/mlflow-runs). Env override: MLFLOW_TRACKING_URI. |
-| `--port PORT` | Port for the MLflow UI (default: 5000). Env override: MLFLOW_PORT. |
-| `--login-node HOSTNAME` | Login-node hostname to print in the ssh -L command (default: current hostname). |
-| `--stay` | With 'ray': do not move to a login node with internet when this one has none. |
-| `--node LOGIN_NODE` | With 'ray': the login node to run the page on, for example login01 (the one with internet). The printed command logs in and goes on to that node. |
-| `--user USER` | SSH username for the tunnel command (default: omitted). |
-| `--bind ADDRESS` | 'portal' only: the address to listen on (the portal's proxy must reach it). Default 127.0.0.1. |
-| `--hub-port PORT` | the port the page listens on ('ray': the one the tunnel command forwards to; set by that command). |
-| `--no-save` | Do not persist config to ~/.bhaskera/mlflow-ui.json. |
-| `-v, --verbose` | Enable debug logging. |
-
-#### bhaskera-dashboard ssh-config
-
-```
-bhaskera-dashboard [-h] [--login-port PORT] [--job ID] [--ray-port RAY_PORT] [--info] [--store URI] [--port PORT] [--login-node HOSTNAME] [--stay] [--node LOGIN_NODE] [--user USER] [--bind ADDRESS] [--hub-port PORT] [--no-save] [-v] [{start,stop,status,tunnel,ray,ssh-config,portal}]
-```
-
-| Option | Meaning |
-|---|---|
-| `--login-port PORT` | SSH port used to log in to the cluster (saved by 'start'; env: BHASKERA_LOGIN_PORT). |
-| `--job ID` | Slurm job id for the 'ray' subcommand (default: your newest ExaAI job, running or queued). |
-| `--ray-port RAY_PORT` | Port on your laptop for the Ray Dashboard in the printed command (default: 8265). |
-| `--info` | With 'ray': only print the laptop command, do not wait for a job. |
-| `--store URI` | MLflow file-store path (default: ~/mlflow-runs). Env override: MLFLOW_TRACKING_URI. |
-| `--port PORT` | Port for the MLflow UI (default: 5000). Env override: MLFLOW_PORT. |
-| `--login-node HOSTNAME` | Login-node hostname to print in the ssh -L command (default: current hostname). |
-| `--stay` | With 'ray': do not move to a login node with internet when this one has none. |
-| `--node LOGIN_NODE` | With 'ray': the login node to run the page on, for example login01 (the one with internet). The printed command logs in and goes on to that node. |
-| `--user USER` | SSH username for the tunnel command (default: omitted). |
-| `--bind ADDRESS` | 'portal' only: the address to listen on (the portal's proxy must reach it). Default 127.0.0.1. |
-| `--hub-port PORT` | the port the page listens on ('ray': the one the tunnel command forwards to; set by that command). |
-| `--no-save` | Do not persist config to ~/.bhaskera/mlflow-ui.json. |
-| `-v, --verbose` | Enable debug logging. |
-
-#### bhaskera-dashboard portal
-
-```
-bhaskera-dashboard [-h] [--login-port PORT] [--job ID] [--ray-port RAY_PORT] [--info] [--store URI] [--port PORT] [--login-node HOSTNAME] [--stay] [--node LOGIN_NODE] [--user USER] [--bind ADDRESS] [--hub-port PORT] [--no-save] [-v] [{start,stop,status,tunnel,ray,ssh-config,portal}]
-```
-
-| Option | Meaning |
-|---|---|
-| `--login-port PORT` | SSH port used to log in to the cluster (saved by 'start'; env: BHASKERA_LOGIN_PORT). |
-| `--job ID` | Slurm job id for the 'ray' subcommand (default: your newest ExaAI job, running or queued). |
-| `--ray-port RAY_PORT` | Port on your laptop for the Ray Dashboard in the printed command (default: 8265). |
-| `--info` | With 'ray': only print the laptop command, do not wait for a job. |
-| `--store URI` | MLflow file-store path (default: ~/mlflow-runs). Env override: MLFLOW_TRACKING_URI. |
-| `--port PORT` | Port for the MLflow UI (default: 5000). Env override: MLFLOW_PORT. |
-| `--login-node HOSTNAME` | Login-node hostname to print in the ssh -L command (default: current hostname). |
-| `--stay` | With 'ray': do not move to a login node with internet when this one has none. |
-| `--node LOGIN_NODE` | With 'ray': the login node to run the page on, for example login01 (the one with internet). The printed command logs in and goes on to that node. |
-| `--user USER` | SSH username for the tunnel command (default: omitted). |
-| `--bind ADDRESS` | 'portal' only: the address to listen on (the portal's proxy must reach it). Default 127.0.0.1. |
-| `--hub-port PORT` | the port the page listens on ('ray': the one the tunnel command forwards to; set by that command). |
-| `--no-save` | Do not persist config to ~/.bhaskera/mlflow-ui.json. |
-| `-v, --verbose` | Enable debug logging. |
+| `ray` | the ExaAI page; on the cluster it prints the one command to type on your laptop |
+| `start`, `stop`, `status` | the MLflow page on its own |
+| `tunnel` | print the laptop command for the MLflow page |
+| `ssh-config` | print a laptop SSH entry that shortens the commands |
+| `portal` | run the page behind a web portal's proxy |
 
 ### bhaskera-preflight
 
 Check a recipe before it is queued: model, data, memory, GPUs.
 
 ```
-preflight.py [-h] --config CONFIG [--num-gpus NUM_GPUS] [--gpu-mem-gb GPU_MEM_GB]
+bhaskera-preflight [-h] --config CONFIG [--num-gpus NUM_GPUS] [--gpu-mem-gb GPU_MEM_GB]
 ```
 
 Preflight checks for an ExaAI training config
@@ -772,7 +635,7 @@ bhaskera-register show [-h] [--store STORE] ref
 Write a merged Hugging Face folder (adapter added in) or a full fine-tune's folder.
 
 ```
-export.py [-h] {merge,adapter,full} ...
+python -m bhaskera.launcher.export [-h] {merge,adapter,full} ...
 ```
 
 Export a trained model as a Hugging Face model folder.
@@ -780,7 +643,7 @@ Export a trained model as a Hugging Face model folder.
 #### python -m bhaskera.launcher.export merge
 
 ```
-export.py merge [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] --out OUT [--store STORE] [--check]
+python -m bhaskera.launcher.export merge [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] --out OUT [--store STORE] [--check]
 ```
 
 | Option | Meaning |
@@ -795,7 +658,7 @@ export.py merge [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] --out OUT [
 #### python -m bhaskera.launcher.export adapter
 
 ```
-export.py adapter [-h] --checkpoint CHECKPOINT --config CONFIG --out OUT
+python -m bhaskera.launcher.export adapter [-h] --checkpoint CHECKPOINT --config CONFIG --out OUT
 ```
 
 | Option | Meaning |
@@ -807,7 +670,7 @@ export.py adapter [-h] --checkpoint CHECKPOINT --config CONFIG --out OUT
 #### python -m bhaskera.launcher.export full
 
 ```
-export.py full [-h] --checkpoint CHECKPOINT [--config CONFIG] [--model MODEL] --out OUT
+python -m bhaskera.launcher.export full [-h] --checkpoint CHECKPOINT [--config CONFIG] [--model MODEL] --out OUT
 ```
 
 | Option | Meaning |
@@ -822,7 +685,7 @@ export.py full [-h] --checkpoint CHECKPOINT [--config CONFIG] [--model MODEL] --
 Advice: method, parallelism, nodes and the recipe to start from.
 
 ```
-recommend.py [-h] [--params PARAMS] [--active ACTIVE] [--moe] [--full] [--tokens TOKENS] [--hours HOURS] [--nodes NODES] [--gpu-mem GPU_MEM] [--gpus-per-node GPUS_PER_NODE] [--peak-tflops PEAK_TFLOPS] [--json] [--serve] [--context CONTEXT] [--users USERS] [--shared-prefix] [model]
+python -m bhaskera.launcher.recommend [-h] [--params PARAMS] [--active ACTIVE] [--moe] [--full] [--tokens TOKENS] [--hours HOURS] [--nodes NODES] [--gpu-mem GPU_MEM] [--gpus-per-node GPUS_PER_NODE] [--peak-tflops PEAK_TFLOPS] [--json] [--serve] [--context CONTEXT] [--users USERS] [--shared-prefix] [model]
 ```
 
 Recommend a way to fine-tune a model on this cluster.
@@ -881,7 +744,7 @@ Chat with a fine-tuned model.
 Which serving engine and layout fit a model, a context length and a number of users.
 
 ```
-serve_pick.py [-h] [--params PARAMS] [--moe] [--multimodal] [--context CONTEXT] [--users USERS] [--shared-prefix] [--gpus-per-node GPUS_PER_NODE] [--gpu-mem GPU_MEM] [--json] [model]
+python -m bhaskera.launcher.serve_pick [-h] [--params PARAMS] [--moe] [--multimodal] [--context CONTEXT] [--users USERS] [--shared-prefix] [--gpus-per-node GPUS_PER_NODE] [--gpu-mem GPU_MEM] [--json] [model]
 ```
 
 Recommend a serving engine (Ray Serve, vLLM, SGLang) for a model and a conversation length.
@@ -904,7 +767,7 @@ Recommend a serving engine (Ray Serve, vLLM, SGLang) for a model and a conversat
 A stronger model judges the tuned model's answers (pairwise or rubric).
 
 ```
-judge.py [-h] {run} ...
+python -m bhaskera.launcher.judge [-h] {run} ...
 ```
 
 Model-as-judge evaluation.
@@ -912,7 +775,7 @@ Model-as-judge evaluation.
 #### python -m bhaskera.launcher.judge run
 
 ```
-judge.py run [-h] --prompts PROMPTS [--url URL] [--a-url TUNED_URL] [--b-url BASE_URL] [--a-name A_NAME] [--b-name B_NAME] [--answers ANSWERS] --judge-url JUDGE_URL [--judge-model JUDGE_MODEL] [--judge-key JUDGE_KEY] [--rubric] [--limit LIMIT] [--max-tokens MAX_TOKENS] [--out OUT] [--mlflow-run MLFLOW_RUN]
+python -m bhaskera.launcher.judge run [-h] --prompts PROMPTS [--url URL] [--a-url TUNED_URL] [--b-url BASE_URL] [--a-name A_NAME] [--b-name B_NAME] [--answers ANSWERS] --judge-url JUDGE_URL [--judge-model JUDGE_MODEL] [--judge-key JUDGE_KEY] [--rubric] [--limit LIMIT] [--max-tokens MAX_TOKENS] [--out OUT] [--mlflow-run MLFLOW_RUN]
 ```
 
 | Option | Meaning |
@@ -938,7 +801,7 @@ judge.py run [-h] --prompts PROMPTS [--url URL] [--a-url TUNED_URL] [--b-url BAS
 Code tasks run in a sandbox to score a code model.
 
 ```
-codetests.py [-h] {run} ...
+python -m bhaskera.launcher.codetests [-h] {run} ...
 ```
 
 Code tests: base against tuned model.
@@ -946,7 +809,7 @@ Code tests: base against tuned model.
 #### python -m bhaskera.launcher.codetests run
 
 ```
-codetests.py run [-h] --tasks TASKS [--url URL] [--tuned-url TUNED_URL] [--base-url BASE_URL] [--answers ANSWERS] [--allow-run-code] [--timeout TIMEOUT] [--memory-mb MEMORY_MB] [--limit LIMIT] [--max-tokens MAX_TOKENS] [--out OUT] [--mlflow-run MLFLOW_RUN]
+python -m bhaskera.launcher.codetests run [-h] --tasks TASKS [--url URL] [--tuned-url TUNED_URL] [--base-url BASE_URL] [--answers ANSWERS] [--allow-run-code] [--timeout TIMEOUT] [--memory-mb MEMORY_MB] [--limit LIMIT] [--max-tokens MAX_TOKENS] [--out OUT] [--mlflow-run MLFLOW_RUN]
 ```
 
 | Option | Meaning |
@@ -1005,7 +868,7 @@ bhaskera-resume plan [-h] --run RUN [--store STORE] [--step STEP] [--nodes NODES
 Automatic restart after a node fault (used inside the job).
 
 ```
-autorestart.py [-h] {decide,resubmit} ...
+python -m bhaskera.launcher.autorestart [-h] {decide,resubmit} ...
 ```
 
 Decide whether a failed job is restarted by itself.
@@ -1013,7 +876,7 @@ Decide whether a failed job is restarted by itself.
 #### python -m bhaskera.launcher.autorestart decide
 
 ```
-autorestart.py decide [-h] --log LOG [--config CONFIG] [--job JOB] [--restarts RESTARTS] [--max-restarts MAX_RESTARTS] [--map MAP] [--submit-dir SUBMIT_DIR]
+python -m bhaskera.launcher.autorestart decide [-h] --log LOG [--config CONFIG] [--job JOB] [--restarts RESTARTS] [--max-restarts MAX_RESTARTS] [--map MAP] [--submit-dir SUBMIT_DIR]
 ```
 
 | Option | Meaning |
@@ -1029,7 +892,7 @@ autorestart.py decide [-h] --log LOG [--config CONFIG] [--job JOB] [--restarts R
 #### python -m bhaskera.launcher.autorestart resubmit
 
 ```
-autorestart.py resubmit [-h] --job JOB [--exclude EXCLUDE] [--restarts RESTARTS]
+python -m bhaskera.launcher.autorestart resubmit [-h] --job JOB [--exclude EXCLUDE] [--restarts RESTARTS]
 ```
 
 | Option | Meaning |
@@ -1140,6 +1003,62 @@ python -m bhaskera.downloads get [-h] --kind {model,dataset} --repo REPO [--revi
 | `--revision REVISION` | branch, tag or commit (default main) |
 | `--target TARGET` | folder to download into |
 
+### python -m bhaskera.dataversions
+
+Give a data folder or file a name and a version number, and check later that it has not changed (see [Downloads and data versions](downloads.md)).
+
+```
+python -m bhaskera.dataversions [-h] {add,list,show,verify,remove} ...
+```
+
+#### python -m bhaskera.dataversions add
+
+```
+python -m bhaskera.dataversions add [-h] --name NAME --path PATH [--note NOTE]
+```
+
+| Option | Meaning |
+|---|---|
+| `--name NAME` | the dataset's name; adding changed data under the same name makes a new version |
+| `--path PATH` | the data folder or file |
+| `--note NOTE` | a short note kept with the version |
+
+#### python -m bhaskera.dataversions list
+
+```
+python -m bhaskera.dataversions list [-h]
+```
+
+#### python -m bhaskera.dataversions show
+
+```
+python -m bhaskera.dataversions show [-h] ref
+```
+
+| Option | Meaning |
+|---|---|
+| `ref` | name or name:version |
+
+#### python -m bhaskera.dataversions verify
+
+```
+python -m bhaskera.dataversions verify [-h] ref
+```
+
+| Option | Meaning |
+|---|---|
+| `ref` | name or name:version |
+
+#### python -m bhaskera.dataversions remove
+
+```
+python -m bhaskera.dataversions remove [-h] ref
+```
+
+| Option | Meaning |
+|---|---|
+| `ref` | name or name:version |
+
 ## Recipe settings
 
 Every setting a recipe (the YAML file you train from) can hold, in the order of the config file. Write a key under its section: `training.distributed.fsdp.cpu_offload: true` is
@@ -1162,9 +1081,10 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `attn_impl` | str | – | attention kernel: flash_attention_2, sdpa or eager (None: the model's default) |
 | `trust_remote_code` | bool | false | allow a model's own Python code from its folder (needed by some models) |
 | `use_liger_kernel` | bool | true | fused Liger kernels for RMSNorm, RoPE, SwiGLU and the loss (text models; needs a C compiler on the node) |
-| `quantization` | str | `none` | "qlora": load the frozen base in 4-bit NF4 (bitsandbytes), DDP only. See models/quantization.py. |
-| `kind` | str | `auto` | "causal_lm" \| "multimodal" \| "auto". auto picks multimodal when the model config declares an encoder (vision_config, audio_config: Qwen3-VL, Qwen2.5-Omni and similar). "image_text" is accepted as an alias of multimodal. |
-| `freeze_encoders` | list | `["all"]` | Multimodal models: encoders kept frozen (no gradients, no optimizer state): a list of vision / audio, or ["all"]. With LoRA an encoder is frozen anyway unless it is in lora.encoders. |
+| `fused_linear_ce` | bool | true | where Liger is not applied: the LM head computes the loss in chunks, never the full [tokens, vocab] logits |
+| `quantization` | str | `none` | "qlora": load the frozen base in 4-bit NF4 (bitsandbytes), DDP only. |
+| `kind` | str | `auto` | causal_lm, multimodal, image_classifier or auto (multimodal when the model has a vision or audio encoder). |
+| `freeze_encoders` | list | `["all"]` | Multimodal models: encoders kept frozen, e.g. [vision] or [all]. |
 
 ### data
 
@@ -1181,12 +1101,13 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `prefetch_batches` | int | `2` | training batches prepared ahead of the GPU |
 | `local_shuffle_buffer_multiplier` | int | `10` | shuffle buffer per worker, in batches (batch_size x this, at least 1000 rows) |
 | `pack_sequences` | bool | false | the cache is already packed (fixed length, no padding): an all-ones attention mask is made when it has none |
-| `runtime_packing` | bool | false | Runtime packing of a padded cache (data/packing.py): several examples per seq_len row, boundaries via position_ids. Distinct from pack_sequences above, which only synthesizes masks for caches that are already packed. |
+| `runtime_packing` | bool | false | Pack several examples into each seq_len row (train split; needs flash_attention_2). |
+| `deterministic` | bool | false | same batches on the same GPU every run (Ray preserve_order); a little slower, for comparisons and checks |
 | `packing_window_rows` | int | `2048` | rows packed together per Ray Data batch |
-| `modalities` | list | `["text"]` | Which kinds of input a row can carry: any of text, image, video, audio (default [text]). |
+| `modalities` | list | `["text"]` | Input kinds a row can carry: text, image, video, audio (default [text]). Non-text needs a multimodal model. |
 | `media_root` | str | – | prefix for relative image / video / audio paths |
 | `image_root` | str | – | older name of media_root (used when media_root is unset) |
-| `loss_on` | str | `assistant` | "assistant" (default): loss on assistant turns only; "all": every text token (media placeholders are never trained on). |
+| `loss_on` | str | `assistant` | assistant (default): loss on assistant turns only; all: every text token. |
 | `video_fps` | float | – | frames sampled per second (processor default if None) |
 | `video_max_frames` | int | – | most frames taken from one clip (processor default if None) |
 | `video_max_pixels` | int | – | pixel budget for a whole clip (frames x H x W) |
@@ -1195,14 +1116,15 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `image_max_pixels` | int | – | largest picture size in pixels; bigger pictures are scaled down (processor default if None) |
 | `image_workers` | int | `4` | threads loading media per GPU worker (all modalities) |
 | `image_prefetch_batches` | int | `2` | batches of pixels prepared ahead of the GPU |
-| `format` | str | – | Name of a registered format renderer (chatml, alpaca, sharegpt, or whatever you @register_format yourself). When set, TokenizerActor renders each row to a single string before tokenising. |
-| `format_options` | dict | `{}` | Free-form dict passed to the renderer. Hashed into the cache key, so changing it triggers a re-tokenize automatically. |
-| `path` | str | – | Local data sources (used by the "local" dataset and the tokenize CLI). Each may be a single file, a directory, or a glob pattern. single-source shorthand (used as train) |
+| `format` | str | – | Chat format the rows are rendered with: chatml, alpaca, sharegpt or one you register. |
+| `format_options` | dict | `{}` | Options for the format; changing them makes a new cache. |
+| `path` | str | – | single-source shorthand (used as train) |
 | `train_path` | str | – | training data: a file, a folder or a glob (hf://owner/dataset downloads one) |
 | `val_path` | str | – | validation data, same forms as train_path; used for eval loss |
-| `class_names` | list | `[]` | Image classifiers (model.kind: image_classifier): the class names, in label-id order. Read from the training file by the launcher when not given; listing them fixes the order (and so the label ids) across runs. |
-| `val_tokenized_path` | str | – | Optional pre-tokenized validation set, populated by bhaskera-tokenize when run with --split both. Loaded by the trainer alongside tokenized_path. (Wire this into your training loop where it makes sense — see launcher/train.py.) |
-| `column_map` | dict | `{}` | For tokenized_path datasets that didn't come from bhaskera-tokenize (e.g. a teammate's own packing script). |
+| `test_path` | str | – | held-out test data, same forms: training never reads it; for a final score (Evaluation) |
+| `class_names` | list | `[]` | Image classifiers: class names in label-id order (read from the training file when not given). |
+| `val_tokenized_path` | str | – | Tokenised validation cache, printed by bhaskera-tokenize --split both. |
+| `column_map` | dict | `{}` | Renames columns of a cache made outside ExaAI to input_ids, attention_mask and labels. |
 
 ### lora
 
@@ -1227,6 +1149,8 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `freeze_router` | bool | true | keep the router frozen in full fine-tuning |
 | `log_expert_utilization` | bool | true | log how many tokens each expert receives |
 | `log_every_n_steps` | int | `10` | steps between expert-use logs |
+| `expert_backend` | str | `auto` | auto: frozen experts (LoRA) stored stacked, one host sync per MoE layer; native: the model's own per-expert loop |
+| `router_dtype` | str | `auto` | float32: router logits computed in fp32 (nn.Linear routers), so near-tied expert choices are not decided by bf16 rounding; auto: the model's own precision |
 
 ### training
 
@@ -1242,10 +1166,10 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `max_grad_norm` | float | `1.0` | gradients are clipped to this norm |
 | `seed` | int | `42` | random seed (data order, adapter init, dropout) |
 | `deterministic` | bool | false | deterministic CUDA kernels: repeatable runs, slower |
-| `grad_clip` | float | `1.0` | Phase 1: used by no_sync loop |
+| `grad_clip` | float | `1.0` | gradient norm limit; takes the place of max_grad_norm when set |
 | `max_grad_skip_steps` | int | `100` | steps in a row with a non-finite gradient (skipped) before the run stops with an error |
-| `startup_timeout_s` | int | `3600` | Seconds a worker may take from start to its first completed forward+backward (dist init, model load/wrap, first batch). |
-| `eval_steps` | int | `0` | eval_steps=0 disables periodic eval entirely (default — no behavior change for existing configs). Requires data.val_tokenized_path to be set; a value here with no val cache configured is a no-op. |
+| `startup_timeout_s` | int | `3600` | Seconds allowed until the first finished step; then the worker prints its stacks and exits (0: off). |
+| `eval_steps` | int | `0` | Steps between evaluations (0: off). Needs data.val_tokenized_path. |
 | `eval_batch_size` | int | `0` | 0 -> reuse training batch_size |
 | `eval_max_rows` | int | `0` | cap on validation rows per eval, all ranks together (0 = whole set) |
 | `target_eval_loss` | float | – | stop once eval_loss <= this |
@@ -1255,8 +1179,8 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | Key | Type | Default | What it does |
 |---|---|---|---|
 | `strategy` | str | `fsdp` | how the GPUs share the work: ddp, fsdp (FSDP2; HSDP with fsdp.sharding_strategy: HYBRID_SHARD) or pipeline |
-| `expert_parallel` | int | `1` | Expert parallelism (strategy: ddp, mixture-of-experts models, LoRA with frozen experts): the experts of every MoE layer are shared out over groups of this many GPUs, so each GPU holds 1/N of them. 1 = off. Must divide the GPUs of the job. |
-| `context_parallel` | int | `1` | Context parallelism (strategy: ddp): one sequence is cut into this many pieces over a group of GPUs, so sequences N times longer fit. 1 = off. Must divide the GPUs of the job. See distributed/context_parallel.py. |
+| `expert_parallel` | int | `1` | Expert parallelism (DDP, MoE, LoRA): experts shared over groups of this many GPUs. 1 = off. |
+| `context_parallel` | int | `1` | Context parallelism (DDP): each sequence split over this many GPUs. 1 = off. |
 
 ### training.distributed.fsdp
 
@@ -1265,21 +1189,21 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `sharding_strategy` | str | `FULL_SHARD` | FULL_SHARD (weights split over every GPU) or HYBRID_SHARD (HSDP: split within a group, see hsdp_shard_size) |
 | `transformer_layer_cls` | list | `[]` | not used: the blocks to shard are found from the model |
 | `param_dtype` | str | `bfloat16` | dtype of the gathered weights in forward and backward |
-| `reduce_dtype` | str | `bfloat16` | dtype of the gradient reduce (auto: float32 for mixture-of-experts models, else param_dtype) |
+| `reduce_dtype` | str | `auto` | dtype of the gradient reduce (auto: float32 for mixture-of-experts models, else param_dtype) |
 | `buffer_dtype` | str | `bfloat16` | dtype of the model outputs and buffers (auto: param_dtype) |
 | `activation_checkpointing` | bool | true | recompute each block's activations in backward instead of keeping them (less memory, about 30% more compute) |
 | `cpu_offload` | bool | false | keep the weight shards in CPU memory (much slower; for models that do not fit otherwise) |
 | `shard_experts_individually` | bool | true | mixture-of-experts models: each expert is its own shard unit |
-| `shard_encoder_blocks` | bool | true | Multimodal models: every encoder block (vision, audio) is its own shard unit, so the tower is gathered one block at a time instead of all at once with the root. |
-| `checkpoint_encoders` | bool | false | Activation checkpointing for encoder blocks too (the towers are small; usually off). |
-| `root_reshard_after_forward` | bool | false | Root params are needed again at the very start of backward, so resharding them right after forward just to re-gather microseconds later is wasted communication — default False. |
-| `forward_prefetch` | bool | false | Explicit next/previous-layer prefetch hints for a per-layer-wrapped transformer stack (see _apply_prefetch_hints in distributed/fsdp.py). |
+| `shard_encoder_blocks` | bool | true | Multimodal models: shard each encoder block on its own. |
+| `checkpoint_encoders` | bool | false | Activation checkpointing for encoder blocks too (usually off). |
+| `root_reshard_after_forward` | bool | false | Reshard the root module after forward (off: it is needed again at the start of backward). |
+| `forward_prefetch` | bool | false | Prefetch the next layer's weights in forward, so gathers overlap compute. |
 | `backward_prefetch` | bool | false | prefetch the previous layer's weights in backward (see forward_prefetch) |
-| `prefetch_depth` | int | `1` | How many layers ahead each layer prefetches (1 = next layer only). Deeper lets a slow all-gather start earlier, at the cost of more gathered layers resident at once. |
-| `sharded_load` | bool | true | Each rank reads its own slice of every weight straight from the checkpoint's safetensors files instead of rank 0 reading everything and broadcasting it (distributed/fsdp.py). Falls back to the broadcast for anything not in the files. |
-| `reshard_after_forward_group` | int | `0` | Backward all-gather cost (distributed/fsdp.py, Step 2). 0 = off (default, old behaviour). reshard_after_forward_group=K keeps a 1/K weight shard after forward so backward gathers inside blocks of K ranks; K must divide the world size. |
+| `prefetch_depth` | int | `1` | Layers prefetched ahead (1 = next layer only). |
+| `sharded_load` | bool | true | Each rank reads its own slice of the weights from the safetensors files instead of a broadcast from rank 0. |
+| `reshard_after_forward_group` | int | `0` | Keep a 1/K weight shard after forward so backward gathers within K ranks (0: off; K must divide the GPUs). |
 | `keep_gathered_layers` | int | `0` | keep the last N layers gathered between forward and backward (0: off) |
-| `hsdp_shard_size` | int | `0` | GPUs per shard group. |
+| `hsdp_shard_size` | int | `0` | HSDP: GPUs per shard group (0 = one node). Must divide the GPUs of the job. |
 
 ### training.distributed.ddp
 
@@ -1288,8 +1212,8 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `find_unused_parameters` | bool | false | allow parameters that get no gradient in a step (slower; needed by some models) |
 | `gradient_as_bucket_view` | bool | true | gradients share memory with DDP's buckets (saves one gradient copy) |
 | `broadcast_buffers` | bool | false | copy buffers from rank 0 to every GPU at each forward |
-| `activation_checkpointing` | bool | false | Activation checkpointing under DDP. |
-| `static_graph` | bool | false | DDP static_graph optimisation. When True, DDP caches the autograd reduction order from iteration 1 and reuses it, enabling extra bucketing optimisations. |
+| `activation_checkpointing` | bool | false | Recompute each block's activations in backward (less memory, more compute). |
+| `static_graph` | bool | false | Reuse the first step's gradient order (not with find_unused_parameters). |
 
 ### training.distributed.pipeline
 
@@ -1302,6 +1226,15 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `eval_micro_batches` | int | `16` | per pipeline copy, per periodic eval (bounds eval time) |
 | `moe_experts` | str | `auto` | frozen-expert compute: auto \| loop \| bmm \| hf (HF's per-expert loop) |
 
+### training.optimizer
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `backend` | str | `default` | default: fused AdamW \| torch: any torch.optim class \| plugin: one registered by name |
+| `name` | str | – | plugin name (muon, ademamix, adan, lion, galore, or your own) |
+| `class_name` | str | – | torch.optim class, e.g. RAdam |
+| `kwargs` | dict | `{}` | passed to the optimizer (betas, eps, weight_decay, lr, ...) |
+
 ### checkpoint
 
 | Key | Type | Default | What it does |
@@ -1313,12 +1246,14 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `keep_last_n` | int | `2` | keep the newest N checkpoints (0: all); raise it to be able to roll back further |
 | `resume_step` | int | `0` | resume from this step instead of the latest checkpoint (0: the latest) |
 | `resume_skip_data` | bool | true | when resuming, skip the training data that earlier steps already used |
+| `export_hf` | bool | false | when training ends, write a Hugging Face model folder (LoRA merged into the base model) |
+| `export_hf_dir` | str | – | where (default: <save_dir>/hf_final) |
 
 ### logging
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `tracker` | text-or-list | – | str \| list[str] \| None — see _normalize_trackers in loggers/__init__ |
+| `tracker` | text-or-list | – | mlflow, wandb, tensorboard, a list of them, or none. |
 | `project` | str | `bhaskera` | project name; the MLflow experiment unless mlflow_experiment is set |
 | `run_name` | str | `run` | the run's name in MLflow and on the page |
 | `mlflow_tracking_uri` | str | – | MLflow store (default file://$HOME/mlflow-runs) |
@@ -1387,13 +1322,25 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `cpu` | bool | true | log CPU and host memory use |
 | `cuda_memory` | bool | true | log CUDA allocated and reserved memory |
 | `throughput` | bool | true | log tokens per second and MFU |
-| `peak_tflops_per_gpu` | float | `312.0` | the GPU's peak bf16 TFLOPS, used for MFU (312 for A100) |
+| `peak_tflops_per_gpu` | float | – | the GPU's peak bf16 TFLOPS for MFU; None: from the GPU the job runs on |
 | `throughput_window` | int | `50` | steps averaged for the speed numbers |
 | `throughput_warmup` | int | `5` | first steps left out of the speed numbers |
-| `step_timing` | bool | true | Per-step data/compute/optimizer breakdown (trainer/step_timing.py) and, every straggler_every_n_steps, a cross-rank all-gather naming the slowest rank and host. 0 disables the straggler check. |
+| `step_timing` | bool | true | Log per-step data, compute and optimizer time. |
 | `straggler_every_n_steps` | int | `10` | steps between checks naming the slowest GPU and host (0: off) |
 | `node_stats_every_n_steps` | int | `10` | GPU and host readings of every node, gathered to rank 0 (utils/node_stats.py); 0 disables it. Per-node curves are logged only while the job has at most node_stats_per_node_max nodes. |
 | `node_stats_per_node_max` | int | `16` | per-node curves only up to this many nodes |
+
+### plugins
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `optimizers` | list | `[]` | modules imported before the optimizer is built |
+
+### resources
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `gpu` | str | `` | The GPU type the recipe was made for, one of the cluster profile's gpu_types ("" = the profile's default). Batch size, parallelism and the method depend on it; submit.sh asks for these nodes unless --gpu says otherwise. |
 
 ## Environment variables
 
