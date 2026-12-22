@@ -161,7 +161,7 @@ When you press **Start**, the dialog closes at once and `submit.sh` finishes in 
 
 ## Helpers: suggest, merge, clean and judge
 
-- **Suggest a setup for this model** (in Create recipe, under the base model). It fills in the method and settings measured for that model, says why, and how many nodes to use. It starts nothing.
+- **Suggest a setup for this model** (in Create recipe, under the base model). It fills in the method and settings measured for that model and the chosen GPU, says why, and how many nodes to use. It starts nothing.
 - **Merge model** (Registry, or a run's Actions menu). Pick a trained run and a folder name. A small CPU job adds the adapter into the base model and writes `exports/<name>` in your run folder: an ordinary Hugging Face model folder that other tools can load.
 - **Clean a data file** (Registry, Data). Type the path of a data file or folder (JSONL, JSON, CSV, TSV, Parquet, Arrow or plain text, also `.gz`), pick its layout, and choose whether to hide personal data (e-mail addresses, phone numbers, card, Aadhaar and social security numbers, IP addresses, passwords and keys). A small CPU job writes `data/clean/<name>.jsonl`.
 - **Judge a model** (Evaluate). Pick a trained run, then either compare it with the base model, score each answer from 1 to 10, or run code tests. For the first two, pick a stronger judge model. This is a one-node GPU job; see [Export, Recommend and Serve](export-and-serve.md#evaluate-with-a-judge-model-and-with-code-tests) for what it does and how many questions to ask.
@@ -209,6 +209,9 @@ for what you know and fills in the rest.
    (QLoRA + DDP is the usual start for text models; DDP, FSDP2, HSDP, Pipeline or **Custom**), and what to train (a LoRA adapter or the whole model).
    Right after that, **Name of the adapter** (or of the trained model): it names the checkpoint folder and the run in MLflow; empty means the recipe name.
    The base model is a Hugging Face folder already on disk.
+   On a cluster with more than one GPU type, a **GPU** list comes first. The method, batch size and nodes depend on it, so changing it
+   resets the partition and the node choice. The recipe keeps the GPU it was made for (`resources.gpu`), and opening it later picks that
+   GPU again. With one GPU type the list is hidden.
 2. **The data.** Prepared data is found by itself and listed with its model, sequence length and rows. Data made for the chosen model's family comes first;
    data made for other models is listed apart. Data made with another tokenizer is refused, here and before any job is queued, because its token ids would be wrong
    (they crash the GPU on the first step). For new files, press **Prepare new data** (also under Registry, Data): name it, choose the model whose tokenizer to use,

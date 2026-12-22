@@ -94,9 +94,6 @@ Some login nodes have no internet (on PARAM Rudra, only login01, login02, login0
   the processes in the same job and resumed from the last checkpoint). A GPU that really dies has not been seen yet.
 - **Image classifiers have no Chat or Register on the dashboard**: they are not chat models. Their accuracy is in the job log and MLflow, and
   the saved model is an ordinary Hugging Face folder in the checkpoint folder.
-- **MoE models are slow outside the Pipeline strategy and expert parallelism** (0.2–1.7% MFU), because the standard expert code
-  processes experts one at a time. Use the Pipeline recipes for MoE models, or `expert_parallel` with DDP and LoRA
-  (see [Parallelism](parallelism.md#expert-parallelism-mixture-of-experts-ddp)).
 - **Context parallelism is experimental** and slower per token than plain DDP; it is for sequences that do not fit otherwise.
 - **SGLang serves text only.** A model that reads images, video or audio is served with Ray Serve or vLLM (0.11 or newer for Qwen3-VL).
 

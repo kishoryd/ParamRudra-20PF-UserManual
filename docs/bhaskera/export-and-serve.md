@@ -12,7 +12,7 @@ icon: material/package-variant
 ./submit.sh recommend <model folder> --full            # full fine-tuning instead of LoRA
 ```
 
-It reads the model's size (from `config.json` and the weight files, or `--params <billions>`, `--moe`, `--active <billions>`) and the GPU memory from the cluster profile, and answers with the method, the parallelism, the nodes and the recipe to start from. The rules are the ones the benchmarks showed: QLoRA with DDP when the 4-bit model fits one GPU, Pipeline for larger models and for every mixture-of-experts model, FSDP only for full fine-tuning. With `--tokens` and `--nodes` or `--hours` it also estimates the time (needs `peak_tflops` in the cluster profile). It submits nothing, and the numbers are a place to start: `DRY_RUN=1 ./submit.sh <recipe> <nodes> <hours>` still checks the real thing.
+It reads the model's size (from `config.json` and the weight files, or `--params <billions>`, `--moe`, `--active <billions>`) and the GPU memory from the cluster profile, and answers with the method, the parallelism, the nodes and the recipe to start from. The rules come from the benchmarks. A dense model gets QLoRA with DDP when its 4-bit weights fit one GPU. A mixture-of-experts model gets LoRA with DDP when it fits one GPU in bf16 (its experts run in one batch), and QLoRA with DDP when it fits in 4-bit. Larger models get Pipeline, and full fine-tuning gets FSDP. With `--tokens` and `--nodes` or `--hours` it also estimates the time (needs `peak_tflops` in the cluster profile). It submits nothing, and the numbers are a place to start: `DRY_RUN=1 ./submit.sh <recipe> <nodes> <hours>` still checks the real thing.
 
 ## Export to a Hugging Face model folder
 
