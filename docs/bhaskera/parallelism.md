@@ -8,7 +8,7 @@ icon: material/sitemap
 | Strategy | In plain words | Use it for | Avoid when |
 |---|---|---|---|
 | **DDP** | Every GPU holds the whole model; only the small LoRA updates cross the network | Models that fit one GPU in bf16 (≈ 14 B and below), including Qwen3-30B-A3B (MoE), where it is the fastest | The model is larger than 80 GB |
-| **QLoRA + DDP** | The frozen model is stored in 4-bit so it fits one GPU | 70 B–123 B dense models: fastest at scale | MoE models: their stacked experts stay in 16 bits, so it saves little memory; Qwen3-235B does not fit |
+| **QLoRA + DDP** | The frozen model is stored in 4-bit so it fits one GPU | 70 B–123 B dense models: fastest at scale | MoE models: their stacked experts stay in 16 bits, so it saves little memory |
 | **Pipeline** | Model layers split into stages on different GPUs, like an assembly line | Very large models, and the fastest choice for Qwen3-235B-A22B | Very small models |
 | **FSDP** | The model is cut into pieces over all GPUs and fetched every step | Only when nothing else fits | Large node counts on PARAM Rudra |
 | **HSDP** | FSDP inside small groups of GPUs | As FSDP; keep a group within one node | Groups spanning nodes (no gain here) |
