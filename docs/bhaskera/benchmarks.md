@@ -88,6 +88,23 @@ steps.
 - **Sarvam-105B is trained with QLoRA**: the 4-bit weights fit on two GPUs.
 - **Sarvam-30B is stored in fp32** (128 GB), so loading it takes about 35 minutes. A bf16 copy loads in half the time.
 
+### Indian models on 8 nodes
+
+All five models on 8 nodes (16 GPUs), with LoRA rank 16, 1 row per GPU and 8 accumulation steps. Sequence length
+4096, except Sarvam-105B at 2048. Each value is the median of steps 4 to 10; memory is the peak per GPU.
+
+| Model | Strategy | Tokens/s (job) | Step time | MFU | Memory |
+|---|---|---:|---:|---:|---:|
+| Sarvam-1 2B | DDP | 101,000 | 5.1 s | 23.6% | 7 GiB |
+| Sarvam-M 24B | FSDP | 3,850 | 136 s | 7.7% | 13 GiB |
+| Param2-17B-A2.4B (MoE) | FSDP | 5,050 | 105 s | 1.1% | 17 GiB |
+| Sarvam-30B (MoE) | FSDP | 4,870 | 109 s | 2.0% | 34 GiB |
+| Sarvam-105B (MoE) | QLoRA + DDP | 4,310 | 45 s | 5.9% | 68 GiB |
+
+- **Sarvam-1 runs at 101,000 tokens/s**, nine times its 1-node speed on eight times the GPUs.
+- **The FSDP models lose MFU per GPU across nodes** (Sarvam-M 16.8% to 7.7%, Param2 2.5% to 1.1%, Sarvam-30B 2.5%
+  to 2.0%), but the whole job still runs 3.7 to 6.2 times faster than on 1 node.
+
 ## Multimodal models: pictures, video, audio and image classes
 
 !!! info "How these numbers were measured"
