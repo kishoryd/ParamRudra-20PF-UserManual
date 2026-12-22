@@ -70,6 +70,24 @@ What the results show:
 - **Accuracy agrees across strategies.** Within each model, eval accuracy differs by about one point or less between
   strategies and node counts, so the choice of strategy is about speed and memory, not quality.
 
+## Sarvam models
+
+Sarvam-30B and Sarvam-105B were run on 1 node (2 × A100 80 GB) with the recipes in `slurm/recipes/`: LoRA rank 16,
+1 row per GPU and no accumulation. Sarvam-30B uses sequence length 4096. Sarvam-105B uses 2048, because its attention
+has no flash-attention version and the full score matrix at 4096 does not fit. Step time is the median of the later
+steps.
+
+| Model | Strategy | Step time | Memory | MFU |
+|---|---|---|---|---|
+| Sarvam-30B (MoE) | FSDP | 10.5 s (39.7 s native) | 52 GiB | 2.5% |
+| Sarvam-105B (MoE) | QLoRA + DDP | 7.2 s | 73 GiB | 9.4% |
+
+- **Sarvam-30B is almost four times faster with stacked experts** than with the model's own expert loop ("native",
+  `moe.expert_backend: native`). The model brings its own code, and ExaAI works out how its router picks experts
+  before running the experts in one go.
+- **Sarvam-105B is trained with QLoRA**: the 4-bit weights fit on two GPUs.
+- **Sarvam-30B is stored in fp32** (128 GB), so loading it takes about 35 minutes. A bf16 copy loads in half the time.
+
 ## Multimodal models: pictures, video, audio and image classes
 
 !!! info "How these numbers were measured"
