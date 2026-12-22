@@ -11,11 +11,11 @@ A recipe is a ready ExaAI configuration for one model, using the fastest strateg
 
 | Model | QLoRA + DDP | LoRA + DDP | Pipeline | HSDP | FSDP2 |
 |---|---|---|---|---|---|
-| `Qwen/Qwen3-14B` | `qwen3-14b-qlora` | `qwen3-14b-ddp` | `qwen3-14b-pipeline` | `qwen3-14b-hsdp` | `qwen3-14b-fsdp` |
-| `Qwen/Qwen3-30B-A3B-Instruct-2507` (MoE) | `qwen3-30b-a3b-qlora` | `qwen3-30b-a3b-ddp` | `qwen3-30b-a3b-pipeline` | `qwen3-30b-a3b-hsdp` | `qwen3-30b-a3b-fsdp` |
-| `meta-llama/Llama-3.3-70B-Instruct` | `llama-3.3-70b-qlora` | — | `llama-3.3-70b-pipeline` | `llama-3.3-70b-hsdp` | `llama-3.3-70b-fsdp` |
-| `mistralai/Mistral-Large-Instruct-2411` | `mistral-large-123b-qlora` | — | `mistral-large-123b-pipeline` | `mistral-large-123b-hsdp` | `mistral-large-123b-fsdp` |
-| `Qwen/Qwen3-235B-A22B-Instruct-2507` (MoE) | — | — | `qwen3-235b-a22b-pipeline` | `qwen3-235b-a22b-hsdp` | `qwen3-235b-a22b-fsdp` |
+| `Qwen/Qwen3-14B` | `qwen3-14b-qlora-ddp` | `qwen3-14b-lora-ddp` | `qwen3-14b-lora-pipeline` | `qwen3-14b-lora-hsdp` | `qwen3-14b-lora-fsdp` |
+| `Qwen/Qwen3-30B-A3B-Instruct-2507` (MoE) | `qwen3-30b-a3b-qlora-ddp` | `qwen3-30b-a3b-lora-ddp` | `qwen3-30b-a3b-lora-pipeline` | `qwen3-30b-a3b-lora-hsdp` | `qwen3-30b-a3b-lora-fsdp` |
+| `meta-llama/Llama-3.3-70B-Instruct` | `llama-3.3-70b-qlora-ddp` | — | `llama-3.3-70b-lora-pipeline` | `llama-3.3-70b-lora-hsdp` | `llama-3.3-70b-lora-fsdp` |
+| `mistralai/Mistral-Large-Instruct-2411` | `mistral-large-123b-qlora-ddp` | — | `mistral-large-123b-lora-pipeline` | `mistral-large-123b-lora-hsdp` | `mistral-large-123b-lora-fsdp` |
+| `Qwen/Qwen3-235B-A22B-Instruct-2507` (MoE) | — | — | `qwen3-235b-a22b-lora-pipeline` | `qwen3-235b-a22b-lora-hsdp` | `qwen3-235b-a22b-lora-fsdp` |
 
 Each file is `recipes/<name>.yaml`, shown in full under [Full Recipes](#full-recipes). The fastest one for each model is in [Benchmarks](benchmarks.md); in short, QLoRA + DDP for the dense 14 B to 123 B models and Pipeline for the MoE models.
 Every recipe runs 10 steps as shipped (`max_steps: 10`), so a first job finishes in minutes; raise it for a real run.
@@ -25,9 +25,18 @@ Other recipes:
 
 | Recipe | Model (Hugging Face name) | Strategy | Node count |
 |---|---|---|---|
-| `param-1-2.9b-ddp.yaml` | `bharatgenai/Param-1-2.9B-Instruct` | DDP, eager attention | any |
-| `param-1-7b-moe-fsdp.yaml` | `bharatgenai/Param-1-7B` | FSDP | any |
-| `param2-17b-moe-fsdp.yaml` | `bharatgenai/Param2-17B-A2.4B-Thinking` | FSDP | any |
+| `param-1-2.9b-lora-ddp.yaml` | `bharatgenai/Param-1-2.9B-Instruct` | DDP, eager attention | any |
+| `param-1-7b-moe-lora-fsdp.yaml` | `bharatgenai/Param-1-7B` | FSDP | any |
+| `param2-17b-moe-lora-fsdp.yaml` | `bharatgenai/Param2-17B-A2.4B-Thinking` | FSDP | any |
+| `sarvam-1-2b-lora-ddp.yaml` | `sarvamai/sarvam-1` | DDP | any |
+| `sarvam-m-24b-lora-fsdp.yaml` | `sarvamai/sarvam-m` | FSDP | any |
+| `sarvam-30b-moe-lora-fsdp.yaml` | `sarvamai/sarvam-30b` | FSDP, stacked experts | any |
+| `sarvam-105b-moe-qlora-ddp.yaml` | `sarvamai/sarvam-105b-1711-bf16` | QLoRA + DDP, eager attention, 2,048 tokens | any |
+
+The Param and Sarvam models bring their own Python code, so their recipes set `trust_remote_code: true`. For the MoE
+ones ExaAI works out how the router picks experts and runs the experts in one batch (`moe.expert_backend: auto`):
+Sarvam-30B trains almost four times faster than with the model's own expert loop. On PARAM Rudra both Sarvam MoE models
+and a tokenised Indian-language dataset for each are in `/home/apps/bhaskera/models/text` and `/home/apps/bhaskera/data/text`.
 
 Tokenise recipes (run once per model and dataset, on one CPU node; use the same model and `seq_len` as the training recipe):
 
@@ -37,7 +46,7 @@ Tokenise recipes (run once per model and dataset, on one CPU node; use the same 
 | `tokenize-alpaca.yaml` | Alpaca: `instruction`, optional `input`, `output` | `./submit.sh tokenize recipes/tokenize-alpaca.yaml` |
 | `tokenize-prompt-completion.yaml` | A prompt column and a completion column (any names) | `./submit.sh tokenize recipes/tokenize-prompt-completion.yaml` |
 | `tokenize-plaintext.yaml` | Plain text files: books, code, articles | `./submit.sh tokenize recipes/tokenize-plaintext.yaml` |
-| `tokenize-hf-name.yaml` | A Hugging Face model and dataset, named in the recipe and downloaded first | `./submit.sh tokenize recipes/tokenize-hf-name.yaml` |
+| `tokenize-hf-dataset.yaml` | A Hugging Face model and dataset, named in the recipe and downloaded first | `./submit.sh tokenize recipes/tokenize-hf-dataset.yaml` |
 
 Copy one, replace `<project>/<username>` and the model and data paths, and run it. The layouts are in [Data Format](data.md).
 
@@ -64,117 +73,117 @@ Every recipe in full, for reference. Open one, copy it to `recipes/<name>.yaml` 
 
 ### Qwen3-14B
 
-??? example "qwen3-14b-qlora  (QLoRA + DDP)"
-    ```yaml title="recipes/qwen3-14b-qlora.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-qlora.yaml"
+??? example "qwen3-14b-qlora-ddp  (QLoRA + DDP)"
+    ```yaml title="recipes/qwen3-14b-qlora-ddp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-qlora-ddp.yaml"
     ```
 
-??? example "qwen3-14b-ddp  (LoRA + DDP)"
-    ```yaml title="recipes/qwen3-14b-ddp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-ddp.yaml"
+??? example "qwen3-14b-lora-ddp  (LoRA + DDP)"
+    ```yaml title="recipes/qwen3-14b-lora-ddp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-lora-ddp.yaml"
     ```
 
-??? example "qwen3-14b-pipeline  (Pipeline)"
-    ```yaml title="recipes/qwen3-14b-pipeline.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-pipeline.yaml"
+??? example "qwen3-14b-lora-pipeline  (Pipeline)"
+    ```yaml title="recipes/qwen3-14b-lora-pipeline.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-lora-pipeline.yaml"
     ```
 
-??? example "qwen3-14b-hsdp  (HSDP)"
-    ```yaml title="recipes/qwen3-14b-hsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-hsdp.yaml"
+??? example "qwen3-14b-lora-hsdp  (HSDP)"
+    ```yaml title="recipes/qwen3-14b-lora-hsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-lora-hsdp.yaml"
     ```
 
-??? example "qwen3-14b-fsdp  (FSDP2)"
-    ```yaml title="recipes/qwen3-14b-fsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-fsdp.yaml"
+??? example "qwen3-14b-lora-fsdp  (FSDP2)"
+    ```yaml title="recipes/qwen3-14b-lora-fsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-14b-lora-fsdp.yaml"
     ```
 
 ### Qwen3-30B-A3B (MoE)
 
-??? example "qwen3-30b-a3b-qlora  (QLoRA + DDP)"
-    ```yaml title="recipes/qwen3-30b-a3b-qlora.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-qlora.yaml"
+??? example "qwen3-30b-a3b-qlora-ddp  (QLoRA + DDP)"
+    ```yaml title="recipes/qwen3-30b-a3b-qlora-ddp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-qlora-ddp.yaml"
     ```
 
-??? example "qwen3-30b-a3b-ddp  (LoRA + DDP)"
-    ```yaml title="recipes/qwen3-30b-a3b-ddp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-ddp.yaml"
+??? example "qwen3-30b-a3b-lora-ddp  (LoRA + DDP)"
+    ```yaml title="recipes/qwen3-30b-a3b-lora-ddp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-lora-ddp.yaml"
     ```
 
-??? example "qwen3-30b-a3b-pipeline  (Pipeline)"
-    ```yaml title="recipes/qwen3-30b-a3b-pipeline.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-pipeline.yaml"
+??? example "qwen3-30b-a3b-lora-pipeline  (Pipeline)"
+    ```yaml title="recipes/qwen3-30b-a3b-lora-pipeline.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-lora-pipeline.yaml"
     ```
 
-??? example "qwen3-30b-a3b-hsdp  (HSDP)"
-    ```yaml title="recipes/qwen3-30b-a3b-hsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-hsdp.yaml"
+??? example "qwen3-30b-a3b-lora-hsdp  (HSDP)"
+    ```yaml title="recipes/qwen3-30b-a3b-lora-hsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-lora-hsdp.yaml"
     ```
 
-??? example "qwen3-30b-a3b-fsdp  (FSDP2)"
-    ```yaml title="recipes/qwen3-30b-a3b-fsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-fsdp.yaml"
+??? example "qwen3-30b-a3b-lora-fsdp  (FSDP2)"
+    ```yaml title="recipes/qwen3-30b-a3b-lora-fsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-30b-a3b-lora-fsdp.yaml"
     ```
 
 ### Llama-3.3-70B
 
-??? example "llama-3.3-70b-qlora  (QLoRA + DDP)"
-    ```yaml title="recipes/llama-3.3-70b-qlora.yaml"
-    --8<-- "docs/bhaskera/files/recipes/llama-3.3-70b-qlora.yaml"
+??? example "llama-3.3-70b-qlora-ddp  (QLoRA + DDP)"
+    ```yaml title="recipes/llama-3.3-70b-qlora-ddp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/llama-3.3-70b-qlora-ddp.yaml"
     ```
 
-??? example "llama-3.3-70b-pipeline  (Pipeline)"
-    ```yaml title="recipes/llama-3.3-70b-pipeline.yaml"
-    --8<-- "docs/bhaskera/files/recipes/llama-3.3-70b-pipeline.yaml"
+??? example "llama-3.3-70b-lora-pipeline  (Pipeline)"
+    ```yaml title="recipes/llama-3.3-70b-lora-pipeline.yaml"
+    --8<-- "docs/bhaskera/files/recipes/llama-3.3-70b-lora-pipeline.yaml"
     ```
 
-??? example "llama-3.3-70b-hsdp  (HSDP)"
-    ```yaml title="recipes/llama-3.3-70b-hsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/llama-3.3-70b-hsdp.yaml"
+??? example "llama-3.3-70b-lora-hsdp  (HSDP)"
+    ```yaml title="recipes/llama-3.3-70b-lora-hsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/llama-3.3-70b-lora-hsdp.yaml"
     ```
 
-??? example "llama-3.3-70b-fsdp  (FSDP2)"
-    ```yaml title="recipes/llama-3.3-70b-fsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/llama-3.3-70b-fsdp.yaml"
+??? example "llama-3.3-70b-lora-fsdp  (FSDP2)"
+    ```yaml title="recipes/llama-3.3-70b-lora-fsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/llama-3.3-70b-lora-fsdp.yaml"
     ```
 
 ### Mistral-Large-123B
 
-??? example "mistral-large-123b-qlora  (QLoRA + DDP)"
-    ```yaml title="recipes/mistral-large-123b-qlora.yaml"
-    --8<-- "docs/bhaskera/files/recipes/mistral-large-123b-qlora.yaml"
+??? example "mistral-large-123b-qlora-ddp  (QLoRA + DDP)"
+    ```yaml title="recipes/mistral-large-123b-qlora-ddp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/mistral-large-123b-qlora-ddp.yaml"
     ```
 
-??? example "mistral-large-123b-pipeline  (Pipeline)"
-    ```yaml title="recipes/mistral-large-123b-pipeline.yaml"
-    --8<-- "docs/bhaskera/files/recipes/mistral-large-123b-pipeline.yaml"
+??? example "mistral-large-123b-lora-pipeline  (Pipeline)"
+    ```yaml title="recipes/mistral-large-123b-lora-pipeline.yaml"
+    --8<-- "docs/bhaskera/files/recipes/mistral-large-123b-lora-pipeline.yaml"
     ```
 
-??? example "mistral-large-123b-hsdp  (HSDP)"
-    ```yaml title="recipes/mistral-large-123b-hsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/mistral-large-123b-hsdp.yaml"
+??? example "mistral-large-123b-lora-hsdp  (HSDP)"
+    ```yaml title="recipes/mistral-large-123b-lora-hsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/mistral-large-123b-lora-hsdp.yaml"
     ```
 
-??? example "mistral-large-123b-fsdp  (FSDP2)"
-    ```yaml title="recipes/mistral-large-123b-fsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/mistral-large-123b-fsdp.yaml"
+??? example "mistral-large-123b-lora-fsdp  (FSDP2)"
+    ```yaml title="recipes/mistral-large-123b-lora-fsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/mistral-large-123b-lora-fsdp.yaml"
     ```
 
 ### Qwen3-235B-A22B (MoE)
 
-??? example "qwen3-235b-a22b-pipeline  (Pipeline)"
-    ```yaml title="recipes/qwen3-235b-a22b-pipeline.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-235b-a22b-pipeline.yaml"
+??? example "qwen3-235b-a22b-lora-pipeline  (Pipeline)"
+    ```yaml title="recipes/qwen3-235b-a22b-lora-pipeline.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-235b-a22b-lora-pipeline.yaml"
     ```
 
-??? example "qwen3-235b-a22b-hsdp  (HSDP)"
-    ```yaml title="recipes/qwen3-235b-a22b-hsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-235b-a22b-hsdp.yaml"
+??? example "qwen3-235b-a22b-lora-hsdp  (HSDP)"
+    ```yaml title="recipes/qwen3-235b-a22b-lora-hsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-235b-a22b-lora-hsdp.yaml"
     ```
 
-??? example "qwen3-235b-a22b-fsdp  (FSDP2)"
-    ```yaml title="recipes/qwen3-235b-a22b-fsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/qwen3-235b-a22b-fsdp.yaml"
+??? example "qwen3-235b-a22b-lora-fsdp  (FSDP2)"
+    ```yaml title="recipes/qwen3-235b-a22b-lora-fsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/qwen3-235b-a22b-lora-fsdp.yaml"
     ```
 
 ### Tokenise recipes
@@ -199,9 +208,9 @@ Every recipe in full, for reference. Open one, copy it to `recipes/<name>.yaml` 
     --8<-- "docs/bhaskera/files/recipes/tokenize-plaintext.yaml"
     ```
 
-??? example "tokenize-hf-name  (Hugging Face names)"
-    ```yaml title="recipes/tokenize-hf-name.yaml"
-    --8<-- "docs/bhaskera/files/recipes/tokenize-hf-name.yaml"
+??? example "tokenize-hf-dataset  (Hugging Face names)"
+    ```yaml title="recipes/tokenize-hf-dataset.yaml"
+    --8<-- "docs/bhaskera/files/recipes/tokenize-hf-dataset.yaml"
     ```
 
 ### Multimodal models
@@ -245,19 +254,44 @@ The image, video and audio starters are in `configs/multimodal/` of your run fol
 
 ### Other models
 
-??? example "param-1-2.9b-ddp  (Param-1-2.9B, DDP)"
-    ```yaml title="recipes/param-1-2.9b-ddp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/param-1-2.9b-ddp.yaml"
+??? example "param-1-2.9b-lora-ddp  (Param-1-2.9B, DDP)"
+    ```yaml title="recipes/param-1-2.9b-lora-ddp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/param-1-2.9b-lora-ddp.yaml"
     ```
 
-??? example "param-1-7b-moe-fsdp  (Param-1-7B, FSDP)"
-    ```yaml title="recipes/param-1-7b-moe-fsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/param-1-7b-moe-fsdp.yaml"
+??? example "param-1-7b-moe-lora-fsdp  (Param-1-7B, FSDP)"
+    ```yaml title="recipes/param-1-7b-moe-lora-fsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/param-1-7b-moe-lora-fsdp.yaml"
     ```
 
-??? example "param2-17b-moe-fsdp  (Param2-17B, FSDP)"
-    ```yaml title="recipes/param2-17b-moe-fsdp.yaml"
-    --8<-- "docs/bhaskera/files/recipes/param2-17b-moe-fsdp.yaml"
+??? example "param2-17b-moe-lora-fsdp  (Param2-17B, FSDP)"
+    ```yaml title="recipes/param2-17b-moe-lora-fsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/param2-17b-moe-lora-fsdp.yaml"
+    ```
+
+??? example "sarvam-1-2b-lora-ddp  (Sarvam-1, DDP)"
+    ```yaml title="recipes/sarvam-1-2b-lora-ddp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/sarvam-1-2b-lora-ddp.yaml"
+    ```
+
+??? example "sarvam-m-24b-lora-fsdp  (Sarvam-M, FSDP)"
+    ```yaml title="recipes/sarvam-m-24b-lora-fsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/sarvam-m-24b-lora-fsdp.yaml"
+    ```
+
+??? example "sarvam-30b-moe-lora-fsdp  (Sarvam-30B, FSDP)"
+    ```yaml title="recipes/sarvam-30b-moe-lora-fsdp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/sarvam-30b-moe-lora-fsdp.yaml"
+    ```
+
+??? example "sarvam-105b-moe-qlora-ddp  (Sarvam-105B, QLoRA + DDP)"
+    ```yaml title="recipes/sarvam-105b-moe-qlora-ddp.yaml"
+    --8<-- "docs/bhaskera/files/recipes/sarvam-105b-moe-qlora-ddp.yaml"
+    ```
+
+??? example "configs/text/sarvam-moe.yaml  (Sarvam-30B starter config)"
+    ```yaml title="configs/text/sarvam-moe.yaml"
+    --8<-- "docs/bhaskera/files/configs/text/sarvam-moe.yaml"
     ```
 
 ## Full Fine-tuning (Training Every Weight)

@@ -1,20 +1,23 @@
-# ExaAI recipe: qwen3-14b-ddp
-# Model    : Qwen/Qwen3-14B   (download to /scratch/<project>/<username>/models/Qwen3-14B)
-# Strategy : ddp
-# Benchmark on PARAM Rudra (seq_len 4096, 2 x A100 80 GB per node):
-#            31.6% MFU, 14.1 h/epoch on 8 nodes, 54 min on 128 nodes, 32 GB/GPU
+# ExaAI recipe: param2-17b-moe-lora-fsdp
+# Model    : bharatgenai/Param2-17B-A2.4B-Thinking   (download to /scratch/<project>/<username>/models/Param2-17B-A2.4B-Thinking)
+# Strategy : FSDP, MoE 17 B (64 experts, top-6)
+# Speed on PARAM Rudra (seq_len 4096, 5 nodes = 10 x A100 80 GB):
+#            9.4 s/step, 17 GiB per GPU, 1.6% MFU.
+#            On 1 node (2 x A100): 5.8 s/step with stacked experts (moe.expert_backend: auto), 6.3 s/step native.
+#            Pipeline is not supported for this model.
 # Nodes    : any node count
 #
 # Before use: replace every <project>/<username>, and set data.tokenized_path /
 # data.val_tokenized_path to the two lines printed by the tokenize job.
 # max_steps is 10, so a first job finishes in minutes. For a full run set it to:
 #   max_steps = (training-set tokens) / (tok/s x step_s from the [step] log line)
-# Run with:  ./submit.sh recipes/qwen3-14b-ddp.yaml <nodes> <hours>
+# Run with:  ./submit.sh recipes/param2-17b-moe-lora-fsdp.yaml <nodes> <hours>
+
 model:
-  name: /scratch/<project>/<username>/models/Qwen3-14B
+  name: /scratch/<project>/<username>/models/Param2-17B-A2.4B-Thinking
   dtype: bfloat16
   attn_impl: flash_attention_2
-  trust_remote_code: false
+  trust_remote_code: true
   use_liger_kernel: true
 data:
   name: local
@@ -35,6 +38,12 @@ lora:
   include_experts: false
   freeze_router: true
   modules_to_save: []
+moe:
+  aux_loss_weight: 0.01
+  router_z_loss_weight: 0.001
+  freeze_router: true
+  log_expert_utilization: true
+  log_every_n_steps: 10
 training:
   batch_size: 1
   grad_accum: 1
@@ -52,12 +61,12 @@ training:
   eval_batch_size: 1
   target_eval_loss: null
   distributed:
-    strategy: ddp
+    strategy: fsdp
     fsdp:
       sharding_strategy: FULL_SHARD
       transformer_layer_cls: []
       param_dtype: bfloat16
-      reduce_dtype: bfloat16
+      reduce_dtype: auto          # float32 for mixture-of-experts gradients
       buffer_dtype: bfloat16
       activation_checkpointing: true
       cpu_offload: false
@@ -74,14 +83,14 @@ training:
   eval_max_rows: 1000
 checkpoint:
   enabled: true
-  save_dir: /scratch/<project>/<username>/bhaskera-runs/checkpoints/qwen3-14b-ddp
+  save_dir: /scratch/<project>/<username>/bhaskera-runs/checkpoints/param2-17b-moe-lora-fsdp
   save_interval: 1                 # epochs between checkpoints
   save_every_steps: 500            # and one every 500 steps, so a failed job loses little: continue it with ./submit.sh resume
   keep_last_n: 2
 logging:
   tracker: mlflow
   project: bhaskera
-  run_name: qwen3-14b-ddp
+  run_name: param2-17b-moe-lora-fsdp
   mlflow_log_adapter: true         # keep the trained adapter with the run: Chat, Benchmark and Register need it
   mlflow_tracking_uri: ''
   log_gpu_every_n_steps: 10

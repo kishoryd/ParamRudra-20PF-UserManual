@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a shared Bhaskera quick-start folder (administrator step, run once per model / dataset update).
+"""Prepare a shared ExaAI quick-start folder (administrator step, run once per model / dataset update).
 
     export BHASKERA_DIR=/home/apps/bhaskera/1.0.0/src      # or: module load bhaskera/1.0.0
     python make-quickstart.py /home/apps/bhaskera/quickstart  train.jsonl  val.jsonl
@@ -54,11 +54,22 @@ def tokenise(qs, model_path, seq_len, train, val, trust):
     yaml.safe_dump(cfg, open(cfg_path, "w"), sort_keys=False)
     os.makedirs("logs", exist_ok=True)
     print(f"  tokenising for {name} (seq_len {seq_len}) ...", flush=True)
-    cmd = ["sbatch", "--wait", "-A", os.environ.get("SLURM_ACCOUNT") or getpass.getuser()]
+    cmd = ["sbatch", "--wait", "-A", slurm_account()]
     if os.environ.get("BHASKERA_EXCLUDE"):
         cmd.append(f"--exclude={os.environ['BHASKERA_EXCLUDE']}")
     cmd += [os.path.join(HERE, "tokenize.sbatch"), cfg_path]
     subprocess.run(cmd, check=True)
+
+
+def slurm_account() -> str:
+    """The account to charge: SLURM_ACCOUNT, else what Slurm says this user has (it is not always the login name)."""
+    if os.environ.get("SLURM_ACCOUNT"):
+        return os.environ["SLURM_ACCOUNT"]
+    try:
+        from bhaskera.launcher import account
+        return account.resolve()[0]
+    except Exception:
+        return getpass.getuser()
 
 
 def main():
@@ -73,6 +84,10 @@ def main():
         sys.exit(f"{models} does not exist: put the Hugging Face model folders there")
     out = os.path.join(qs, "recipes")
     os.makedirs(out, exist_ok=True)
+    shipped = {os.path.basename(p) for p in glob.glob(os.path.join(HERE, "recipes", "*.yaml"))}
+    for old in glob.glob(os.path.join(out, "*.yaml")):          # a recipe this script wrote earlier under a name that is gone now
+        if os.path.basename(old) not in shipped and "Run from your own folder:  ./submit.sh recipes/" in open(old).read():
+            os.remove(old)
     made, skipped = [], []
     for path in sorted(glob.glob(os.path.join(HERE, "recipes", "*.yaml"))):
         name = os.path.basename(path)[:-5]

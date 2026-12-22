@@ -10,7 +10,7 @@ icon: material/play-circle
 ## Introduction
 
 This page takes one model, **Qwen3-14B**, from raw data to a trained LoRA adapter, using the
-`qwen3-14b-qlora.yaml` recipe. Every other recipe works the same way; only the model and the node
+`qwen3-14b-qlora-ddp.yaml` recipe. Every other recipe works the same way; only the model and the node
 count change (see [Recipes](recipes.md)).
 
 The run has nine steps, all started from a login node. Steps 1 to 4 train the model; steps 5 to 9 are what you do with it afterwards.
@@ -54,8 +54,8 @@ squeue -u $USER                                             # wait until it is g
 grep -a "tokenized_path" logs/bhaskera-tokenize_<id>.out    # the two cache paths for the recipe
 
 # 4. The recipe: copy, fill in your folder and the two cache paths
-cp recipes/qwen3-14b-qlora.yaml recipes/my-run.yaml
-sed -i "s#/scratch/<project>/<username>#$W#g; s#run_name: qwen3-14b-qlora#run_name: my-run#; s#checkpoints/qwen3-14b-qlora#checkpoints/my-run#" recipes/my-run.yaml
+cp recipes/qwen3-14b-qlora-ddp.yaml recipes/my-run.yaml
+sed -i "s#/scratch/<project>/<username>#$W#g; s#run_name: qwen3-14b-qlora-ddp#run_name: my-run#; s#checkpoints/qwen3-14b-qlora-ddp#checkpoints/my-run#" recipes/my-run.yaml
 nano recipes/my-run.yaml                                    # tokenized_path and val_tokenized_path: the two paths from step 3
 
 # 5. First run: 10 steps, check first, then submit
@@ -202,7 +202,7 @@ The end of `logs/bhaskera-tokenize_<jobid>.out` (3,000 conversations took under 
 
 ## Step 2: Edit the Recipe
 
-Open `recipes/qwen3-14b-qlora.yaml`, replace `<project>/<username>`, and paste the two paths:
+Open `recipes/qwen3-14b-qlora-ddp.yaml`, replace `<project>/<username>`, and paste the two paths:
 
 ```yaml
 model:
@@ -217,7 +217,7 @@ data:
 The recipe runs 10 steps. Submit it on 8 nodes with a 1-hour limit:
 
 ```bash
-$ ./submit.sh recipes/qwen3-14b-qlora.yaml 8 1
+$ ./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 8 1
 ```
 
 `submit.sh` first checks the recipe on the login node (model files, libraries, data, and whether it fits
@@ -225,7 +225,7 @@ in GPU memory), then picks the partition and submits:
 
 ```text
 == preflight (login node, a few seconds) ==
-Preflight: recipes/qwen3-14b-qlora.yaml
+Preflight: recipes/qwen3-14b-qlora-ddp.yaml
 [PASS] model weights              8 safetensors file(s) in /scratch/<project>/<username>/models/Qwen3-14B
 [PASS] tokenizer                  Qwen2TokenizerFast, vocab 151669
 [PASS] flash-attn                 2.8.3 imports against this torch
@@ -236,7 +236,7 @@ Preflight: recipes/qwen3-14b-qlora.yaml
 [PASS] est. per-GPU @ 16 GPUs     17.6 GiB of 80.0 GiB
 [PASS] min GPUs (DDP)             any count (full replica fits)
 RESULT: OK
-submitted job <jobid>: qwen3-14b-qlora on 8 nodes (16 GPUs), gpu-small, 1 h
+submitted job <jobid>: qwen3-14b-qlora-ddp on 8 nodes (16 GPUs), gpu-small, 1 h
 follow it:  tail -f logs/qwen3-14b-qlora_<jobid>.out | grep --line-buffered -E '\[step|eval|exit code'
 ```
 
@@ -279,7 +279,7 @@ Set `max_steps` in the recipe, check [Choosing Nodes and Hours](recipes.md#choos
 and submit:
 
 ```bash
-$ ./submit.sh recipes/qwen3-14b-qlora.yaml 8 20
+$ ./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 8 20
 ```
 
 A checkpoint with the trained LoRA weights and the optimizer state is written to `checkpoint.save_dir` every 500 steps

@@ -156,7 +156,7 @@ $ module load bhaskera/1.0.0                         # or the exports above
 $ python -c "import torch, flash_attn, bitsandbytes, bhaskera; print('OK', torch.__version__, torch.version.cuda)"
 OK 2.8.0+cu128 12.8
 $ mkdir -p ~/bhaskera-runs && cp -r $BHASKERA_KIT/. ~/bhaskera-runs/ && cd ~/bhaskera-runs   # or any folder you choose
-$ DRY_RUN=1 ./submit.sh recipes/qwen3-14b-qlora.yaml 1 1      # every check, nothing submitted
+$ DRY_RUN=1 ./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 1 1      # every check, nothing submitted
 ```
 
 The dry run should end with `RESULT: OK`, or fail only on the placeholders in the sample recipe (`<project>/<username>`), which means the install is reading its own files. Then run something small for real:

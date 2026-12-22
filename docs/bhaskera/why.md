@@ -22,8 +22,8 @@ numbers below come from those runs.
 - **A check before the job is queued.** `submit.sh` runs a preflight on the login node in seconds. It checks
   the model files, libraries and data, and estimates GPU memory to about 15% of the measured peak, so a job
   that cannot fit is rejected before it waits in the queue.
-- **One file per run.** A recipe holds the model, the data and the strategy. 24 tested recipes for five models
-  (14B to 235B) and every strategy are included, plus starters for text and multimodal models; change two paths and submit.
+- **One file per run.** A recipe holds the model, the data and the strategy. 28 tested recipes for Qwen3, Llama,
+  Mistral, BharatGen Param and Sarvam models (2B to 235B) are included, plus starters for text and multimodal models; change two paths and submit.
 - **Pictures, video, audio and image classes.** Qwen3-VL and Qwen2.5-Omni learn from images, clips and speech next to text,
   and ViT, DeiT and DINOv2 classifiers train on labelled pictures, with the same strategies. Qwen3-VL-8B keeps a flat 1.8 s step
   from 5 to 128 nodes (see [Benchmarks](benchmarks.md#multimodal-models-pictures-video-audio-and-image-classes)).

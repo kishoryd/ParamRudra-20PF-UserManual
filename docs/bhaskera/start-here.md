@@ -54,7 +54,7 @@ $ cd /scratch/<project>/<username>/bhaskera-runs
 Everything below is run from this folder. Jobs are charged to your Slurm account, which ExaAI looks up for you (your login name if it is one of your accounts, otherwise your default one); `export SLURM_ACCOUNT=<account>` chooses another. Use a folder on `/scratch`: checkpoints can be large, and home folders fill up quickly.
 
 !!! tip "Already on PARAM Rudra: models and data are waiting"
-    The administrators keep ready-to-use models in `/home/apps/bhaskera/models/text` (Qwen3-14B, Qwen3-30B-A3B, Qwen2.5-72B-Instruct, Param2-17B-A2.4B-Thinking, with the multimodal Qwen3-VL-2B, Qwen3-VL-8B and Qwen2.5-Omni-3B in `/home/apps/bhaskera/models/multimodal`) and tokenised data in `/home/apps/bhaskera/data/text` (`nemotron-chat_<model>_seq4096_train` and `_val` for Qwen3-14B, Param-1-2.9B and Param2-17B, with a `README.txt`; the multimodal data and the small picture, video and audio samples are in `/home/apps/bhaskera/data/multimodal`). The dashboard's **Registry** menu downloads more from Hugging Face. You can point a recipe straight at them.
+    The administrators keep ready-to-use models in `/home/apps/bhaskera/models/text` (Qwen3-14B, Qwen3-30B-A3B, Qwen2.5-72B-Instruct, Param2-17B-A2.4B-Thinking, sarvam-30b, sarvam-105b, with the multimodal Qwen3-VL-2B, Qwen3-VL-8B and Qwen2.5-Omni-3B in `/home/apps/bhaskera/models/multimodal`) and tokenised data in `/home/apps/bhaskera/data/text` (`nemotron-chat_<model>_seq4096_train` and `_val` for Qwen3-14B, Param-1-2.9B and Param2-17B, and `aya-indic_<model>_seq<length>_train` and `_val` for the two Sarvam models: about 40,000 instructions in nine Indian languages, from the Aya dataset; with a `README.txt`; the multimodal data and the small picture, video and audio samples are in `/home/apps/bhaskera/data/multimodal`). The dashboard's **Registry** menu downloads more from Hugging Face. You can point a recipe straight at them.
 
 ## Case 1: I have no model and no dataset
 
@@ -65,7 +65,7 @@ Two ways. Option A needs no download at all; option B shows how to use any publi
 Copy a ready recipe, then change the lines below in your copy (open it with any editor, for example `nano`):
 
 ```bash
-$ cp recipes/qwen3-14b-qlora.yaml recipes/my-first-run.yaml
+$ cp recipes/qwen3-14b-qlora-ddp.yaml recipes/my-first-run.yaml
 ```
 
 ```yaml
@@ -110,7 +110,7 @@ Here the model and the dataset live on Hugging Face. You do not download them yo
 **1. Tokenise.** Copy the ready recipe, which already names the model and the dataset:
 
 ```bash
-$ cp recipes/tokenize-hf-name.yaml recipes/alpaca-tokenize.yaml
+$ cp recipes/tokenize-hf-dataset.yaml recipes/alpaca-tokenize.yaml
 $ nano recipes/alpaca-tokenize.yaml       # only cache_dir: replace <project>/<username>
 ```
 
@@ -138,7 +138,7 @@ Alpaca has a training part only, so this tokenises training data (52,002 example
 **2. Make the training recipe** from a ready one: copy it, then change these lines in your copy:
 
 ```bash
-$ cp recipes/qwen3-14b-qlora.yaml recipes/alpaca-small.yaml
+$ cp recipes/qwen3-14b-qlora-ddp.yaml recipes/alpaca-small.yaml
 ```
 
 ```yaml
@@ -232,7 +232,7 @@ Write a small `metadata.json` next to the Parquet files if you can (`{"model_nam
 Copy a ready recipe for your model size (see [Recipes](recipes.md)), and set the model, the data and the folder for checkpoints:
 
 ```bash
-$ cp recipes/qwen3-14b-qlora.yaml recipes/my-run.yaml
+$ cp recipes/qwen3-14b-qlora-ddp.yaml recipes/my-run.yaml
 $ nano recipes/my-run.yaml        # model.name, tokenized_path, val_tokenized_path, checkpoint.save_dir, logging.run_name, max_steps
 $ DRY_RUN=1 ./submit.sh recipes/my-run.yaml 8 12       # every check, nothing submitted: recipe, nodes, hours
 $ ./submit.sh recipes/my-run.yaml 8 12

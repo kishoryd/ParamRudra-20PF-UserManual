@@ -22,7 +22,7 @@ Fine-tuning a large model on a cluster is not one hard step but many small ones,
 | You need to ... | What ExaAI does |
 |---|---|
 | Describe a run | One YAML file: the model, the data, how to spread the work over the GPUs. The same file runs on N nodes. |
-| Train at any size | LoRA and QLoRA (4-bit) with DDP, FSDP2, HSDP and Pipeline parallelism, measured on PARAM Rudra with five models from 14 B to 235 B parameters, including mixture-of-experts models, on 8 to 128 nodes ([Benchmarks](benchmarks.md)). Full fine-tuning of every weight with DDP, FSDP2 or HSDP, tried on a 14 B model ([Recipes](recipes.md#full-fine-tuning-training-every-weight)). |
+| Train at any size | LoRA and QLoRA (4-bit) with DDP, FSDP2, HSDP and Pipeline parallelism, measured on PARAM Rudra with five models from 14 B to 235 B parameters, including mixture-of-experts models, on 8 to 128 nodes, and with the Indian models BharatGen Param and Sarvam (2 B to 105 B) ([Benchmarks](benchmarks.md)). Full fine-tuning of every weight with DDP, FSDP2 or HSDP, tried on a 14 B model ([Recipes](recipes.md#full-fine-tuning-training-every-weight)). |
 | Train models that see and hear | Images, video and audio (Qwen3-VL, Qwen2.5-Omni) with the same recipes and commands, measured from 5 to 128 nodes; image classifiers (ViT, DeiT, DINOv2) on labelled pictures. |
 | Get your data in | Tokenising from JSONL, JSON, CSV, TSV, Parquet, Arrow or plain text; models and datasets named by their Hugging Face address and downloaded for you, even from a login node that has no internet; datasets with names, versions and fingerprints, so every run records exactly what it trained on. |
 | Avoid wasting GPU hours | Checks before anything is submitted: files and libraries are there, the model fits in GPU memory, the partition limits allow it, the disk has room for the checkpoints. A node that failed before is skipped. |
@@ -59,7 +59,7 @@ $ mkdir -p /scratch/<project>/<username>/bhaskera-runs && cp -r $BHASKERA_KIT/. 
 $ cd /scratch/<project>/<username>/bhaskera-runs
 
 $ ./submit.sh tokenize recipes/tokenize-chatml.yaml        # once: tokenise your data
-$ ./submit.sh recipes/qwen3-14b-qlora.yaml 8 12             # recipe, nodes, hours
+$ ./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 8 12             # recipe, nodes, hours
 $ tail -f logs/qwen3-14b-qlora_<jobid>.out | grep --line-buffered -E '\[step|eval|exit code'
 ```
 
