@@ -4,69 +4,75 @@ icon: material/chef-hat
 
 # Recipes
 
-## Introduction
+A recipe is one YAML file that holds everything for a run. Shipped recipes use the fastest strategy measured for each model.
 
-A recipe is a ready ExaAI configuration for one model, using the fastest strategy measured on PARAM Rudra.
+## Anatomy
 
+```mermaid
+flowchart LR
+    R((recipe.yaml)) --- M[model<br/>path, precision, qlora]
+    R --- D[data<br/>caches, seq_len, packing]
+    R --- L[lora / moe<br/>rank, targets, router]
+    R --- T[training<br/>batch, lr, max_steps, strategy]
+    R --- C[checkpoint · logging · monitoring]
+```
+
+| Section | Key settings |
+|---|---|
+| `model` | `name`, `quantization: qlora`, attention, kernels, `trust_remote_code` |
+| `data` | `tokenized_path`, `val_tokenized_path`, `seq_len`, `runtime_packing` |
+| `lora` | `enabled`, `r`, `alpha`, target modules |
+| `moe` | router and `expert_backend` for mixture-of-experts models |
+| `training` | batch, `lr`, `max_steps`, `distributed.strategy` (`ddp`, `fsdp`, `pipeline`), `hsdp_shard_size`, `stages`, `microbatches` |
+| `checkpoint`, `logging`, `monitoring` | save folder and interval, MLflow run name, metrics |
+
+Every key with its default: [Command reference](cli.md#recipe-settings). Unknown keys are reported with the closest valid name.
+
+## Catalogue
+
+All files are `recipes/<name>.yaml` in your run folder. All run 10 steps (`max_steps: 10`); raise it for a real run. Check first with `DRY_RUN=1 ./submit.sh recipes/<name>.yaml <nodes> 1`.
 
 | Model | QLoRA + DDP | LoRA + DDP | Pipeline | HSDP | FSDP2 |
 |---|---|---|---|---|---|
-| `Qwen/Qwen3-14B` | `qwen3-14b-qlora-ddp` | `qwen3-14b-lora-ddp` | `qwen3-14b-lora-pipeline` | `qwen3-14b-lora-hsdp` | `qwen3-14b-lora-fsdp` |
-| `Qwen/Qwen3-30B-A3B-Instruct-2507` (MoE) | `qwen3-30b-a3b-qlora-ddp` | `qwen3-30b-a3b-lora-ddp` | `qwen3-30b-a3b-lora-pipeline` | `qwen3-30b-a3b-lora-hsdp` | `qwen3-30b-a3b-lora-fsdp` |
-| `meta-llama/Llama-3.3-70B-Instruct` | `llama-3.3-70b-qlora-ddp` | — | `llama-3.3-70b-lora-pipeline` | `llama-3.3-70b-lora-hsdp` | `llama-3.3-70b-lora-fsdp` |
-| `mistralai/Mistral-Large-Instruct-2411` | `mistral-large-123b-qlora-ddp` | — | `mistral-large-123b-lora-pipeline` | `mistral-large-123b-lora-hsdp` | `mistral-large-123b-lora-fsdp` |
-| `Qwen/Qwen3-235B-A22B-Instruct-2507` (MoE) | — | — | `qwen3-235b-a22b-lora-pipeline` | `qwen3-235b-a22b-lora-hsdp` | `qwen3-235b-a22b-lora-fsdp` |
+| Qwen3-14B | `qwen3-14b-qlora-ddp` | `qwen3-14b-lora-ddp` | `qwen3-14b-lora-pipeline` | `qwen3-14b-lora-hsdp` | `qwen3-14b-lora-fsdp` |
+| Qwen3-30B-A3B (MoE) | `qwen3-30b-a3b-qlora-ddp` | `qwen3-30b-a3b-lora-ddp` | `qwen3-30b-a3b-lora-pipeline` | `qwen3-30b-a3b-lora-hsdp` | `qwen3-30b-a3b-lora-fsdp` |
+| Llama-3.3-70B | `llama-3.3-70b-qlora-ddp` | — | `llama-3.3-70b-lora-pipeline` | `llama-3.3-70b-lora-hsdp` | `llama-3.3-70b-lora-fsdp` |
+| Mistral-Large-123B | `mistral-large-123b-qlora-ddp` | — | `mistral-large-123b-lora-pipeline` | `mistral-large-123b-lora-hsdp` | `mistral-large-123b-lora-fsdp` |
+| Qwen3-235B-A22B (MoE) | — | — | `qwen3-235b-a22b-lora-pipeline` | `qwen3-235b-a22b-lora-hsdp` | `qwen3-235b-a22b-lora-fsdp` |
 
-Each file is `recipes/<name>.yaml`, shown in full under [Full Recipes](#full-recipes). The fastest one for each model is in [Benchmarks](benchmarks.md); in short, QLoRA + DDP for the dense 14 B to 123 B models and Pipeline for the MoE models.
-Every recipe runs 10 steps as shipped (`max_steps: 10`), so a first job finishes in minutes; raise it for a real run.
-Node counts: any for DDP, QLoRA and FSDP2. Pipeline needs 2 GPUs per node to add up to a whole number of stages (4 stages: a multiple of 2 nodes, 8 stages: a multiple of 4, 16 stages: a multiple of 8). HSDP needs a whole number of shard groups (a group of 4 GPUs: a multiple of 2 nodes, a group of 16: a multiple of 8).
-
-Other recipes:
-
-| Recipe | Model (Hugging Face name) | Strategy | Node count |
-|---|---|---|---|
-| `param-1-2.9b-lora-ddp.yaml` | `bharatgenai/Param-1-2.9B-Instruct` | DDP, eager attention | any |
-| `param-1-7b-moe-lora-fsdp.yaml` | `bharatgenai/Param-1-7B` | FSDP | any |
-| `param2-17b-moe-lora-fsdp.yaml` | `bharatgenai/Param2-17B-A2.4B-Thinking` | FSDP | any |
-| `sarvam-1-2b-lora-ddp.yaml` | `sarvamai/sarvam-1` | DDP | any |
-| `sarvam-m-24b-lora-fsdp.yaml` | `sarvamai/sarvam-m` | FSDP | any |
-| `sarvam-30b-moe-lora-fsdp.yaml` | `sarvamai/sarvam-30b` | FSDP, stacked experts | any |
-| `sarvam-105b-moe-qlora-ddp.yaml` | `sarvamai/sarvam-105b-1711-bf16` | QLoRA + DDP, eager attention, 2,048 tokens | any |
-
-The Param and Sarvam models bring their own Python code, so their recipes set `trust_remote_code: true`. For the MoE
-ones ExaAI works out how the router picks experts and runs the experts in one batch (`moe.expert_backend: auto`):
-Sarvam-30B trains almost four times faster than with the model's own expert loop. On PARAM Rudra both Sarvam MoE models
-and a tokenised Indian-language dataset for each are in `/home/apps/bhaskera/models/text` and `/home/apps/bhaskera/data/text`.
-
-Tokenise recipes (run once per model and dataset, on one CPU node; use the same model and `seq_len` as the training recipe):
-
-| Recipe | For data that is | Command |
+| Recipe | Model | Strategy |
 |---|---|---|
-| `tokenize-chatml.yaml` | Chat: a `messages` column (also ShareGPT, Dolly, Q&A: change `data.format`) | `./submit.sh tokenize recipes/tokenize-chatml.yaml` |
-| `tokenize-alpaca.yaml` | Alpaca: `instruction`, optional `input`, `output` | `./submit.sh tokenize recipes/tokenize-alpaca.yaml` |
-| `tokenize-prompt-completion.yaml` | A prompt column and a completion column (any names) | `./submit.sh tokenize recipes/tokenize-prompt-completion.yaml` |
-| `tokenize-plaintext.yaml` | Plain text files: books, code, articles | `./submit.sh tokenize recipes/tokenize-plaintext.yaml` |
-| `tokenize-hf-dataset.yaml` | A Hugging Face model and dataset, named in the recipe and downloaded first | `./submit.sh tokenize recipes/tokenize-hf-dataset.yaml` |
+| `param-1-2.9b-lora-ddp` | `bharatgenai/Param-1-2.9B-Instruct` | DDP, eager attention |
+| `param-1-7b-moe-lora-fsdp` | `bharatgenai/Param-1-7B` | FSDP |
+| `param2-17b-moe-lora-fsdp` | `bharatgenai/Param2-17B-A2.4B-Thinking` | FSDP |
+| `sarvam-1-2b-lora-ddp` | `sarvamai/sarvam-1` | DDP |
+| `sarvam-m-24b-lora-fsdp` | `sarvamai/sarvam-m` | FSDP |
+| `sarvam-30b-moe-lora-fsdp` | `sarvamai/sarvam-30b` | FSDP, stacked experts |
+| `sarvam-105b-moe-qlora-ddp` | `sarvamai/sarvam-105b-1711-bf16` | QLoRA + DDP, eager attention, 2,048 tokens |
 
-Copy one, replace `<project>/<username>` and the model and data paths, and run it. The layouts are in [Data Format](data.md).
+Param and Sarvam set `trust_remote_code: true`. For their MoE layers, `moe.expert_backend: auto` batches the experts (Sarvam-30B trains almost 4× faster than with the model's own loop).
 
-!!! note "How the recipes relate to the benchmark"
-    The speed and memory in each header are the measured benchmark numbers for that model and method. All recipes use the same settings (LoRA rank 16, sequence length 4096, the shard group sizes above) and pass ExaAI's configuration check. Treat a recipe as a starting point: run `DRY_RUN=1 ./submit.sh recipes/<name>.yaml <nodes> 1` first. It checks the model, data, GPU memory and node count without submitting.
+| Tokenise recipe | Data |
+|---|---|
+| `tokenize-chatml` | `messages` column (also ShareGPT, Dolly, Q&A by changing `data.format`) |
+| `tokenize-alpaca` | `instruction`, `input`, `output` |
+| `tokenize-prompt-completion` | prompt and completion columns |
+| `tokenize-plaintext` | books, code, articles |
+| `tokenize-hf-dataset` | Hugging Face model and dataset by name |
 
-A pipeline recipe splits the model into *stages* on different GPUs, so the number of GPUs (2 per node) must be
-a multiple of the number of stages. `submit.sh` checks this before it submits.
+Use the same model and `seq_len` as the training recipe. Layouts: [Prepare data](data.md).
 
+### Node count rules
 
-## Full Recipes
+| Strategy | Nodes (2 GPUs each) |
+|---|---|
+| DDP, QLoRA, FSDP2 | any |
+| Pipeline, 4 / 8 / 16 stages | multiple of 2 / 4 / 8 |
+| HSDP, shard group 4 / 16 GPUs | multiple of 2 / 8 |
 
-Every recipe in full, for reference. Open one, copy it to `recipes/<name>.yaml` in your run folder (they are already there when you copy the kit), replace `<project>/<username>` and the two tokenised data paths, and run it. The comment lines at the top give the measured speed.
+`submit.sh` checks this before submitting.
 
-!!! tip "Reading a recipe"
-    - `model`: the model folder, precision, attention and kernel choices, and `quantization: qlora` for 4-bit.
-    - `data`: the tokenised caches (`tokenized_path`, `val_tokenized_path`), `seq_len` and `runtime_packing`.
-    - `lora`: the adapter (`r`, `alpha`, which modules). `moe`: router settings for mixture-of-experts models.
-    - `training`: batch size, learning rate, `max_steps`, and `distributed.strategy` (`ddp`, `fsdp` or `pipeline`, with `hsdp_shard_size` for HSDP and `stages` / `microbatches` for pipeline).
-    - `checkpoint`, `logging`, `monitoring`: where checkpoints go and how often, the MLflow run name, and the metrics recorded.
+## Full recipes
 
 ### Qwen3-14B
 
@@ -212,7 +218,7 @@ Every recipe in full, for reference. Open one, copy it to `recipes/<name>.yaml` 
 
 ### Multimodal models
 
-The image, video and audio starters are in `configs/multimodal/` of your run folder (copied from the kit with `recipes/`). A run folder made earlier lacks them: `cp -r $BHASKERA_KIT/configs .`. Tokenise first with a `tokenize_*` config, which prints the two cache paths to paste in, then run the training config as its first comment lines show. See [Multimodal](multimodal.md) for the data and chat.
+In `configs/multimodal/`. Older run folders: `cp -r $BHASKERA_KIT/configs .`. See [Multimodal](multimodal.md).
 
 ??? example "multimodal/tokenize_vision  (Tokenise images and video)"
     ```yaml title="configs/multimodal/tokenize_vision.yaml"
@@ -291,34 +297,30 @@ The image, video and audio starters are in `configs/multimodal/` of your run fol
     --8<-- "docs/bhaskera/files/configs/text/sarvam-moe.yaml"
     ```
 
-## Full Fine-tuning (Training Every Weight)
+## Full fine-tuning
 
-Every recipe above trains a **LoRA** add-on: the model stays as it is and a small adapter is trained, which is what makes 14 B to 235 B models practical. To train **every weight** instead, set LoRA off and use a method that spreads the model over the GPUs:
+Train every weight instead of a LoRA adapter:
 
 ```yaml
 lora:
   enabled: false
 training:
-  lr: 1.0e-5                      # much lower than the 1e-4 of LoRA
+  lr: 1.0e-5                     # LoRA uses 1e-4
   distributed:
-    strategy: fsdp                # fsdp (FSDP2), or ddp for a model that fits on one GPU; hsdp also works
+    strategy: fsdp               # or hsdp; ddp only if the model fits one GPU
 checkpoint:
-  enabled: true                   # the result lives in the checkpoints, so keep this on
+  enabled: true                  # the result lives in the checkpoints
 logging:
-  mlflow_log_adapter: false       # there is no adapter to keep
+  mlflow_log_adapter: false
 ```
 
-## Choosing Nodes and Hours
+## Choosing nodes and hours
 
-**Checkpoints.** Every recipe saves a checkpoint every 500 steps (`checkpoint.save_every_steps`) and when the run ends, and keeps the
-newest two (`keep_last_n`). A LoRA checkpoint holds the adapter and its optimizer state (about 1 GB for a 14B model).
+Checkpoints are saved every 500 steps (`checkpoint.save_every_steps`) and at the end; the newest two are kept (`keep_last_n`). A 14B LoRA checkpoint is about 1 GB. For runs longer than the partition limit, set `max_steps` for the whole run and continue with `./submit.sh resume --run <run id>` ([Resume a run](resume.md)).
 
-**Runs longer than the time limit.** Set `max_steps` for the whole run and give the job the partition's longest time. When the job hits its time limit or fails, continue it with `./submit.sh resume --run <run id>` (or **Resume** on the dashboard). It starts from the last checkpoint with the same recipe, nodes and hours, picks up the optimizer and learning-rate schedule where they were, and skips the data already used. A job stopped by a node
-fault restarts itself (at most twice). See [Resuming a Job](resume.md).
+One epoch of 1.24 B tokens (scale by your token count):
 
-Time for **one epoch of a 1.24-billion-token dataset** (scale it by your own token count):
-
-| Recipe | 8 nodes | 16 nodes | 32 nodes | 64 nodes | 128 nodes |
+| Recipe | 8 nodes | 16 | 32 | 64 | 128 |
 |---|---|---|---|---|---|
 | Qwen3-14B QLoRA | 12.5 h | 6.3 h | 3.2 h | 1.8 h | 49 min |
 | Qwen3-30B-A3B Pipeline | 12.3 h | 6.1 h | 3.1 h | 1.6 h | 53 min |
@@ -328,25 +330,17 @@ Time for **one epoch of a 1.24-billion-token dataset** (scale it by your own tok
 | Mistral-Large-123B Pipeline | 5.2 days | 2.6 days | 31.3 h | 15.5 h | 7.8 h |
 | Qwen3-235B-A22B Pipeline | 2.6 days | 31.0 h | 17.8 h | 7.8 h | 4.3 h |
 
-## Starter Configs for Other Models
+## Starter configs
 
-The recipes above are tested for the models in the table. For another model, copy a starter from `configs/` in the
-ExaAI repository, replace the `<project>/<username>` paths, and run it like a recipe. There is one starter per parallelism
-for text and for multimodal models, and a tokenizer config for each model type:
+For untested models, copy a starter from `configs/`:
 
 | | Text | Multimodal |
 |---|---|---|
 | DDP | `configs/text/ddp.yaml` | `configs/multimodal/ddp.yaml` |
 | FSDP2 | `configs/text/fsdp.yaml` | `configs/multimodal/fsdp.yaml` |
 | HSDP | `configs/text/hsdp.yaml` | `configs/multimodal/hsdp.yaml` |
-| Pipeline | `configs/text/pipeline.yaml` | not available |
-| Tokenise first | `configs/text/tokenize.yaml` | `tokenize_vision.yaml` (image, video), `tokenize_audio.yaml` |
-| Video, audio | | `configs/multimodal/video.yaml`, `configs/multimodal/audio.yaml` |
+| Pipeline | `configs/text/pipeline.yaml` | — |
+| Tokenise | `configs/text/tokenize.yaml` | `tokenize_vision.yaml`, `tokenize_audio.yaml` |
+| Video, audio | — | `video.yaml`, `audio.yaml` |
 
-Image classifiers (ViT, DeiT, DINOv2) need no tokenising and no starter file: the recipe in [Image classifiers](multimodal.md#image-classifiers-vit)
-is complete. Expert parallelism (mixture-of-experts models) and context parallelism (very long sequences) are one line each on a DDP recipe: see
-[Parallelism](parallelism.md).
-
-`configs/config.yaml` lists every option with its default. A key that does nothing, such as a typo, is reported with the
-closest real name when the config is loaded. Every key, with its default and what it does, is in the
-[Command Reference](cli.md#recipe-settings).
+`configs/config.yaml` lists every option with its default. Image classifiers need no starter ([Image classifiers](multimodal.md#image-classifiers-vit)). Expert and context parallelism: [Choose a parallelism](parallelism.md).

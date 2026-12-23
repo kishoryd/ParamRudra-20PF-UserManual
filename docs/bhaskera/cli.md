@@ -2,11 +2,17 @@
 icon: material/console
 ---
 
-# Command Reference
+# Command reference
 
-ExaAI is used from the terminal first; the [dashboard](homepage.md) runs the same commands. Load it with `module load bhaskera/1.0.0`
-(or `source <install>/bhaskera-activate.sh`) and work in your run folder (`~/bhaskera-runs`, a copy of the kit with `submit.sh`).
-This page lists every option ExaAI has: each command with every flag (the command's own `--help`, collected from the installed version), every `submit.sh` mode, every [recipe setting](#recipe-settings) and every [environment variable](#environment-variables).
+Every command and flag (from each command's `--help`), every `submit.sh` mode, every [recipe setting](#recipe-settings) and every [environment variable](#environment-variables). Load with `module load bhaskera/1.0.0` and run from your run folder.
+
+| Section | Contents |
+|---|---|
+| [Common tasks](#common-tasks) | One line per task |
+| [submit.sh](#submitsh) | Job modes |
+| [Commands](#commands) | `bhaskera-*` and `python -m bhaskera.*` tools |
+| [Recipe settings](#recipe-settings) | All recipe keys with defaults |
+| [Environment variables](#environment-variables) | Variables read by jobs and tools |
 
 ## Common tasks
 
@@ -529,14 +535,8 @@ $ bhaskera-diagnose ~/bhaskera-runs/logs/my-run_vb_139982.out
     log line 256: [2026-12-04T15:20:56.243] error: *** STEP 139982.2 ON cbgpu0131 CANCELLED AT 2026-12-04T15:20:56 ...
 ```
 
-### Shared memory left on a node
-
-Jobs that are killed (cancelled, failed, out of time) cannot remove their shared-memory files in `/dev/shm`, and those
-files hold the node's memory until the staff clear them. ExaAI's job scripts run each node's part of a training,
-evaluation or serving job through `python -m bhaskera.launcher.shmclean -- <command>`. When the command ends, however it
-ends, it removes the files in `/dev/shm` that are yours, were made during the job and are no longer open, and prints
-`=== freed N MB of shared memory ... ===`. It leaves everything alone while another job of yours runs on the same node,
-because those files could not be told apart. `BHASKERA_SHM_CLEAN=0` turns it off.
+!!! note "Shared memory cleanup"
+    Job scripts wrap each node's command in `python -m bhaskera.launcher.shmclean -- <command>`. On exit it removes your stale `/dev/shm` files from that job (not while another job of yours runs on the node) and prints `=== freed N MB of shared memory ... ===`. `BHASKERA_SHM_CLEAN=0` turns it off.
 
 ### bhaskera-infer
 

@@ -70,7 +70,11 @@ markdown_extensions:
   - toc:
       permalink: true
   - pymdownx.details
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite
@@ -126,23 +130,27 @@ nav:
       - GPU Containers: enroot.md
       - ExaAI:
           - bhaskera/index.md
-          - Why ExaAI: bhaskera/why.md
-          - Start Here (First Run): bhaskera/start-here.md
-          - Command Reference: bhaskera/cli.md
-          - ExaAI Dashboard: bhaskera/homepage.md
-          - End-to-end Example: bhaskera/workflow.md
-          - Data Format: bhaskera/data.md
-          - Downloads and Dataset Versions: bhaskera/downloads.md
-          - Recipes: bhaskera/recipes.md
-          - Multimodal: bhaskera/multimodal.md
-          - Parallelism Strategies: bhaskera/parallelism.md
-          - Benchmarks: bhaskera/benchmarks.md
-          - Monitoring: bhaskera/monitoring.md
-          - Resuming a Job: bhaskera/resume.md
-          - Model Registry: bhaskera/registry.md
-          - Export, Recommend and Serve: bhaskera/export-and-serve.md
-          - Installation: bhaskera/installation.md
-          - Setting Up on Another Cluster: bhaskera/new-cluster.md
+          - Get started:
+              - Installation: bhaskera/installation.md
+              - Quickstart: bhaskera/start-here.md
+              - Tutorial: bhaskera/workflow.md
+          - Guides:
+              - Prepare data: bhaskera/data.md
+              - Downloads and versions: bhaskera/downloads.md
+              - Recipes: bhaskera/recipes.md
+              - Choose a parallelism: bhaskera/parallelism.md
+              - Multimodal: bhaskera/multimodal.md
+              - Monitor a run: bhaskera/monitoring.md
+              - Resume a run: bhaskera/resume.md
+              - Model registry: bhaskera/registry.md
+              - Evaluate, export and serve: bhaskera/export-and-serve.md
+              - Dashboard: bhaskera/homepage.md
+          - Reference:
+              - Command reference: bhaskera/cli.md
+              - Benchmarks: bhaskera/benchmarks.md
+              - Why ExaAI: bhaskera/why.md
+          - Administration:
+              - Set up another cluster: bhaskera/new-cluster.md
           - Troubleshooting: bhaskera/troubleshooting.md
 
   - Applications:

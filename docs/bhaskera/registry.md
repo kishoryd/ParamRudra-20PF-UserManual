@@ -2,63 +2,66 @@
 icon: material/package-variant
 ---
 
-# Saving and Finding Your Models
+# Model registry
 
-A trained model is an adapter: a folder of a few hundred megabytes that sits on top of the base model. The **model registry** gives each
-adapter you want to keep a name and a version, so that "the one we use" is a name and not a run id you have to remember. It is part of
-MLflow, which ExaAI already writes to, so there is nothing to set up. The ExaAI dashboard's **Models** section lists every version with its alias and note.
+The registry gives each adapter you keep a name, versions and aliases, so you refer to `my-assistant@champion` instead of a run id. It lives in MLflow (`~/mlflow-runs`); nothing to set up.
 
-## What gets saved, and when
+```mermaid
+flowchart LR
+    R1[Run a1b2...] -->|register| V1[my-assistant v1]
+    R2[Run c3d4...] -->|register| V2[my-assistant v2]
+    A([alias: champion]) -.-> V2
+```
 
-During training, set `logging.mlflow_log_adapter: true` in the recipe. When the run ends, the adapter is exported in the standard PEFT
-format and stored with the MLflow run. Without it there is nothing to register, and neither Chat nor Benchmark can use the run.
+## Prerequisite
 
-To register at the end of training, add `logging.mlflow_register_model: <name>` too. Most people prefer to look at the results first:
+Set `logging.mlflow_log_adapter: true` (default in shipped recipes). The adapter is stored in PEFT format with the run. Without it, there is nothing to register, chat with or benchmark. `logging.mlflow_register_model: <name>` registers automatically at the end of training.
 
-## Register after you have looked at the results
-
-On the dashboard open **Registry** and choose **Register a model**: pick the run, give it a name (or pick a name that exists to add a
-new version) and, if you like, an alias of your choice and a hand-off note. In the terminal:
+## Register
 
 ```bash
 python -m bhaskera.launcher.register add --run <run id> --name my-assistant --alias champion \
     --note "For support questions. Weak on legal text."
 python -m bhaskera.launcher.register list
-python -m bhaskera.launcher.register show my-assistant:1      # the hand-off note
+python -m bhaskera.launcher.register show my-assistant:1
+python -m bhaskera.launcher.register resolve my-assistant@champion     # prints the run id
 ```
 
-Each version records the run it came from, its base model, the final evaluation and any benchmark results as tags, so the registry shows
-what each version is without opening the run. An **alias** is a label you choose (`champion` is only an example; use your own words, such as the stage it is in) that points at one version. When a better one comes along,
-register it with `--alias champion` again and the alias moves; the old version stays.
+Dashboard: **Registry › Register a model**, or **Register** in a run's side panel.
 
-## The hand-off note
+| Concept | Meaning |
+|---|---|
+| Version | Each registration under a name; records run, base model, eval loss and benchmark scores |
+| Alias | Your label for one version; registering again with the same alias moves it |
+| Note | Your text plus base model, LoRA settings, steps, LR, batch, `seq_len`, data, results and how to load it |
 
-Each version also keeps a note for whoever picks it up next. It starts with what you wrote (what it is for, which data, what it gets wrong). ExaAI then adds what it knows from the run: the base model, the LoRA settings, steps, learning rate, batch and sequence length, the training data, the results, and how to use the adapter. The adapter needs the base model at the same path, so the note says where it was. `register show <name>:<version>` prints it, and the dashboard shows it when you hover over the row.
+## Reference by name
 
-## Using a registered model
+| Form | Selects |
+|---|---|
+| `my-assistant` | Newest version |
+| `my-assistant:3` | Version 3 |
+| `my-assistant@champion` | Version the alias points to |
 
-Everywhere a run id is accepted, a registry name works too:
+Works wherever a run id is accepted:
 
 ```bash
-./submit.sh serve --run my-assistant@champion      # chat with the champion
+./submit.sh serve --run my-assistant@champion
 ./submit.sh eval  --run my-assistant:3 --tasks my_test --save-samples
-python -m bhaskera.launcher.register resolve my-assistant@champion     # prints the run id behind it
+./submit.sh tool export merge --run my-assistant@champion --out exports/my-assistant
 ```
 
-`name` means the newest version, `name:3` version 3, and `name@alias` the version the alias points at. To load an adapter in your own code:
+## Load in your own code
 
 ```python
 from mlflow.tracking import MlflowClient
 from peft import PeftModel
 client = MlflowClient(tracking_uri="file:///home/<you>/mlflow-runs")
-folder = client.download_artifacts(run_id, "adapter")        # the run id from `register resolve`
+folder = client.download_artifacts(run_id, "adapter")     # run id from `register resolve`
 model = PeftModel.from_pretrained(base_model, folder)
 ```
 
-## A workflow that works
+The adapter needs its base model at the recorded path.
 
-Train with `mlflow_log_adapter: true`, benchmark it and test it on your own questions (see [ExaAI Dashboard](homepage.md)), correct the data
-where it is wrong, train again, and register the version that is better as `champion`. Anyone on the project then chats with, or builds on,
-`my-assistant@champion` and never needs to know which run it was.
-
-The registry is stored in your MLflow folder (`~/mlflow-runs`), so on an account that several people share, everyone sees the same models.
+!!! note
+    On a shared account, everyone using the same `~/mlflow-runs` sees the same registry.

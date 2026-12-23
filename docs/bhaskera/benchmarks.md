@@ -2,12 +2,12 @@
 icon: material/speedometer
 ---
 
-# Benchmarks on PARAM Rudra
+# Benchmarks
 
-## Introduction
+Measured on PARAM Rudra (2 × A100 80 GB per node): five language models with five strategies on 8–128 nodes, Indian models on 1 and 8 nodes, and multimodal models with three strategies on 5–128 nodes.
 
-Five language models were trained with five strategies on 8 to 128 nodes of PARAM Rudra (2 × A100 80 GB per node),
-and the multimodal models with three strategies on 5 nodes and up to 128.
+![MFU and throughput, 8 vs 128 nodes](assets/chart-mfu-light.svg#only-light)
+![MFU and throughput, 8 vs 128 nodes](assets/chart-mfu-dark.svg#only-dark)
 
 !!! info "How these numbers were measured"
     - Each run trains for 10 steps with LoRA (rank 16), then evaluates once on about 256 held-out conversations.
@@ -21,8 +21,7 @@ and the multimodal models with three strategies on 5 nodes and up to 128.
 
 ## Language models
 
-Each cell is the **MFU**. A dash means the run is still to be done; "out of memory" means the model does not fit that
-strategy on 80 GB GPUs.
+Each cell is MFU. A dash means not measured; "out of memory" means the strategy does not fit on 80 GB GPUs.
 
 | Model | Strategy | 8 nodes | 16 nodes | 32 nodes | 128 nodes | Memory |
 |---|---|---|---|---|---|---|
@@ -70,7 +69,12 @@ What the results show:
 - **Accuracy agrees across strategies.** Within each model, eval accuracy differs by about one point or less between
   strategies and node counts, so the choice of strategy is about speed and memory, not quality.
 
-## Sarvam models
+## Indian models
+
+![Indian models on 1 node](assets/chart-indic-light.svg#only-light)
+![Indian models on 1 node](assets/chart-indic-dark.svg#only-dark)
+
+### Sarvam on 1 node
 
 Sarvam-30B and Sarvam-105B were run on 1 node (2 × A100 80 GB) with the recipes in `slurm/recipes/`: LoRA rank 16,
 1 row per GPU and no accumulation. Sarvam-30B uses sequence length 4096. Sarvam-105B uses 2048, because its attention
