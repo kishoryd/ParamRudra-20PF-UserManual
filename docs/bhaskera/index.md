@@ -5,7 +5,7 @@ title: ExaAI
 
 # ![ExaAI, built on Bhaskera](assets/exaai-logo.svg){ width="330" }
 
-ExaAI fine-tunes pre-trained models on a Slurm GPU cluster. You provide a **model**, your **data** and a **recipe** (one YAML file). ExaAI checks the setup, requests the GPUs, runs the training across all nodes, saves checkpoints and records every run.
+ExaAI fine-tunes pre-trained models on an HPC GPU cluster. You provide a **model**, your **data** and a **recipe** (one YAML file). ExaAI checks the setup, requests the GPUs, runs the training across all nodes, saves checkpoints and records every run.
 
 Source: <https://github.com/kishoryd/Bhaskera>
 
