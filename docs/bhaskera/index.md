@@ -63,14 +63,40 @@ Everything is available from the command line ([Command reference](cli.md)) and 
 
 ## Quick start
 
+Load ExaAI:
+
 ```bash
 module load bhaskera/1.0.0
-mkdir -p /scratch/<project>/<username>/bhaskera-runs
-cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
-cd /scratch/<project>/<username>/bhaskera-runs
+```
 
-./submit.sh tokenize recipes/tokenize-chatml.yaml     # once per dataset and model
-./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 8 12     # recipe, nodes, hours
+Create your run folder:
+
+```bash
+mkdir -p /scratch/<project>/<username>/bhaskera-runs
+```
+
+Copy the job scripts and recipes into it:
+
+```bash
+cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
+```
+
+Go to it:
+
+```bash
+cd /scratch/<project>/<username>/bhaskera-runs
+```
+
+Tokenise, once per dataset and model:
+
+```bash
+./submit.sh tokenize recipes/tokenize-chatml.yaml
+```
+
+Train (recipe, nodes, hours):
+
+```bash
+./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 8 12
 ```
 
 !!! note

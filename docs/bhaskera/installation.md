@@ -20,9 +20,21 @@ All options install the same tested stack: Python 3.11, PyTorch 2.8 (CUDA 12.8),
 
 ## Option A: module
 
+Load the module:
+
 ```bash
 module load bhaskera/1.0.0
+```
+
+Create your run folder:
+
+```bash
 mkdir -p /scratch/<project>/<username>/bhaskera-runs
+```
+
+Copy the job scripts and recipes into it:
+
+```bash
 cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
 ```
 
@@ -43,14 +55,21 @@ serve.sbatch  judge.sbatch  tool.sbatch  install-vllm.sh  install-sglang.sh  mak
 !!! info "Updates"
     `bhaskera/1.0.0` is updated in place. `./submit.sh` and the dashboard refresh the job scripts in your run folder each time; a changed script is kept as `<name>.before-<date>`. Recipes, data and logs are never changed. Manual refresh: `python -m bhaskera.paths refresh <run folder>`.
 
-SGLang is not in the shared install. To use `--engine sglang`:
+SGLang is not in the shared install. To use `--engine sglang`, install it on a login node with internet:
 
 ```bash
-bash install-sglang.sh /scratch/<project>/<username>/sglang     # login node with internet
+bash install-sglang.sh /scratch/<project>/<username>/sglang
+```
+
+Then point ExaAI at it:
+
+```bash
 export BHASKERA_SGLANG_HOME=/scratch/<project>/<username>/sglang
 ```
 
 ### Option A without modules
+
+Set these instead of `module load`, with `<prefix>` the install folder:
 
 ```bash
 export BHASKERA_HOME=<prefix>
@@ -61,16 +80,36 @@ export MLFLOW_ALLOW_FILE_STORE=true PATH=<prefix>/venv/bin:$PATH
 
 ## Option B: own install
 
-From a login node with internet (5–15 minutes):
+From a login node with internet (5–15 minutes). Get the code:
 
 ```bash
 cd /scratch/<project>/<username>
-git clone https://github.com/kishoryd/Bhaskera.git && cd Bhaskera
+git clone https://github.com/kishoryd/Bhaskera.git
+cd Bhaskera
+```
+
+Install with CUDA 12.8:
+
+```bash
 BHASKERA_CUDA=12.8 bash setup.sh
+```
+
+Pin the tested versions:
+
+```bash
 source .venv/bin/activate
 uv pip install -r slurm/requirements-paramrudra.lock
+```
 
-export BHASKERA_DIR=/scratch/<project>/<username>/Bhaskera      # add to ~/.bashrc
+Tell the job scripts where ExaAI is. Add this line to `~/.bashrc` too:
+
+```bash
+export BHASKERA_DIR=/scratch/<project>/<username>/Bhaskera
+```
+
+Create your run folder:
+
+```bash
 cp -r $BHASKERA_DIR/slurm /scratch/<project>/<username>/bhaskera-runs
 ```
 
@@ -82,10 +121,16 @@ cp -r $BHASKERA_DIR/slurm /scratch/<project>/<username>/bhaskera-runs
 
 flash-attention installs from a prebuilt wheel; it is compiled only on non-x86 machines or another PyTorch.
 
-On a cluster other than PARAM Rudra, add a cluster profile:
+On a cluster other than PARAM Rudra, add a cluster profile in your run folder:
 
 ```bash
-mkdir -p .bhaskera && cp clusters/example.yaml .bhaskera/cluster.yaml   # edit partitions, GPUs, memory
+mkdir -p .bhaskera
+cp clusters/example.yaml .bhaskera/cluster.yaml
+```
+
+Edit the partitions, GPUs and memory in `.bhaskera/cluster.yaml`, then check it:
+
+```bash
 python -m bhaskera.launcher.cluster_profile show
 ```
 
@@ -97,13 +142,46 @@ Install as in Option B on the GPU machine.
 
 === "One machine"
 
+    Activate the environment:
+
     ```bash
-    cd Bhaskera && source .venv/bin/activate
+    cd Bhaskera
+    source .venv/bin/activate
+    ```
+
+    Download a model:
+
+    ```bash
     python -m bhaskera.downloads get --kind model --repo Qwen/Qwen3-14B --target models/Qwen3-14B
-    cp configs/text/tokenize.yaml tok.yaml      # model.name, data.train_path, data.format
-    bhaskera-tokenize --config tok.yaml         # prints train and val cache folders
-    cp configs/text/ddp.yaml train.yaml         # set model.name and both cache folders
-    bhaskera-train --config train.yaml          # all visible GPUs
+    ```
+
+    Copy the tokenise config and set `model.name`, `data.train_path` and `data.format`:
+
+    ```bash
+    cp configs/text/tokenize.yaml tok.yaml
+    ```
+
+    Tokenise. It prints the train and validation cache folders:
+
+    ```bash
+    bhaskera-tokenize --config tok.yaml
+    ```
+
+    Copy the training config and set `model.name` and both cache folders:
+
+    ```bash
+    cp configs/text/ddp.yaml train.yaml
+    ```
+
+    Train on all visible GPUs:
+
+    ```bash
+    bhaskera-train --config train.yaml
+    ```
+
+    Or on chosen GPUs:
+
+    ```bash
     CUDA_VISIBLE_DEVICES=0,1 bhaskera-train --config train.yaml
     ```
 
@@ -111,12 +189,29 @@ Install as in Option B on the GPU machine.
 
     Same install, model and data path on every machine.
 
+    On machine 1:
+
     ```bash
-    ray start --head --port=6379 --num-gpus=8                  # machine 1
-    ray start --address=<machine-1-ip>:6379 --num-gpus=8       # each other machine
-    export RAY_ADDRESS=<machine-1-ip>:6379                     # machine 1
-    bhaskera-train --config train.yaml --num-workers 16        # total GPUs
-    ray stop                                                   # every machine, when done
+    ray start --head --port=6379 --num-gpus=8
+    ```
+
+    On each other machine:
+
+    ```bash
+    ray start --address=<machine-1-ip>:6379 --num-gpus=8
+    ```
+
+    On machine 1, train with `--num-workers` set to the total GPU count:
+
+    ```bash
+    export RAY_ADDRESS=<machine-1-ip>:6379
+    bhaskera-train --config train.yaml --num-workers 16
+    ```
+
+    When done, on every machine:
+
+    ```bash
+    ray stop
     ```
 
     With several networks, set `NCCL_SOCKET_IFNAME` and `GLOO_SOCKET_IFNAME` to the fast interface before `ray start`.
@@ -132,12 +227,20 @@ Install as in Option B on the GPU machine.
 
 ```bash
 python -c "import torch, flash_attn, bitsandbytes, bhaskera; print('OK', torch.__version__, torch.version.cuda)"
-# OK 2.8.0+cu128 12.8
 ```
 
-Then run a 10-step test:
+```text
+OK 2.8.0+cu128 12.8
+```
+
+Then, from your run folder, tokenise the sample data:
 
 ```bash
 ./submit.sh tokenize recipes/tokenize-chatml.yaml
+```
+
+And run a 10-step test on 1 node for 1 hour:
+
+```bash
 ./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 1 1
 ```

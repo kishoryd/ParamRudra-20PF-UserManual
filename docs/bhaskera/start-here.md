@@ -27,11 +27,33 @@ Pick the case that matches you:
 
 ## Set up
 
+Log in:
+
 ```bash
 ssh -p 4422 <user>@paramrudra.cdacb.in
+```
+
+Load ExaAI:
+
+```bash
 module load bhaskera/1.0.0
+```
+
+Create your run folder:
+
+```bash
 mkdir -p /scratch/<project>/<username>/bhaskera-runs
+```
+
+Copy the job scripts and recipes into it:
+
+```bash
 cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
+```
+
+Go to it:
+
+```bash
 cd /scratch/<project>/<username>/bhaskera-runs
 ```
 
@@ -67,11 +89,21 @@ Run every command below from this **run folder**. Jobs are charged to your Slurm
       run_name: my-first-run
     ```
 
-    Check, then run (recipe, nodes, hours):
+    Check the recipe without submitting:
 
     ```bash
-    DRY_RUN=1 ./submit.sh recipes/my-first-run.yaml 1 1    # checks only
+    DRY_RUN=1 ./submit.sh recipes/my-first-run.yaml 1 1
+    ```
+
+    Submit (recipe, nodes, hours):
+
+    ```bash
     ./submit.sh recipes/my-first-run.yaml 1 1
+    ```
+
+    Follow the log. Replace `<id>` with the job id:
+
+    ```bash
     tail -f logs/my-first-run_<id>.out | grep --line-buffered -E '\[step|eval|exit code'
     ```
 
@@ -81,8 +113,23 @@ Run every command below from this **run folder**. Jobs are charged to your Slurm
 
         ```bash
         cp recipes/tokenize-hf-dataset.yaml recipes/alpaca-tokenize.yaml
-        nano recipes/alpaca-tokenize.yaml          # set cache_dir
+        ```
+
+        Set `cache_dir`:
+
+        ```bash
+        nano recipes/alpaca-tokenize.yaml
+        ```
+
+        Submit:
+
+        ```bash
         ./submit.sh tokenize recipes/alpaca-tokenize.yaml
+        ```
+
+        When it ends, get the cache path:
+
+        ```bash
         grep -a tokenized_path logs/bhaskera-tokenize_<id>.out
         ```
 
@@ -107,10 +154,15 @@ Run every command below from this **run folder**. Jobs are charged to your Slurm
           run_name: alpaca-small
         ```
 
-    3. Check, then run:
+    3. Check the recipe:
 
         ```bash
         DRY_RUN=1 ./submit.sh recipes/alpaca-small.yaml 1 1
+        ```
+
+        Submit:
+
+        ```bash
         ./submit.sh recipes/alpaca-small.yaml 1 1
         ```
 
@@ -136,10 +188,27 @@ Put the Hugging Face folder on `/scratch` and set `model.name` to it. Models tha
 
 All formats and file types: [Prepare data](data.md).
 
+Check the file (optional):
+
 ```bash
-python -m bhaskera.launcher.data_tools inspect my.jsonl --format chatml --seq-len 4096   # optional check
+python -m bhaskera.launcher.data_tools inspect my.jsonl --format chatml --seq-len 4096
+```
+
+Copy the tokenise recipe:
+
+```bash
 cp recipes/tokenize-chatml.yaml recipes/my-tokenize.yaml
-nano recipes/my-tokenize.yaml       # model.name, format, train_path, val_path, seq_len, cache_dir
+```
+
+Set `model.name`, `format`, `train_path`, `val_path`, `seq_len` and `cache_dir`:
+
+```bash
+nano recipes/my-tokenize.yaml
+```
+
+Submit:
+
+```bash
 ./submit.sh tokenize recipes/my-tokenize.yaml
 ```
 
@@ -152,10 +221,27 @@ Point `data.tokenized_path` at a folder of Parquet files with `input_ids`, `labe
 
 ### Train
 
+Copy a recipe:
+
 ```bash
 cp recipes/qwen3-14b-qlora-ddp.yaml recipes/my-run.yaml
-nano recipes/my-run.yaml            # model, data paths, save_dir, run_name, max_steps
+```
+
+Set the model, data paths, `save_dir`, `run_name` and `max_steps`:
+
+```bash
+nano recipes/my-run.yaml
+```
+
+Check the recipe:
+
+```bash
 DRY_RUN=1 ./submit.sh recipes/my-run.yaml 8 12
+```
+
+Submit on 8 nodes for 12 hours:
+
+```bash
 ./submit.sh recipes/my-run.yaml 8 12
 ```
 
@@ -163,10 +249,22 @@ Shipped recipes use `max_steps: 10`. Set it from your data size for a real run (
 
 ## Case 3: benchmark a model
 
+Fetch the tasks on a login node with internet:
+
 ```bash
-python -m bhaskera.launcher.evaluate prepare --tasks arc_easy,hellaswag      # login node with internet
+python -m bhaskera.launcher.evaluate prepare --tasks arc_easy,hellaswag
+```
+
+Run them:
+
+```bash
 ./submit.sh eval --model /home/apps/bhaskera/models/text/Qwen3-14B \
     --tasks arc_easy,hellaswag --limit 200 --out qwen3-14b.json
+```
+
+When the job ends, show the scores:
+
+```bash
 python -m bhaskera.launcher.evaluate show qwen3-14b.json
 ```
 
