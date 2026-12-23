@@ -55,17 +55,7 @@ serve.sbatch  judge.sbatch  tool.sbatch  install-vllm.sh  install-sglang.sh  mak
 !!! info "Updates"
     `bhaskera/1.0.0` is updated in place. `./submit.sh` and the dashboard refresh the job scripts in your run folder each time; a changed script is kept as `<name>.before-<date>`. Recipes, data and logs are never changed. Manual refresh: `python -m bhaskera.paths refresh <run folder>`.
 
-SGLang is not in the shared install. To use `--engine sglang`, install it on a login node with internet:
-
-```bash
-bash install-sglang.sh /scratch/<project>/<username>/sglang
-```
-
-Then point ExaAI at it:
-
-```bash
-export BHASKERA_SGLANG_HOME=/scratch/<project>/<username>/sglang
-```
+vLLM and SGLang are both in the shared install, so there is nothing extra to set up. Choose one with `--engine vllm` or `--engine sglang`. On your own install, add them with `install-vllm.sh` and `install-sglang.sh`.
 
 ### Option A without modules
 

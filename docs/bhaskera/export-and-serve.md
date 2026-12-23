@@ -107,8 +107,8 @@ A QLoRA adapter is merged into the bf16 original, so it differs slightly from tr
 | Engine | Best for | Notes |
 |---|---|---|
 | `ray` (default) | Few users, short chats, images/video/audio, tuned/base/compare | One question per copy at a time |
-| `vllm` | Many users, long chats, media, multi-node models | Install with `install-vllm.sh`; vLLM ≥ 0.11 for Qwen3-VL |
-| `sglang` | Shared long prompts, multi-node | Text only; `install-sglang.sh`; needs `nvcc` (`cuda_home` in profile); head count must divide GPU count |
+| `vllm` | Many users, long chats, media, multi-node models | vLLM ≥ 0.11 for Qwen3-VL |
+| `sglang` | Shared long prompts, multi-node | Text only; needs `nvcc` (`cuda_home` in profile); head count must divide GPU count |
 | `transformers` | Debugging | One answer at a time |
 
 `--engine auto` chooses:
