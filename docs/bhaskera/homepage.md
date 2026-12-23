@@ -38,6 +38,9 @@ Then browse to <http://localhost:8265>. More options (fixed login node, `ssh-con
 
 The menu is on the left. Click a row in any table to open its details and actions on the right.
 
+![Home page: GPUs free, training runs, models, datasets, recent runs and recently added data](assets/dashboard-overview-light.png#only-light)
+![Home page: GPUs free, training runs, models, datasets, recent runs and recently added data](assets/dashboard-overview-dark.png#only-dark)
+
 ![The left menu of the dashboard, with a one-line description of each entry](assets/guide-menu.png){ width="420" }
 
 | Page | What you can start there |
@@ -86,6 +89,9 @@ Every dialog runs the same `submit.sh`, so all checks apply. **Start** closes th
 
 ## Jobs and runs
 
+![Jobs page with the side panel of a running training job: stage, time limit, live loss, tokens per second and MFU](assets/dashboard-jobs-light.png#only-light)
+![Jobs page with the side panel of a running training job: stage, time limit, live loss, tokens per second and MFU](assets/dashboard-jobs-dark.png#only-dark)
+
 | View | Shows |
 |---|---|
 | Jobs | State, partition, nodes, stage (Queued, Setting up, Training, Finishing), progress, live loss, MFU, tok/s, energy |
@@ -105,7 +111,13 @@ Job side panel tabs:
 - A failure counts as resolved when a later job with the same name succeeds or is running.
 - `BHASKERA_JOB_HISTORY_DAYS` limits the ended jobs listed.
 
+The Training page lists every run with its dataset version, eval loss, GPU energy and benchmark change:
+
+![Training page: runs with status, dataset version, eval loss, GPU energy and benchmark results](assets/dashboard-training-light.png)
+
 ## Create a recipe
+
+![Create recipe dialog: three steps (tokenise data, create recipe, train), with method and model fields](assets/dashboard-create-light.png)
 
 ```mermaid
 flowchart LR
@@ -134,6 +146,8 @@ A recipe never overwrites an existing file. **Custom** lets you paste or edit YA
 
 ## Data and models
 
+![Datasets page: each dataset with its versions, rows, size and train/validation parts](assets/dashboard-datasets-light.png)
+
 **Add dataset** (Datasets):
 
 | Method | Notes |
@@ -150,6 +164,8 @@ Dataset row menu (**⋮**): **Verify**, **Tokenise** (raw data; opens Prepare da
 
 ## Chat
 
+![Start inference dialog: model, model to compare, time limit, engine, nodes and partition](assets/dashboard-chat-light.png)
+
 Press **Chat** on a finished run (needs `logging.mlflow_log_adapter: true`). A GPU node loads the model; the chat window opens when ready.
 
 | Control | Effect |
@@ -163,6 +179,8 @@ Press **Chat** on a finished run (needs `logging.mlflow_log_adapter: true`). A G
 The server stops after 2 hours (`SERVE_HOURS`).
 
 ## Benchmark and compare
+
+![Evaluation page: benchmark scores per model, change against the base model, and model comparison](assets/dashboard-evaluation-light.png)
 
 **Benchmark** runs lm-evaluation-harness tasks (ARC, HellaSwag, MMLU, GSM8K, …) on base and tuned models. Changes under twice the standard error read "no clear change". Tick several models to run one job each. **Compare** in the panel of a benchmarked model (Evaluation) puts models side by side.
 
