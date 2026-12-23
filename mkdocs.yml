@@ -150,6 +150,7 @@ nav:
               - Resume a run: bhaskera/resume.md
               - Model registry: bhaskera/registry.md
               - Evaluate, export and serve: bhaskera/export-and-serve.md
+              - Sharing a model: bhaskera/sharing.md
               - Dashboard: bhaskera/homepage.md
               - Advanced usage: bhaskera/advanced.md
           - Reference:

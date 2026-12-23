@@ -47,6 +47,7 @@ The menu is on the left. Click a row in any table to open its details and action
 | Training | **New training job**: language model, multimodal model, saved recipe, sweep. **More**: resume, estimate resources |
 | Evaluation | **New evaluation**: benchmark, LLM judge. **More**: add a test of your own |
 | Inference | **Start inference**: chat with a trained or base model |
+| API access | **Add person**: give someone an API key for a model you share. **Share a model**: start one under a name |
 
 | Top-right control | Purpose |
 |---|---|
@@ -75,6 +76,7 @@ The menu is on the left. Click a row in any table to open its details and action
 | Clean data | Datasets › More › Clean and filter data | `./submit.sh tool data_tools clean <in> <out> --mask-pii` |
 | Split data | Datasets › More › Split data | `data_tools split …` |
 | Chat | **Chat** on a run | `./submit.sh serve --run <id>` |
+| Share a model | Inference › Start inference › Share as, then API access | `./submit.sh serve … --share <name>` and `bhaskera-gateway` |
 | Benchmark | **Benchmark** on a run, or Evaluation › New evaluation › Benchmark | `./submit.sh eval --run <id> --tasks …` |
 | Judge | Evaluation › New evaluation › LLM judge | `./submit.sh judge --run <id> …` |
 | Register | **Register** in the run's side panel | `register add --run <id> --name …` |
@@ -171,9 +173,24 @@ Press **Chat** on a finished run (needs `logging.mlflow_log_adapter: true`). A G
 | Options | Creativity (temperature) and longest answer |
 | Attach | Images, video, audio (multimodal runs) |
 | More options | Engine (Ray Serve, vLLM, SGLang); uninstalled engines are greyed out |
+| Share as | A name under which other people can use the model with an API key; empty keeps it private |
 | Stop endpoint | Stops the server and frees the node |
 
 The server stops after 2 hours (`SERVE_HOURS`).
+
+## API access
+
+Let other people use a model you are serving, each with their own key. The full guide is [Sharing a model](sharing.md).
+
+| Part of the page | What you can do |
+|---|---|
+| Gateway | Start or stop it. Started here, it answers only programs on the same machine |
+| People | Add a person and set limits. Select a person to switch them off, or to create, replace and revoke keys |
+| Shared models | See which servers are answering and when their jobs end |
+| Use | Tokens per day over the last 30 days |
+| Connect | Copy an example for any app, Python or curl |
+
+A key is shown once, when it is created.
 
 ## Benchmark and compare
 

@@ -147,3 +147,5 @@ curl -s localhost:<port>/v1/chat/completions -H 'Content-Type: application/json'
 ```
 
 Add `"use_adapter": false` for the base model. The server stops after 2 hours (`SERVE_HOURS`) or on `scancel`. With `--nodes N`, the ExaAI chat server stays in front, so the API is the same for every engine.
+
+To let other people use the model with their own API keys, see [Sharing a model](sharing.md).
