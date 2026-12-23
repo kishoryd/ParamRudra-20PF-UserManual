@@ -4,6 +4,9 @@ icon: material/console
 
 # Command reference
 
+!!! tip "In plain words"
+    Every command and setting, to look things up. You don't need to read it from start to end. Unknown word? See [Words explained](glossary.md).
+
 Every command and flag (from each command's `--help`), every `submit.sh` mode, every [recipe setting](#recipe-settings) and every [environment variable](#environment-variables). Load with `module load bhaskera/1.0.0` and run from your run folder.
 
 | Section | Contents |

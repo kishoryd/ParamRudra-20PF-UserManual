@@ -4,6 +4,9 @@ icon: material/sitemap
 
 # Choose a parallelism
 
+!!! tip "In plain words"
+    A big model may not fit on one GPU, so the work is spread over several. There are a few ways to do that. If you are unsure, use **QLoRA + DDP**. Unknown word? See [Words explained](glossary.md).
+
 ## Decision guide
 
 ```mermaid

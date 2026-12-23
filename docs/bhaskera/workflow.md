@@ -4,6 +4,9 @@ icon: material/play-circle
 
 # Tutorial: Qwen3-14B end to end
 
+!!! tip "In plain words"
+    The whole job, from raw data to a model you can chat with, typed as commands. To do the same by clicking, see [New to AI? Start here](beginner.md). Unknown word? See [Words explained](glossary.md).
+
 This tutorial takes Qwen3-14B from raw data to a registered, served LoRA adapter with the `qwen3-14b-qlora-ddp.yaml` recipe. Other recipes work the same way ([Recipes](recipes.md)).
 
 ```mermaid

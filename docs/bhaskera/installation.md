@@ -4,6 +4,9 @@ icon: material/download
 
 # Installation
 
+!!! tip "In plain words"
+    On PARAM Rudra ExaAI is already installed: one `module load` line switches it on. The rest of this page is for other clusters and for your own copy. Unknown word? See [Words explained](glossary.md).
+
 ```mermaid
 flowchart TD
     Q1{ExaAI installed<br/>on the cluster?} -->|yes| Q2{module command?}

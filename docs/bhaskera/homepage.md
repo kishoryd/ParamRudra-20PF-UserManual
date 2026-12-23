@@ -4,6 +4,9 @@ icon: material/view-dashboard
 
 # Dashboard
 
+!!! tip "In plain words"
+    The dashboard is a web page where you do everything by clicking: upload data, train, test and chat. For a guided first run, see [New to AI? Start here](beginner.md). Unknown word? See [Words explained](glossary.md).
+
 `bhaskera-dashboard ray` serves one private web page for everything: jobs, runs, data, models, chat and benchmarks. Every action is also a terminal command ([Command reference](cli.md)).
 
 ## Open the page
@@ -33,28 +36,23 @@ Then browse to <http://localhost:8265>. More options (fixed login node, `ssh-con
 
 ## Layout
 
-```text
-┌───────────────────────────────────────────────────────────────────────────────┐
-│ ExaAI   Train  Serve  Evaluate  Registry  Monitor  Docs        [GPUs free] (U) │
-├──────────┬──────────────────────────────────────────────┬─────────────────────┤
-│ Side     │ Page: table of jobs / runs / data / models   │ Side panel          │
-│ menu     │ (click a row)                                │ details, metrics,   │
-│          │                                              │ timeline, actions   │
-└──────────┴──────────────────────────────────────────────┴─────────────────────┘
-```
+The menu is on the left. Click a row in any table to open its details and actions on the right.
 
-| Menu | Contents |
+![The left menu of the dashboard, with a one-line description of each entry](assets/guide-menu.png){ width="420" }
+
+| Page | What you can start there |
 |---|---|
-| Train | Create recipe (text, multimodal, custom), train from a recipe, sweep, resume |
-| Serve | Chat with a run or registered model; running chat servers |
-| Evaluate | Benchmark one or more models, judge, compare |
-| Registry | Models and dataset versions, downloads, Hugging Face sign-in, register, save as full model, prepare, clean, split data |
-| Monitor | MLflow and Ray Dashboard pages, jobs, runs, cluster limits and node health |
-| Docs | These guides |
+| Datasets | **Add dataset**: upload, Hugging Face, or a folder. **More**: clean, split, tokenise |
+| Models | **Add model**: upload, download, or a folder. **More**: register, save as full model |
+| Training | **New training job**: language model, multimodal model, saved recipe, sweep. **More**: resume, estimate resources |
+| Evaluation | **New evaluation**: benchmark, LLM judge. **More**: add a test of your own |
+| Inference | **Start inference**: chat with a trained or base model |
 
 | Top-right control | Purpose |
 |---|---|
+| Search | Find a job, run, model or dataset (press `/`) |
 | Free-GPU button | Free GPUs per partition; click for free, busy, reserved and down nodes |
+| Bell, question mark, sun | Notifications, help and glossary, dark theme |
 | Account (your initial) | Run folder (click to copy), Settings, Hugging Face access, Log out |
 
 **Conventions**
@@ -69,18 +67,18 @@ Then browse to <http://localhost:8265>. More options (fixed login node, `ssh-con
 
 | Task | On the page | Terminal |
 |---|---|---|
-| Create a recipe | Train › Create recipe | write `recipes/<name>.yaml` |
+| Create a recipe | Training › New training job › Language model or Multimodal model | write `recipes/<name>.yaml` |
 | Check without submitting | **Check first** in any dialog | `DRY_RUN=1 ./submit.sh …` |
-| Train | Train › Train from a recipe | `./submit.sh <recipe> <nodes> <hours>` |
+| Train | Training › New training job › From a saved recipe | `./submit.sh <recipe> <nodes> <hours>` |
 | Resume | **Resume** in the run's side panel | `./submit.sh resume --run <id>` |
-| Prepare (tokenise) data | Registry › Prepare data, or **Tokenise** in a raw dataset's row menu | `./submit.sh tokenize <recipe>` |
-| Clean data | Registry › Clean a data file | `./submit.sh tool data_tools clean <in> <out> --mask-pii` |
+| Prepare (tokenise) data | Datasets › More › Tokenize data, or **Tokenise** in a raw dataset's row menu | `./submit.sh tokenize <recipe>` |
+| Clean data | Datasets › More › Clean and filter data | `./submit.sh tool data_tools clean <in> <out> --mask-pii` |
 | Split data | Datasets › More › Split data | `data_tools split …` |
 | Chat | **Chat** on a run | `./submit.sh serve --run <id>` |
-| Benchmark | **Benchmark** on a run, or Evaluate | `./submit.sh eval --run <id> --tasks …` |
-| Judge | Evaluate › Judge a model | `./submit.sh judge --run <id> …` |
+| Benchmark | **Benchmark** on a run, or Evaluation › New evaluation › Benchmark | `./submit.sh eval --run <id> --tasks …` |
+| Judge | Evaluation › New evaluation › LLM judge | `./submit.sh judge --run <id> …` |
 | Register | **Register** in the run's side panel | `register add --run <id> --name …` |
-| Save as full model | **Save as full model** in the side panel, or Registry | `./submit.sh tool export merge --run <id> --out <folder>` |
+| Save as full model | **Save as full model** in the side panel, or Models › More | `./submit.sh tool export merge --run <id> --out <folder>` |
 | Suggest a setup | Create recipe › Suggest a setup for this model | `./submit.sh recommend <model>` |
 | Cancel a job | **Cancel job** in the job's panel | `scancel <id>` |
 
@@ -148,7 +146,7 @@ Dataset row menu (**⋮**): **Verify**, **Tokenise** (raw data; opens Prepare da
 
 **Add model** (Models) uploads a Hugging Face folder. Refused when `config.json` or a weight shard is missing, when the files are a LoRA adapter (merge it first) or GGUF.
 
-**Registry** lists registered model versions with aliases, eval loss and a hand-off note (hover). See [Model registry](registry.md).
+**Models** lists registered model versions with aliases, eval loss and a hand-off note (hover). See [Model registry](registry.md).
 
 ## Chat
 
@@ -156,17 +154,17 @@ Press **Chat** on a finished run (needs `logging.mlflow_log_adapter: true`). A G
 
 | Control | Effect |
 |---|---|
-| Tuned / Base / Compare | Fine-tuned, original (adapter off, same weights), or both |
-| Options | Temperature and maximum length |
+| Tuned / Base / Both | Your fine-tuned model, the original, or both side by side |
+| Options | Creativity (temperature) and longest answer |
 | Attach | Images, video, audio (multimodal runs) |
 | More options | Engine (Ray Serve, vLLM, SGLang); uninstalled engines are greyed out |
-| Close server | Stops the server and frees the node |
+| Stop endpoint | Stops the server and frees the node |
 
 The server stops after 2 hours (`SERVE_HOURS`).
 
 ## Benchmark and compare
 
-**Benchmark** runs lm-evaluation-harness tasks (ARC, HellaSwag, MMLU, GSM8K, …) on base and tuned models. Changes under twice the standard error read "no clear change". Tick several models to run one job each. **Compare models** (under Runs) puts benchmarked models side by side with base scores in brackets.
+**Benchmark** runs lm-evaluation-harness tasks (ARC, HellaSwag, MMLU, GSM8K, …) on base and tuned models. Changes under twice the standard error read "no clear change". Tick several models to run one job each. **Compare** in the panel of a benchmarked model (Evaluation) puts models side by side.
 
 ### Test the model on your own questions and find what to correct
 
@@ -195,7 +193,7 @@ python -m bhaskera.launcher.evaluate init-task --kind text --name support_test -
 
 ## Sweep
 
-**Train › Sweep**: pick a base recipe and list values, for example `training.lr: 5e-5, 1e-4, 2e-4` and `lora.r: 8, 16`.
+**Training › New training job › Hyperparameter sweep**: pick a base recipe and list values, for example `training.lr: 5e-5, 1e-4, 2e-4` and `lora.r: 8, 16`.
 
 | Option | Effect |
 |---|---|

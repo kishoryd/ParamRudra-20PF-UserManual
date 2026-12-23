@@ -4,6 +4,9 @@ icon: material/cloud-download
 
 # Downloads and versions
 
+!!! tip "In plain words"
+    How to copy a model or dataset from the Hugging Face website to the cluster, and how to keep track of which version of your data a run used. Unknown word? See [Words explained](glossary.md).
+
 Get models and data from Hugging Face, and version your data so every run records exactly what it trained on.
 
 ## In a recipe
@@ -41,7 +44,7 @@ Run `get` again to resume. Gated models (Llama) need a Hugging Face key: `huggin
 
 ## From the dashboard
 
-**Registry › Download a model / Download a dataset**
+**Models › Add model › Download from Hugging Face**, or **Datasets › Add dataset › From Hugging Face**
 
 1. Enter the repository (for example `Qwen/Qwen3-14B`) and an optional revision.
 2. Enter a writable target folder.

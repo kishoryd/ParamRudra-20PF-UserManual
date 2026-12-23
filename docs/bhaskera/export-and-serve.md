@@ -4,6 +4,9 @@ icon: material/package-variant
 
 # Evaluate, export and serve
 
+!!! tip "In plain words"
+    What to do with a trained model: test it, turn it into one complete model folder, or run it so that people and programs can ask it questions. Unknown word? See [Words explained](glossary.md).
+
 ```mermaid
 flowchart LR
     R[Trained run] --> B[Benchmark<br/>eval]
@@ -92,7 +95,7 @@ python -m bhaskera.launcher.export adapter --checkpoint <save_dir> --config <rec
 | `adapter` | Sharded checkpoint → PEFT adapter |
 | `--check` | Compares base + adapter with the merged folder on a prompt (small models) |
 
-A QLoRA adapter is merged into the bf16 original, so it differs slightly from training. A 72B merge took 7.5 minutes using about 2 GB of memory. Dashboard: **Registry › Export a merged model**, or **Save as full model** in a run's side panel.
+A QLoRA adapter is merged into the bf16 original, so it differs slightly from training. A 72B merge took 7.5 minutes using about 2 GB of memory. Dashboard: **Models › More › Save as full model**, or **Save as full model** in a run's side panel.
 
 ## Serve
 

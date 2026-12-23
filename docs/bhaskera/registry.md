@@ -4,6 +4,9 @@ icon: material/package-variant
 
 # Model registry
 
+!!! tip "In plain words"
+    Give a trained model a name, so you can use `my-assistant` instead of a long run id. Each new version gets its own number. Unknown word? See [Words explained](glossary.md).
+
 The registry gives each adapter you keep a name, versions and aliases, so you refer to `my-assistant@champion` instead of a run id. It lives in MLflow (`~/mlflow-runs`); nothing to set up.
 
 ```mermaid
@@ -27,7 +30,7 @@ python -m bhaskera.launcher.register show my-assistant:1
 python -m bhaskera.launcher.register resolve my-assistant@champion     # prints the run id
 ```
 
-Dashboard: **Registry › Register a model**, or **Register** in a run's side panel.
+Dashboard: **Models › More › Register model**, or **Register** in a run's side panel.
 
 | Concept | Meaning |
 |---|---|

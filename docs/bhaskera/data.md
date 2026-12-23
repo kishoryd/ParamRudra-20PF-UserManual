@@ -4,6 +4,9 @@ icon: material/database
 
 # Prepare data
 
+!!! tip "In plain words"
+    Your examples have to be in a layout ExaAI can read, clean, and turned into numbers (*tokenised*) before training. This page covers those three things. Unknown word? See [Words explained](glossary.md).
+
 ```mermaid
 flowchart LR
     R[Raw files] --> I[inspect] --> C[clean] --> S[split] --> T[tokenise] --> K[(Parquet cache)]

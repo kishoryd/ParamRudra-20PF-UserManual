@@ -134,6 +134,8 @@ nav:
       - ExaAI:
           - bhaskera/index.md
           - Get started:
+              - New to AI? Start here: bhaskera/beginner.md
+              - Words explained: bhaskera/glossary.md
               - Installation: bhaskera/installation.md
               - Quickstart: bhaskera/start-here.md
               - Tutorial: bhaskera/workflow.md

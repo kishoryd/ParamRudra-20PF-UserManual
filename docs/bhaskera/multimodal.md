@@ -4,6 +4,9 @@ icon: material/image-multiple
 
 # Multimodal
 
+!!! tip "In plain words"
+    The same training, but your examples also contain pictures, video or sound. Unknown word? See [Words explained](glossary.md).
+
 Fine-tune models that read images, video and audio with text, and image classifiers. Output is text (or a class).
 
 | Input | Model family | Tested |
