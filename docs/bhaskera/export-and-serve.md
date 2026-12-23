@@ -11,7 +11,7 @@ flowchart LR
     R[Trained run] --> B[Benchmark<br/>eval]
     R --> J[Judge<br/>judge]
     R --> X[Export<br/>merged folder]
-    R --> S[Serve<br/>Ray · vLLM · SGLang]
+    R --> S[Serve<br/>Ray · vLLM]
     X --> S
 ```
 
@@ -101,7 +101,6 @@ A QLoRA adapter is merged into the bf16 original, so it differs slightly from tr
 ```bash
 ./submit.sh serve --run <run id>                                        # Ray Serve
 ./submit.sh serve --run <run id> --engine vllm [--tensor-parallel 2]
-./submit.sh serve --run <run id> --engine sglang
 ./submit.sh serve --run <run id> --engine auto --context-len 32000 --users 20
 ./submit.sh serve --model <merged folder> --engine vllm --nodes 4
 ./submit.sh serve --run <run id> --engine vllm --gpus 2 --auto-restart
@@ -113,7 +112,6 @@ A QLoRA adapter is merged into the bf16 original, so it differs slightly from tr
 |---|---|---|
 | `ray` (default) | Few users, short chats, images/video/audio, tuned/base/compare | One question per copy at a time |
 | `vllm` | Many users, long chats, media, multi-node models | vLLM ≥ 0.11 for Qwen3-VL |
-| `sglang` | Shared long prompts, multi-node | Text only; needs `nvcc` (`cuda_home` in profile); head count must divide GPU count |
 | `transformers` | Debugging | One answer at a time |
 
 `--engine auto` chooses:
@@ -122,9 +120,9 @@ A QLoRA adapter is merged into the bf16 original, so it differs slightly from tr
 flowchart TD
     A{Reads media?} -->|yes| RAY[Ray Serve]
     A -->|no| B{Fits one node?}
-    B -->|no| V[vLLM multi-node<br/>SGLang if shared prefix]
+    B -->|no| V[vLLM multi-node]
     B -->|yes| C{≥ 32k context or<br/>≥ 8 users?}
-    C -->|yes| V2[vLLM<br/>SGLang if shared prefix]
+    C -->|yes| V2[vLLM]
     C -->|no| RAY
 ```
 
@@ -137,8 +135,6 @@ Qwen3-14B, 2 GPUs, vLLM vs two Ray Serve copies:
 | 16 users, short question | 2.4 s | 47 s |
 | 1 user, 17k-token chat | 5.2 s | 9.0 s |
 | 16 users, 17k-token chats | 54 s | 73 s |
-
-Qwen2.5-72B on SGLang over 2 nodes: 4.4 s for one question, 2.1 s for 16 at once.
 
 ### Calling the server
 

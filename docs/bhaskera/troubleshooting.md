@@ -57,7 +57,7 @@ export BHASKERA_EXCLUDE=cbgpuXXXX           # comma-separated
 |---|---|---|
 | vLLM: `limit_mm_per_prompt` or unknown `Qwen3VL…` | vLLM older than 0.11 | Use the shared vLLM or `install-vllm.sh` |
 | Qwen2.5-Omni on vLLM gives empty answers | vLLM without audio extras | Reinstall with `install-vllm.sh` |
-| SGLang refuses the GPU count | Attention heads must divide the GPU count | Choose a GPU count that fits |
+| vLLM refuses the GPU count | Attention heads must divide the GPU count | Choose a GPU count that fits |
 
 ## Dashboard and tunnel
 
@@ -91,4 +91,3 @@ The printed laptop command targets a node from `download_hosts` in the cluster p
 | Real hardware faults | Recovery was tested with injected GPU errors and `kill -9`; a real GPU failure has not been observed |
 | Image classifiers | No chat or register; accuracy is in the log and MLflow |
 | Context parallelism | Experimental; slower per token than DDP |
-| SGLang | Text only |

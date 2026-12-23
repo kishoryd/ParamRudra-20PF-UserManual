@@ -57,7 +57,7 @@ Everything is available from the command line ([Command reference](cli.md)) and 
 | Safety checks | Files, libraries, GPU memory fit, partition limits and disk space are checked before submitting |
 | Failures | Checkpoints, automatic restart away from a faulty node, resume, plain-language failure summary |
 | Evaluation | Standard benchmarks, your own questions, media tests, model-as-judge, side-by-side compare |
-| Serving | Ray Serve, vLLM, SGLang; merged Hugging Face export |
+| Serving | Ray Serve, vLLM; merged Hugging Face export |
 | Tracking | MLflow runs, model registry, GPU energy, private web dashboard |
 | Portability | Cluster facts live in a profile, not in code ([Set up another cluster](new-cluster.md)) |
 
@@ -71,7 +71,7 @@ Everything is available from the command line ([Command reference](cli.md)) and 
 | Tested multimodal models | Qwen3-VL 2B, 8B, 32B, 30B-A3B; Qwen2.5-Omni 3B, 7B |
 | Tested image classifiers | ViT Base, Large, Huge; DINOv2-giant |
 | Scale tested | 1 to 128 nodes (256 A100 GPUs) |
-| Serving | Ray Serve, vLLM 0.11, SGLang (text) |
+| Serving | Ray Serve, vLLM 0.11 |
 
 ## Quick start
 

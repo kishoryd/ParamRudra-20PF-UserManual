@@ -43,7 +43,7 @@ cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
 | Provided | Location |
 |---|---|
 | All commands and the Python environment | `PATH` |
-| Job scripts, recipes, starter configs, cluster profile, vLLM and SGLang install scripts | `$BHASKERA_KIT` |
+| Job scripts, recipes, starter configs, cluster profile, vLLM install script | `$BHASKERA_KIT` |
 | Source | `$BHASKERA_DIR` |
 | vLLM 0.11, Prometheus, Grafana | found automatically |
 
@@ -51,13 +51,13 @@ Run folder contents:
 
 ```text
 clusters/  configs/  recipes/  submit.sh  train.sbatch  tokenize.sbatch  eval.sbatch
-serve.sbatch  judge.sbatch  tool.sbatch  install-vllm.sh  install-sglang.sh  make-quickstart.py
+serve.sbatch  judge.sbatch  tool.sbatch  install-vllm.sh  make-quickstart.py
 ```
 
 !!! info "Updates"
     `bhaskera/1.0.0` is updated in place. `./submit.sh` and the dashboard refresh the job scripts in your run folder each time; a changed script is kept as `<name>.before-<date>`. Recipes, data and logs are never changed. Manual refresh: `python -m bhaskera.paths refresh <run folder>`.
 
-vLLM and SGLang are both in the shared install, so there is nothing extra to set up. Choose one with `--engine vllm` or `--engine sglang`. On your own install, add them with `install-vllm.sh` and `install-sglang.sh`.
+vLLM is in the shared install, so there is nothing extra to set up. Choose it with `--engine vllm`. On your own install, add it with `install-vllm.sh`.
 
 ### Option A without modules
 

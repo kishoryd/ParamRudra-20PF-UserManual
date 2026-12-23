@@ -50,7 +50,7 @@ REF=main PREFIX=/apps/bhaskera/1.0.0 bash slurm/install-bhaskera.sh
 | `PREFIX` | Install folder |
 | `WITH_CHARTS=0` | Skip Prometheus and Grafana |
 | `WITH_EVAL=0` | Skip the benchmark package |
-| `WITH_ENGINES=1` | Also install vLLM and SGLang |
+| `WITH_ENGINES=1` | Also install vLLM |
 
 | Created under `PREFIX` | Contents |
 |---|---|
@@ -83,7 +83,6 @@ mem_per_node: 400G
 net_interface: ib0          # "" = not set
 docs_url: https://example.org/bhaskera
 download_hosts: [login01]   # login nodes with internet
-cuda_home: /usr/local/cuda  # nvcc for SGLang
 partitions:                 # smallest first
   - {max_nodes: 2,  name: debug, max_hours: 1}
   - {max_nodes: 32, name: gpu,   max_hours: 48}

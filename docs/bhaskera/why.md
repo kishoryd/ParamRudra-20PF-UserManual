@@ -59,7 +59,7 @@ Effect on one epoch (1.24 B tokens):
 | Model | Any Hugging Face causal LM, image-text model or image classifier; layers, experts and LoRA targets found automatically |
 | Parallelism | QLoRA + DDP, DDP, Pipeline, FSDP2, HSDP; expert and context parallelism on DDP |
 | Training loop | LoRA or full fine-tuning, evaluation, MoE balance loss, checkpoints, one metrics line per step |
-| After training | Ray Serve, vLLM, SGLang, lm-evaluation-harness, judge, registry, export |
+| After training | Ray Serve, vLLM, lm-evaluation-harness, judge, registry, export |
 | Tracking | Private dashboard, MLflow, Ray Dashboard, GPU charts |
 
 ## Who it is for

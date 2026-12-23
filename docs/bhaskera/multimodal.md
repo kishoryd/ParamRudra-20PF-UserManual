@@ -95,7 +95,6 @@ On the dashboard, **Chat** on a finished run adds an **Attach** button. Over the
 |---|---|---|
 | Ray Serve (default) | image, video, audio | |
 | vLLM (`--engine vllm`) | image, video, audio | vLLM ≥ 0.11; audio extras via `install-vllm.sh` |
-| SGLang | text only | |
 
 Qwen3-VL-8B, 8 picture questions at once on one node: 0.6 s on vLLM, 6.8 s on Ray Serve.
 
