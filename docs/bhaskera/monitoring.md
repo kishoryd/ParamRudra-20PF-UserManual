@@ -71,7 +71,7 @@ On a login node:
 bhaskera-dashboard ray --info               # prints the one command for your laptop
 ```
 
-Run the printed command on your laptop, keep it open, and browse to <http://localhost:8265>. The page lists your running jobs with links to their Ray Dashboard, Grafana charts and MLflow. New jobs appear and finished ones disappear on their own.
+Run the printed command on your laptop, keep it open, and browse to <http://localhost:8265>. The page lists your running jobs with links to their Ray Dashboard, Grafana charts and MLflow. New jobs appear and finished ones disappear on their own. The same tunnel carries the API for [shared models](sharing.md#from-your-laptop).
 
 | Option | Effect |
 |---|---|

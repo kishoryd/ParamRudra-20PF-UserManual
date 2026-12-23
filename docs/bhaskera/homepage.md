@@ -17,10 +17,10 @@ bhaskera-dashboard ray --info
 Run the printed command on your laptop and keep it open:
 
 ```bash
-ssh -p 4422 -t -L 8265:localhost:<port> <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'"
+ssh -p 4422 -t -L 8265:localhost:<port> -L 8443:localhost:8443 <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'"
 ```
 
-Then browse to <http://localhost:8265>. More options (fixed login node, `ssh-config`, VS Code): [Monitor a run](monitoring.md#dashboard-access).
+Then browse to <http://localhost:8265>. The same command lets programs on your laptop use shared models at `http://localhost:8443/v1` ([Sharing a model](sharing.md#from-your-laptop)). More options (fixed login node, `ssh-config`, VS Code): [Monitor a run](monitoring.md#dashboard-access).
 
 | Behaviour | Detail |
 |---|---|
