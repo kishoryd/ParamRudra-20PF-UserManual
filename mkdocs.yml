@@ -154,7 +154,8 @@ nav:
               - Why ExaAI: bhaskera/why.md
           - Administration:
               - Set up another cluster: bhaskera/new-cluster.md
-          - Troubleshooting: bhaskera/troubleshooting.md
+          - Troubleshooting:
+              - Common problems: bhaskera/troubleshooting.md
 
   - Applications:
       - Overview: applications/index.md
