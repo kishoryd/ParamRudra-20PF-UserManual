@@ -4,9 +4,6 @@ icon: material/cloud-download
 
 # Downloads and versions
 
-!!! tip "In plain words"
-    How to copy a model or dataset from the Hugging Face website to the cluster, and how to keep track of which version of your data a run used. Unknown word? See [Words explained](glossary.md).
-
 Get models and data from Hugging Face, and version your data so every run records exactly what it trained on.
 
 ## In a recipe

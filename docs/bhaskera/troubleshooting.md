@@ -4,9 +4,6 @@ icon: material/lifebuoy
 
 # Troubleshooting
 
-!!! tip "In plain words"
-    Find the message you see in the left column; the right column says what to do. Unknown word? See [Words explained](glossary.md).
-
 To find why a job ended: `bhaskera-diagnose <log>` reports finished, cancelled, stopped by the node check, or the cause of the failure with the log line. The dashboard shows the same in the job's side panel.
 
 ## Submitting

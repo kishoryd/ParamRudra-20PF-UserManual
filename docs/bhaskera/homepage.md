@@ -4,10 +4,7 @@ icon: material/view-dashboard
 
 # Dashboard
 
-!!! tip "In plain words"
-    The dashboard is a web page where you do everything by clicking: upload data, train, test and chat. For a guided first run, see [New to AI? Start here](beginner.md). Unknown word? See [Words explained](glossary.md).
-
-`bhaskera-dashboard ray` serves one private web page for everything: jobs, runs, data, models, chat and benchmarks. Every action is also a terminal command ([Command reference](cli.md)).
+`bhaskera-dashboard ray` serves one private web page for everything: jobs, runs, data, models, chat and benchmarks. Every action is also a terminal command ([Command reference](cli.md)). For a guided first run, see [Introduction to fine-tuning](fine-tuning-basics.md).
 
 ## Open the page
 

@@ -2,13 +2,11 @@
 icon: material/school
 ---
 
-# New to AI? Start here
+# Introduction to fine-tuning
 
-You don't need to know AI or programming to follow this page. It takes you from a list of questions and answers to a model you can chat with, mostly by clicking in a web page.
+This page explains fine-tuning and takes you from a list of questions and answers to a model you can chat with. Most of the work is done in the dashboard, a web page. Terms are defined in the [Glossary](glossary.md).
 
-New word? Look it up in [Words explained](glossary.md).
-
-## The idea
+## What is fine-tuning?
 
 A language model is a program that has read a huge amount of text and can answer in sentences. It doesn't know *your* subject: your office rules, your product, your way of writing. **Fine-tuning** means showing it examples until it picks them up. ExaAI does this work for you.
 
@@ -24,11 +22,11 @@ flowchart LR
 
 **Not good for:** facts that change every day, or guaranteed correct answers. A model can still be wrong, so check answers that matter.
 
-## What you need
+## Prerequisites
 
 | You need | Where to get it |
 |---|---|
-| An account on the cluster | Your administrator |
+| An account on the cluster | [Getting Access](../access.md) |
 | A laptop with a web browser and a terminal | Terminal on Mac and Linux, PowerShell on Windows |
 | Examples | Your own, or the practice data already on the cluster |
 | A model | Already on the cluster, for example Qwen3-14B |
@@ -42,6 +40,8 @@ You can't harm other people's work by trying. If a setting is wrong, ExaAI stops
 ```bash
 ssh -p 4422 <user>@paramrudra.cdacb.in
 ```
+
+The cluster asks for your password, a code from your authenticator app and a CAPTCHA.
 
 **2.** You are now typing on the cluster. Run these two lines:
 
@@ -101,7 +101,7 @@ Run it in that folder with `python3 convert.py` (on Windows, `py convert.py`). Y
 
 Ticking **Hold out a validation and a test part** keeps a few examples aside. The model never learns from them, so they show whether it really understood. Set both numbers to 5.
 
-**You are done when** `my-questions` appears in the Datasets list.
+**Result:** `my-questions` appears in the Datasets list.
 
 ## Step 3: Tokenise
 
@@ -113,7 +113,7 @@ Open **Datasets**, click **More**, then **Tokenize data**.
 
 Leave **Sequence length** empty. Then watch the job under **Jobs**.
 
-**You are done when** the job says **Completed**. This usually takes a few minutes once it starts.
+**Result:** the job says **Completed**. This usually takes a few minutes once it starts.
 
 ## Step 4: Create the recipe
 
@@ -132,7 +132,7 @@ Scroll down for the rest:
 | How long | 100 steps with about 100 examples; 300 steps for the practice data |
 | Everything else | Leave it as it is |
 
-**You are done when** the page moves on to **Train** by itself.
+**Result:** the page moves on to **Train** by itself.
 
 ## Step 5: Train
 
@@ -158,7 +158,7 @@ With 300 steps, expect about half an hour after the queue. You can close the bro
 | Loss jumps up and stays high | Create the recipe again with learning rate `5e-5` |
 | Eval loss goes up while loss goes down | It is memorising. Use fewer steps or more examples |
 
-**You are done when** the job says **Completed**.
+**Result:** the job says **Completed**.
 
 ## Step 6: Chat with your model
 
@@ -174,7 +174,10 @@ Try questions that are *not* in your examples. When you finish, click **Stop end
 
 In the same panel, click **Register** and give your model a name, such as `my-assistant`. You will find it under **Models**.
 
-## What next?
+!!! warning "Files on `/scratch` are temporary"
+    On PARAM Rudra, files on `/scratch` that are not accessed for one week are deleted. Keep a copy of your examples on your laptop. The trained add-on of each run is kept with the run in your home folder.
+
+## Next steps
 
 | You want to | Do this |
 |---|---|
@@ -183,8 +186,9 @@ In the same panel, click **Register** and give your model a name, such as `my-as
 | Pictures, video or sound | [Multimodal](multimodal.md) |
 | Your model in an app or on a website | [Evaluate, export and serve](export-and-serve.md) |
 | The same steps as commands | [Tutorial](workflow.md) |
+| How the cluster works | [Introduction to HPC](hpc-basics.md) |
 
-## Common doubts
+## Frequently asked questions
 
 ??? question "Which model should I choose?"
     Start with **Qwen3-14B**. It is already on the cluster and trains on one machine. For Indian languages, look at the Sarvam models.

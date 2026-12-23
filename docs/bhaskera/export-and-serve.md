@@ -4,8 +4,7 @@ icon: material/package-variant
 
 # Evaluate, export and serve
 
-!!! tip "In plain words"
-    What to do with a trained model: test it, turn it into one complete model folder, or run it so that people and programs can ask it questions. Unknown word? See [Words explained](glossary.md).
+After training, you can evaluate the model, export it as one complete model folder, or serve it to people and programs.
 
 ```mermaid
 flowchart LR

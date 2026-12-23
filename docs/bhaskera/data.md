@@ -4,8 +4,7 @@ icon: material/database
 
 # Prepare data
 
-!!! tip "In plain words"
-    Your examples have to be in a layout ExaAI can read, clean, and turned into numbers (*tokenised*) before training. This page covers those three things. Unknown word? See [Words explained](glossary.md).
+Training data must be in a supported layout, cleaned, and tokenised (converted to numbers) before training. This page covers each step.
 
 ```mermaid
 flowchart LR

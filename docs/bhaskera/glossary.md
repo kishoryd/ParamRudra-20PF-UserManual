@@ -2,9 +2,9 @@
 icon: material/book-alphabet
 ---
 
-# Words explained
+# Glossary
 
-One line for each word you meet in ExaAI. For the full walk-through, see [New to AI? Start here](beginner.md).
+Short definitions of the terms used in this documentation. For a guided first run, see [Introduction to fine-tuning](fine-tuning-basics.md).
 
 ## The basics
 

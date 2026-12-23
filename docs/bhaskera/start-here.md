@@ -4,8 +4,7 @@ icon: material/rocket-launch
 
 # Quickstart
 
-!!! tip "In plain words"
-    The short route for people who are comfortable with a terminal. If this is your first time with AI, follow [New to AI? Start here](beginner.md) instead. Unknown word? See [Words explained](glossary.md).
+Train, check and use a model from the command line. To use the dashboard instead, see [Introduction to fine-tuning](fine-tuning-basics.md).
 
 Pick the case that matches you:
 

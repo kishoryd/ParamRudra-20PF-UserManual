@@ -4,8 +4,7 @@ icon: material/monitor-dashboard
 
 # Monitor a run
 
-!!! tip "In plain words"
-    How to see whether your training is going well. The number to watch is `loss`: it should go down and then level off. Unknown word? See [Words explained](glossary.md).
+Follow a run in its log, in MLflow or in the dashboard. In a healthy run `loss` goes down and then levels off.
 
 | Where | Shows | Use for |
 |---|---|---|

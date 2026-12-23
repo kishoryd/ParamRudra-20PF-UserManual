@@ -134,8 +134,8 @@ nav:
       - ExaAI:
           - bhaskera/index.md
           - Get started:
-              - New to AI? Start here: bhaskera/beginner.md
-              - Words explained: bhaskera/glossary.md
+              - Introduction to fine-tuning: bhaskera/fine-tuning-basics.md
+              - Introduction to HPC: bhaskera/hpc-basics.md
               - Installation: bhaskera/installation.md
               - Quickstart: bhaskera/start-here.md
               - Tutorial: bhaskera/workflow.md
@@ -144,14 +144,17 @@ nav:
               - Downloads and versions: bhaskera/downloads.md
               - Recipes: bhaskera/recipes.md
               - Choose a parallelism: bhaskera/parallelism.md
+              - Scale training: bhaskera/scaling.md
               - Multimodal: bhaskera/multimodal.md
               - Monitor a run: bhaskera/monitoring.md
               - Resume a run: bhaskera/resume.md
               - Model registry: bhaskera/registry.md
               - Evaluate, export and serve: bhaskera/export-and-serve.md
               - Dashboard: bhaskera/homepage.md
+              - Advanced usage: bhaskera/advanced.md
           - Reference:
               - Command reference: bhaskera/cli.md
+              - Glossary: bhaskera/glossary.md
               - Benchmarks: bhaskera/benchmarks.md
               - Why ExaAI: bhaskera/why.md
           - Administration:

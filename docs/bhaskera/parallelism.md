@@ -4,8 +4,7 @@ icon: material/sitemap
 
 # Choose a parallelism
 
-!!! tip "In plain words"
-    A big model may not fit on one GPU, so the work is spread over several. There are a few ways to do that. If you are unsure, use **QLoRA + DDP**. Unknown word? See [Words explained](glossary.md).
+A strategy decides how the model and the work are divided between GPUs. **QLoRA + DDP** is the default choice; larger models may need one of the others.
 
 ## Decision guide
 

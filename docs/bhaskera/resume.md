@@ -4,8 +4,7 @@ icon: material/restart
 
 # Resume a run
 
-!!! tip "In plain words"
-    If a run stops early, you don't start again. ExaAI saves its progress in *checkpoints* and goes on from the last one. Unknown word? See [Words explained](glossary.md).
+ExaAI saves progress in checkpoints, so a run that stops early continues from the last one.
 
 ## Checkpoints
 

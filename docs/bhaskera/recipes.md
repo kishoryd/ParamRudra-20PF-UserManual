@@ -4,10 +4,7 @@ icon: material/chef-hat
 
 # Recipes
 
-!!! tip "In plain words"
-    A recipe is your saved list of choices: which model, which data, how long to train. Copy a ready one and change a few lines. Unknown word? See [Words explained](glossary.md).
-
-A recipe is one YAML file that holds everything for a run. Shipped recipes use the fastest strategy measured for each model.
+A recipe is one YAML file that holds everything for a run: the model, the data and the training settings. Copy a shipped recipe and change a few lines. Shipped recipes use the fastest strategy measured for each model.
 
 ## Anatomy
 

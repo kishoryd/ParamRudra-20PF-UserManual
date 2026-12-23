@@ -4,10 +4,7 @@ icon: material/speedometer
 
 # Benchmarks
 
-!!! tip "In plain words"
-    How fast ExaAI trains different models. `Tokens/s` is the speed, and MFU is how much of the GPUs' top speed is used. You don't need these numbers to use ExaAI. Unknown word? See [Words explained](glossary.md).
-
-Measured on PARAM Rudra (2 × A100 80 GB per node): five language models with five strategies on 8–128 nodes, Indian models on 1 and 8 nodes, and multimodal models with three strategies on 5–128 nodes.
+Measured on PARAM Rudra (2 × A100 80 GB per node): five language models with five strategies on 8–128 nodes, Indian models on 1 and 8 nodes, and multimodal models with three strategies on 5–128 nodes. MFU is the share of the GPUs' peak speed that is used.
 
 ![MFU and throughput, 8 vs 128 nodes](assets/chart-mfu-light.svg#only-light)
 ![MFU and throughput, 8 vs 128 nodes](assets/chart-mfu-dark.svg#only-dark)

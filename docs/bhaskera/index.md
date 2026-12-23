@@ -7,8 +7,17 @@ title: ExaAI
 
 ExaAI fine-tunes pre-trained models on an HPC GPU cluster. You provide a **model**, your **data** and a **recipe** (one YAML file). ExaAI checks the setup, requests the GPUs, runs the training across all nodes, saves checkpoints and records every run.
 
-!!! tip "New to AI?"
-    Follow [New to AI? Start here](beginner.md). It explains everything in simple words and takes you, click by click, to a model you can chat with. For a single word, see [Words explained](glossary.md).
+## Where to start
+
+| To | Read |
+|---|---|
+| Learn what fine-tuning is and train a model in the dashboard | [Introduction to fine-tuning](fine-tuning-basics.md) |
+| Learn how jobs, partitions and storage work on the cluster | [Introduction to HPC](hpc-basics.md) |
+| Train from the command line | [Quickstart](start-here.md) |
+| Go from one node to many | [Scale training](scaling.md) |
+| Tune, profile and serve at scale | [Advanced usage](advanced.md) |
+
+Terms are defined in the [Glossary](glossary.md).
 
 Source: <https://github.com/kishoryd/Bhaskera>
 
