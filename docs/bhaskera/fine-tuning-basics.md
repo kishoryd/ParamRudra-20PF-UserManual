@@ -164,7 +164,7 @@ With 300 steps, expect about half an hour after the queue. You can close the bro
 
 1. Open **Training** and click your run.
 2. Click **Chat** in the panel on the right, then **Start**.
-3. Loading the model takes about 5 to 8 minutes. The chat then opens under **Inference**.
+3. Loading the model takes about 5 to 8 minutes. Then choose **Open chat** under **Inference**.
 
 Choose **Both** and ask a question. You get two answers side by side: **Tuned** is your model, **Base** is the original. That is the quickest way to see what it learned.
 

@@ -77,7 +77,8 @@ Run the printed command on your laptop, keep it open, and browse to <http://loca
 |---|---|
 | `--job <jobid>` | One job only, including jobs not started with `submit.sh` |
 | `--node login03` | Always land on that login node (adds a second hop) |
-| `--hub-port <port>` | Fixed port (the printed command already sets it) |
+| `--hub-port <port>`, `--api-port <port>` | Fixed ports (the printed command already sets them) |
+| `--stop` | Stops the running dashboard, for everyone on the account |
 | `ssh-config` | Prints a `~/.ssh/config` block; then `ssh bhaskera-ray` |
 
 !!! info "Privacy"

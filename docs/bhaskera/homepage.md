@@ -17,7 +17,7 @@ bhaskera-dashboard ray --info
 Run the printed command on your laptop and keep it open:
 
 ```bash
-ssh -p 4422 -t -L 8265:localhost:<port> -L 8443:localhost:8443 <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port>'"
+ssh -p 4422 -t -L 8265:localhost:<port> -L 8443:localhost:<api port> <user>@paramrudra.cdacb.in "bash -lc 'module load bhaskera/1.0.0 && bhaskera-dashboard ray --hub-port <port> --api-port <api port>'"
 ```
 
 Then browse to <http://localhost:8265>. The same command lets programs on your laptop use shared models at `http://localhost:8443/v1` ([Sharing a model](sharing.md#from-your-laptop)). More options (fixed login node, `ssh-config`, VS Code): [Monitor a run](monitoring.md#dashboard-access).
@@ -25,6 +25,8 @@ Then browse to <http://localhost:8265>. The same command lets programs on your l
 | Behaviour | Detail |
 |---|---|
 | Run folder | The folder you start it from; otherwise `~/bhaskera-runs`, created from the shared kit |
+| Several people on one account | Everyone runs the same command and gets the same dashboard |
+| Stopping | Stops after 30 minutes without use, or with `bhaskera-dashboard ray --stop`. **Log out** also stops it, for everyone on the account |
 | Privacy | Answers only you; MLflow, Ray Dashboards and chat servers sit behind sockets in `~/.bhaskera/sockets` |
 | MLflow | Starts in the background with the page and stops with it |
 | No internet on this node | Downloads run on a login node that has it |
@@ -75,8 +77,8 @@ The menu is on the left. Click a row in any table to open its details and action
 | Prepare (tokenise) data | Datasets › More › Tokenize data, or **Tokenise** in a raw dataset's row menu | `./submit.sh tokenize <recipe>` |
 | Clean data | Datasets › More › Clean and filter data | `./submit.sh tool data_tools clean <in> <out> --mask-pii` |
 | Split data | Datasets › More › Split data | `data_tools split …` |
-| Chat | **Chat** on a run | `./submit.sh serve --run <id>` |
-| Share a model | Inference › Start inference › Who can use it, then API access | `./submit.sh serve … --share <name>` and `bhaskera-gateway` |
+| Chat | **Chat** on a run, then **Open chat** on the Inference page | `./submit.sh serve --run <id>` |
+| Share a model | Inference › Start inference › Share with API keys, then API access | `./submit.sh serve … --share <name>` and `bhaskera-gateway` |
 | Benchmark | **Benchmark** on a run, or Evaluation › New evaluation › Benchmark | `./submit.sh eval --run <id> --tasks …` |
 | Judge | Evaluation › New evaluation › LLM judge | `./submit.sh judge --run <id> …` |
 | Register | **Register** in the run's side panel | `register add --run <id> --name …` |
@@ -165,7 +167,7 @@ Dataset row menu (**⋮**): **Verify**, **Tokenise** (raw data; opens Prepare da
 
 ![Start inference dialog: model, model to compare, time limit, engine, nodes and partition](assets/dashboard-chat-light.png)
 
-Press **Chat** on a finished run (a LoRA run needs `logging.mlflow_log_adapter: true`). A GPU node loads the model; the chat window opens when ready.
+Press **Chat** on a finished run (a LoRA run needs `logging.mlflow_log_adapter: true`). A GPU node loads the model; choose **Open chat** on the Inference page when it is ready.
 
 | Control | Effect |
 |---|---|
@@ -173,7 +175,8 @@ Press **Chat** on a finished run (a LoRA run needs `logging.mlflow_log_adapter: 
 | Options | Creativity (temperature) and longest answer |
 | Attach | Images, video, audio (multimodal runs) |
 | More options | Engine (Ray Serve, vLLM, SGLang); uninstalled engines are greyed out |
-| Who can use it | Only you, or people with an API key. For people with a key, type the name they will use for the model |
+| How will you use it? | **Chat on this dashboard**, or **Share with API keys**. To share, type the name people will use for the model |
+| Open chat, Close chat | The chat opens when you choose **Open chat**. Closing it leaves the model running |
 | Servers | How many jobs serve the model. Requests are divided between them |
 | GPUs per node | A copy of the model runs on each GPU, so more GPUs answer more people at once |
 | Restart automatically | Starts the server again if it crashes or its node fails |
