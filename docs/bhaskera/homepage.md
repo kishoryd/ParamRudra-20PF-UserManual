@@ -76,7 +76,7 @@ The menu is on the left. Click a row in any table to open its details and action
 | Clean data | Datasets › More › Clean and filter data | `./submit.sh tool data_tools clean <in> <out> --mask-pii` |
 | Split data | Datasets › More › Split data | `data_tools split …` |
 | Chat | **Chat** on a run | `./submit.sh serve --run <id>` |
-| Share a model | Inference › Start inference › Share as, then API access | `./submit.sh serve … --share <name>` and `bhaskera-gateway` |
+| Share a model | Inference › Start inference › Who can use it, then API access | `./submit.sh serve … --share <name>` and `bhaskera-gateway` |
 | Benchmark | **Benchmark** on a run, or Evaluation › New evaluation › Benchmark | `./submit.sh eval --run <id> --tasks …` |
 | Judge | Evaluation › New evaluation › LLM judge | `./submit.sh judge --run <id> …` |
 | Register | **Register** in the run's side panel | `register add --run <id> --name …` |
@@ -129,9 +129,9 @@ flowchart LR
 | GPU | Shown only when the cluster has several GPU types; stored as `resources.gpu` |
 | Kind | Language model or **Multimodal model** (then image, video, audio) |
 | Method | QLoRA + DDP (usual start), DDP, FSDP2, HSDP, Pipeline or **Custom** |
-| What to train | LoRA adapter (default) or whole model (lr 1e-5; no QLoRA or Pipeline; no chat, benchmark or register yet) |
+| What to train | LoRA adapter (default) or whole model (lr 1e-5; no QLoRA or Pipeline) |
 | Suggest a setup | Fills method and settings measured for the model and GPU |
-| Data | Prepared data for the model's family first; data from another tokenizer is refused |
+| Data | Prepared data for the model's family first; data from another tokenizer is refused. **Add another dataset** trains on several, each with its share |
 | Parallelism extras | Expert and context parallelism (DDP only) |
 | Checkpoints | On/off, every N steps, keep N, folder; space is checked |
 | All settings | About 160 options, searchable; overrides the form |
@@ -165,7 +165,7 @@ Dataset row menu (**⋮**): **Verify**, **Tokenise** (raw data; opens Prepare da
 
 ![Start inference dialog: model, model to compare, time limit, engine, nodes and partition](assets/dashboard-chat-light.png)
 
-Press **Chat** on a finished run (needs `logging.mlflow_log_adapter: true`). A GPU node loads the model; the chat window opens when ready.
+Press **Chat** on a finished run (a LoRA run needs `logging.mlflow_log_adapter: true`). A GPU node loads the model; the chat window opens when ready.
 
 | Control | Effect |
 |---|---|
@@ -173,7 +173,10 @@ Press **Chat** on a finished run (needs `logging.mlflow_log_adapter: true`). A G
 | Options | Creativity (temperature) and longest answer |
 | Attach | Images, video, audio (multimodal runs) |
 | More options | Engine (Ray Serve, vLLM, SGLang); uninstalled engines are greyed out |
-| Share as | A name under which other people can use the model with an API key; empty keeps it private |
+| Who can use it | Only you, or people with an API key. For people with a key, type the name they will use for the model |
+| Servers | How many jobs serve the model. Requests are divided between them |
+| GPUs per node | A copy of the model runs on each GPU, so more GPUs answer more people at once |
+| Restart automatically | Starts the server again if it crashes or its node fails |
 | Stop endpoint | Stops the server and frees the node |
 
 The server stops after 2 hours (`SERVE_HOURS`).
@@ -184,7 +187,7 @@ Let other people use a model you are serving, each with their own key. The full 
 
 | Part of the page | What you can do |
 |---|---|
-| Gateway | Start or stop it. Started here, it answers only programs on the same machine |
+| Gateway | The bar at the top starts or stops it. Started here, it answers only programs on the same machine |
 | People | Add a person and set limits. Select a person to switch them off, or to create, replace and revoke keys |
 | Shared models | See which servers are answering and when their jobs end |
 | Use | Tokens per day over the last 30 days |

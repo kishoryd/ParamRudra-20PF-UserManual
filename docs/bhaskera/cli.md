@@ -98,7 +98,7 @@ One-shot tokenization CLI. Tokenizes a dataset once and writes to disk. Subseque
 Check, clean, convert and mask personal data in data files.
 
 ```
-bhaskera-data [-h] {inspect,clean,convert,dedupe,filter,split} ...
+bhaskera-data [-h] {inspect,clean,mix,convert,dedupe,filter,split} ...
 ```
 
 Inspect, clean, convert and split a training file of any type (JSONL, JSON, CSV, TSV, Parquet, Arrow, text; .gz too).
@@ -136,6 +136,20 @@ bhaskera-data clean [-h] [--format FORMAT] [--text-split {file,paragraphs,lines}
 | `--mask-pii` | replace e-mail addresses, phone numbers, card numbers, IP addresses and secret keys |
 | `--keep-without-answer` | keep rows that have no assistant reply |
 | `--keep-duplicates` | keep repeated rows |
+
+#### bhaskera-data mix
+
+Shows what training on several tokenised folders at once would read, and prints the lines for the recipe.
+
+```
+bhaskera-data mix [-h] FOLDER[=WEIGHT] [FOLDER[=WEIGHT] ...]
+```
+
+| Option | Meaning |
+|---|---|
+| `FOLDER[=WEIGHT]` | tokenised training folders; give every one a weight, or none |
+
+Example: `bhaskera-data mix cache/chat_train=70 cache/medical_train=30`
 
 #### bhaskera-data convert
 
@@ -652,7 +666,8 @@ Write a merged Hugging Face folder (adapter added in) or a full fine-tune's fold
 python -m bhaskera.launcher.export [-h] {merge,adapter,full} ...
 ```
 
-Export a trained model as a Hugging Face model folder.
+Export a trained model as a Hugging Face model folder. `merge --run` takes any trained run: for a run that trained every weight,
+it writes that model as it is. `adapter` also reads the checkpoints of the pipeline method.
 
 #### python -m bhaskera.launcher.export merge
 
@@ -684,11 +699,13 @@ python -m bhaskera.launcher.export adapter [-h] --checkpoint CHECKPOINT --config
 #### python -m bhaskera.launcher.export full
 
 ```
-python -m bhaskera.launcher.export full [-h] --checkpoint CHECKPOINT [--config CONFIG] [--model MODEL] --out OUT
+python -m bhaskera.launcher.export full [-h] [--run RUN] [--store STORE] [--checkpoint CHECKPOINT] [--config CONFIG] [--model MODEL] --out OUT
 ```
 
 | Option | Meaning |
 |---|---|
+| `--run RUN` | an MLflow run id or a registry name (instead of --checkpoint) |
+| `--store STORE` | MLflow store (default: the usual one) |
 | `--checkpoint CHECKPOINT` | the run's checkpoint folder (checkpoint.save_dir) |
 | `--config CONFIG` | the training yaml (names the base model) |
 | `--model MODEL` | base model folder (instead of --config) |
@@ -728,7 +745,7 @@ Recommend a way to fine-tune a model on this cluster.
 A chat server for a trained model (Ray Serve, vLLM, SGLang or plain transformers).
 
 ```
-bhaskera-serve [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] [--store STORE] [--port PORT] [--dtype DTYPE] [--4bit] [--max-new-tokens-cap CAP] [--trust-remote-code] [--engine {ray,vllm,sglang,auto,transformers}] [--replicas REPLICAS] [--tensor-parallel TP] [--nodes NODES] [--max-model-len MAX_LEN] [--context-len CONTEXT_LEN] [--users USERS] [--share NAME] [--tool-parser PARSER] [--shared-prefix]
+bhaskera-serve [-h] [--run RUN] [--model MODEL] [--adapter ADAPTER] [--store STORE] [--port PORT] [--dtype DTYPE] [--4bit] [--max-new-tokens-cap CAP] [--trust-remote-code] [--engine {ray,vllm,sglang,auto,transformers}] [--replicas REPLICAS] [--tensor-parallel TP] [--gpus GPUS] [--nodes NODES] [--max-model-len MAX_LEN] [--context-len CONTEXT_LEN] [--users USERS] [--auto-restart] [--share NAME] [--tool-parser PARSER] [--shared-prefix]
 ```
 
 Chat with a fine-tuned model.
@@ -745,13 +762,15 @@ Chat with a fine-tuned model.
 | `--max-new-tokens-cap CAP` | longest answer the server allows, in tokens |
 | `--trust-remote-code` | allow the model's own Python code |
 | `--engine {ray,vllm,sglang,auto,transformers}` | ray (default): Ray Serve, one copy of the model per GPU, several answers at once, every feature; vllm or sglang: batching and paged attention, text only, and the way to serve a model that needs several nodes; auto: pick one from the model and --context-len (see serve_pick.py); transformers: one plain copy, one answer at a time |
-| `--replicas REPLICAS` | ray: copies of the model (default: one per GPU of the Ray cluster) |
-| `--tensor-parallel TP` | vllm, sglang: GPUs a copy of the model is split over (default: all GPUs of a node for sglang, 1 for vllm) |
+| `--replicas REPLICAS` | copies of the model (default: one per GPU with ray, one with the others) |
+| `--tensor-parallel TP` | GPUs one copy of the model uses (default: all GPUs of a node for sglang, 1 otherwise) |
+| `--gpus GPUS` | GPUs to use on each node: as many copies of the model as fit, `--tensor-parallel` GPUs each |
 | `--nodes NODES` | nodes of the job (the model is split over them with vllm or sglang; ray spreads copies over them) |
 | `--max-model-len MAX_LEN` | vllm, sglang: longest conversation in tokens (default: the model's) |
 | `--context-len CONTEXT_LEN` | auto: the longest conversation you need, in tokens |
 | `--users USERS` | auto: questions at the same time |
-| `--share NAME` | let other people use this model under NAME, through `bhaskera-gateway` and their API keys |
+| `--auto-restart` | start the server again, for the time it had left, if it crashes or its node fails |
+| `--share NAME` | let other people use this model under NAME, through `bhaskera-gateway` and their API keys (runs on vLLM) |
 | `--tool-parser PARSER` | with `--share` and vLLM: how the model writes tool calls, as a vLLM parser name, or `none` (default: read from the model) |
 | `--shared-prefix` | auto: many requests start with the same long text |
 
@@ -1110,6 +1129,7 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | `seq_len` | int | `2048` | tokens per training row; longer rows are cut |
 | `num_workers` | int | `4` | Ray CPU workers that tokenise the data |
 | `tokenized_path` | str | – | a ready tokenised cache to train on (written by bhaskera-tokenize); skips tokenising |
+| `mix` | list | `[]` | several tokenised folders instead of `tokenized_path`: a list of `{path, weight}`. The weights are shares of the training rows; leave all of them out to read every row once |
 | `cache_dir` | str | – | where tokenised caches are written (one folder per data + tokenizer + settings) |
 | `overwrite_cache` | bool | false | tokenise again even when a matching cache exists |
 | `tokenize_batch_size` | int | `128` | rows tokenised per batch by each worker |

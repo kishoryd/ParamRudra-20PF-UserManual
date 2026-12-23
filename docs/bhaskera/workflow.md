@@ -195,7 +195,7 @@ Only if the job stopped before the end:
 ```
 
 !!! note
-    Chat, benchmark-by-run and register need the stored adapter (`logging.mlflow_log_adapter: true`, set in all shipped recipes). Full fine-tuning stores no adapter.
+    Chat, benchmark and register work from the run id. A LoRA run needs its stored adapter for this (`logging.mlflow_log_adapter: true`, set in all shipped recipes). A full fine-tuning run uses its newest checkpoint.
 
 ## 7. Watch
 

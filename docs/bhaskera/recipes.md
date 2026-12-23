@@ -314,6 +314,9 @@ logging:
   mlflow_log_adapter: false
 ```
 
+Chat, benchmark, judge, export and register take the run id, as for LoRA. They use the newest checkpoint. The first time, it is written as a normal
+Hugging Face folder next to the checkpoints, which takes a few minutes and the disk space of one more copy of the model.
+
 ## Choosing nodes and hours
 
 Checkpoints are saved every 500 steps (`checkpoint.save_every_steps`) and at the end; the newest two are kept (`keep_last_n`). A 14B LoRA checkpoint is about 1 GB. For runs longer than the partition limit, set `max_steps` for the whole run and continue with `./submit.sh resume --run <run id>` ([Resume a run](resume.md)).

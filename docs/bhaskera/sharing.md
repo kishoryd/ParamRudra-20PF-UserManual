@@ -49,9 +49,9 @@ because it counts the limits in its own memory.
 
 The same steps are on the dashboard:
 
-1. **Inference → Start inference:** fill in **Share as** with the name people will use, for example `helpdesk`.
+1. **Inference → Start inference:** under **Who can use it**, choose **People with an API key** and type the name they will use, for example `helpdesk`.
 2. **API access → Add person:** give a name, and change the limits if you need to. Copy the key now, because it is shown once.
-3. **API access → Gateway → Start:** this gateway answers only programs on the machine it runs on, so you can try the model
+3. **API access → Start gateway**, in the bar at the top: this gateway answers only programs on the machine it runs on, so you can try the model
    before anyone else uses it. To open it to others, use the command in step 4 above.
 
 Select a person to change their limits, switch them off, or create, replace and revoke their keys. The page also shows which
@@ -70,16 +70,15 @@ answer = client.chat.completions.create(model="helpdesk", messages=[{"role": "us
 `client.models.list()` shows the models a key can use. Streaming works with `stream=True`.
 
 Any program that accepts an OpenAI address and key can use the model: give it the address ending in `/v1`, the key, and the shared
-name as the model. Coding assistants also need tool calls, so serve their model with vLLM and a long context.
+name as the model. Coding assistants also need tool calls, so give their model a long context.
 
-| | `--engine vllm` | Other engines |
-|---|---|---|
-| Chat and streaming | yes | yes |
-| Tool calls | yes, if the model was trained for them | no |
-| Structured answers (`response_format`) | yes | no |
-| Token counts (`usage`) | yes | no |
-| Pictures, inside the request as `data:` URLs | yes, if the model reads pictures | no |
-| Longest answer | 16384 tokens, or `--max-new-tokens-cap` | 1024 tokens, or `--max-new-tokens-cap` |
+Shared models run on vLLM. They support:
+
+- chat and streaming
+- tool calls, if the model was trained for them
+- structured answers (`response_format`) and token counts (`usage`)
+- pictures inside the request as `data:` URLs, if the model reads pictures
+- answers up to 16384 tokens, or `--max-new-tokens-cap`
 
 The way a model writes tool calls is read from its chat template. If that is wrong for your model, name a vLLM parser with `--tool-parser`.
 Thinking is off unless the request asks for it with `chat_template_kwargs: {"enable_thinking": true}`.
@@ -125,6 +124,24 @@ Tokens are those of the question and the answer together. A long conversation is
 
 Over a limit, the answer is error 429 with a `Retry-After` header. The OpenAI client waits and tries again by itself.
 The usage file keeps who asked, which model, how many tokens and how long it took. Questions and answers are not kept.
+
+## Several models
+
+Start each model under its own name, for example `helpdesk` and `coder`. One gateway and one key serve them all: the `model` in a request
+decides which one answers. A person can use every shared model unless you limit their models.
+
+Give two servers the same name only when they run the same model.
+
+## More requests
+
+| To | Do this | Dashboard |
+|---|---|---|
+| Use every GPU of a node | `--gpus 2` runs a copy of the model on each of 2 GPUs | **GPUs per node** |
+| Use more nodes | Start the same command again with the same `--share` name. Each job is one more server | **Servers** |
+| Serve a model too large for one node | `--nodes 2` splits one copy over the nodes | **Nodes** |
+| Recover from a crash | `--auto-restart` starts the server again for the time it had left, at most twice | **Restart automatically** |
+
+A server you stop, or whose time is up, is not started again.
 
 ## Several servers
 

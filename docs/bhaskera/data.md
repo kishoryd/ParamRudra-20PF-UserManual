@@ -137,6 +137,34 @@ cp recipes/tokenize-chatml.yaml recipes/my-tokenize.yaml    # or tokenize-alpaca
 
 The log ends with the `tokenized_path` and `val_tokenized_path` to paste into the training recipe.
 
+## Train on several datasets
+
+List the tokenised folders under `data.mix`, in place of `data.tokenized_path`:
+
+```yaml
+data:
+  seq_len: 4096
+  mix:
+    - path: /scratch/<project>/<username>/cache/chat_train
+      weight: 70
+    - path: /scratch/<project>/<username>/cache/medical_train
+      weight: 30
+  val_tokenized_path: /scratch/<project>/<username>/cache/chat_val
+```
+
+| Weights | What the model reads |
+|---|---|
+| Given | That share of the training rows from each dataset. A small dataset is repeated, a large one is read in part |
+| Left out | Every row of every dataset once per epoch |
+
+All folders must be tokenised with the same tokenizer and the same `seq_len`. See what a mix would read before you train:
+
+```bash
+bhaskera-data mix cache/chat_train=70 cache/medical_train=30
+```
+
+Dashboard: **Add another dataset**, under the training data in Create recipe.
+
 ## Pre-tokenised data
 
 | Column | Content |

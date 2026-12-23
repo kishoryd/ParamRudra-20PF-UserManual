@@ -83,15 +83,15 @@ Manual use against any OpenAI-style server: `python -m bhaskera.launcher.judge r
 ```bash
 ./submit.sh tool export merge --run <run id or name@alias> --out /scratch/<project>/<username>/models/my-model-merged
 python -m bhaskera.launcher.export merge   --model <base> --adapter <adapter> --out <folder> --check
-python -m bhaskera.launcher.export full    --checkpoint <save_dir> --config <recipe> --out <folder>
+python -m bhaskera.launcher.export full    --run <run id> --out <folder>
 python -m bhaskera.launcher.export adapter --checkpoint <save_dir> --config <recipe> --out <adapter folder>
 ```
 
 | Command | Result |
 |---|---|
-| `merge` | Base + LoRA as a standard Hugging Face folder; one weight file at a time, low memory |
-| `full` | Sharded full fine-tuning checkpoint → Hugging Face folder |
-| `adapter` | Sharded checkpoint → PEFT adapter |
+| `merge` | Base + LoRA as a standard Hugging Face folder; one weight file at a time, low memory. A full fine-tuning run is written as it is |
+| `full` | Full fine-tuning run → Hugging Face folder. For a checkpoint without a run: `--checkpoint <save_dir> --config <recipe>` |
+| `adapter` | LoRA checkpoint → PEFT adapter, also for the pipeline method |
 | `--check` | Compares base + adapter with the merged folder on a prompt (small models) |
 
 A QLoRA adapter is merged into the bf16 original, so it differs slightly from training. A 72B merge took 7.5 minutes using about 2 GB of memory. Dashboard: **Models › More › Save as full model**, or **Save as full model** in a run's side panel.
@@ -104,7 +104,10 @@ A QLoRA adapter is merged into the bf16 original, so it differs slightly from tr
 ./submit.sh serve --run <run id> --engine sglang
 ./submit.sh serve --run <run id> --engine auto --context-len 32000 --users 20
 ./submit.sh serve --model <merged folder> --engine vllm --nodes 4
+./submit.sh serve --run <run id> --engine vllm --gpus 2 --auto-restart
 ```
+
+`--gpus 2` runs a copy of the model on each of 2 GPUs. `--auto-restart` starts the server again, for the time it had left, if it crashes or its node fails.
 
 | Engine | Best for | Notes |
 |---|---|---|
