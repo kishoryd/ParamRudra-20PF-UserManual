@@ -76,8 +76,8 @@ From a login node with internet (5–15 minutes). Get the code:
 
 ```bash
 cd /scratch/<project>/<username>
-git clone https://github.com/kishoryd/Bhaskera.git
-cd Bhaskera
+git clone https://github.com/CDACIndia/ExaAI.git
+cd ExaAI
 ```
 
 Install with CUDA 12.8:
@@ -96,7 +96,7 @@ uv pip install -r slurm/requirements-paramrudra.lock
 Tell the job scripts where ExaAI is. Add this line to `~/.bashrc` too:
 
 ```bash
-export BHASKERA_DIR=/scratch/<project>/<username>/Bhaskera
+export BHASKERA_DIR=/scratch/<project>/<username>/ExaAI
 ```
 
 Create your run folder:
@@ -137,7 +137,7 @@ Install as in Option B on the GPU machine.
     Activate the environment:
 
     ```bash
-    cd Bhaskera
+    cd ExaAI
     source .venv/bin/activate
     ```
 

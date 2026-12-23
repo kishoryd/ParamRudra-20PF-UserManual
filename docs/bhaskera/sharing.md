@@ -57,7 +57,7 @@ The same steps are on the dashboard:
 ### From your laptop
 
 Run the command that `bhaskera-dashboard ray --info` prints. It opens the dashboard and the API together, so your programs can use
-`http://localhost:8443/v1` with their API key. The gateway may run on any login node.
+`http://localhost:8443/v1` with their API key. The gateway may run on any login node. **Stop gateway** on the page, or `bhaskera-gateway stop`, stops it from whichever one you are on.
 
 Several people can share one cluster account. They all run the same command and get the same dashboard, which stays open when the
 person who started it leaves. Give each person their own API key.

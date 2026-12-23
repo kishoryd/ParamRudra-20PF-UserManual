@@ -175,6 +175,7 @@ Press **Chat** on a finished run (a LoRA run needs `logging.mlflow_log_adapter: 
 | Options | Creativity (temperature) and longest answer |
 | Attach | Images, video, audio (multimodal runs) |
 | More options | Engine (Ray Serve, vLLM); uninstalled engines are greyed out |
+| Suggested setup | The engine, nodes and GPUs the model needs, filled in when you choose a model. Change them if you like; the form says when they are too small |
 | How will you use it? | **Chat on this dashboard**, or **Share with API keys**. To share, type the name people will use for the model |
 | Open chat, Close chat | The chat opens when you choose **Open chat**. Closing it leaves the model running |
 | Servers | How many jobs serve the model. Requests are divided between them |

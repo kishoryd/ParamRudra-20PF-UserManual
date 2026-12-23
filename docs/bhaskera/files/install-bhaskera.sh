@@ -8,7 +8,7 @@
 # Then install the modulefile bhaskera/1.0.0.lua into a MODULEPATH folder.
 set -euo pipefail
 PREFIX="${PREFIX:-/home/apps/bhaskera/1.0.0}"
-REPO="${REPO:-https://github.com/kishoryd/Bhaskera.git}"
+REPO="${REPO:-https://github.com/CDACIndia/ExaAI.git}"
 REF="${REF:-main}"                           # what to install: main, a branch, or a tag. (The tag v1.0.0 is the first build of 2026-11-23 and is not moved.)
 KIT="$(cd "$(dirname "$0")" && pwd)"         # folder holding train.sbatch, submit.sh, recipes/
 FA_WHEEL="https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.3.post2/flash_attn-2.8.3.post2+cu12torch2.8cxx11abiTRUE-cp311-cp311-linux_x86_64.whl"

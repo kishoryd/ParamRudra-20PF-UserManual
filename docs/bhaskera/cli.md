@@ -598,6 +598,7 @@ Share served models with other people: API keys, limits and load balancing. See 
 | Command | What it does |
 |---|---|
 | `run [--host H] [--port P] [--cert C --key K]` | start the gateway (this machine only, unless `--host` is given) |
+| `stop` | stop the gateway, from any login node |
 | `users add\|set\|off\|on\|remove <name>`, `users list` | people and their limits |
 | `keys create <name>`, `keys rotate\|revoke <key id>`, `keys list` | API keys |
 | `usage [--days N]` | requests and tokens per person |

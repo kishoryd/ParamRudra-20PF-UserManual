@@ -40,7 +40,7 @@ Optional: Lmod or Environment Modules, `sacctmgr` (job limits on the dashboard),
 ## 1. Install
 
 ```bash
-git clone https://github.com/kishoryd/Bhaskera.git && cd Bhaskera
+git clone https://github.com/CDACIndia/ExaAI.git && cd ExaAI
 REF=main PREFIX=/apps/bhaskera/1.0.0 bash slurm/install-bhaskera.sh
 ```
 

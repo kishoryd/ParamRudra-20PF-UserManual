@@ -126,7 +126,9 @@ flowchart TD
     C -->|no| RAY
 ```
 
-If the chosen engine is not installed, the next best is used; if none fits, nothing is submitted. An adapter trained on a different base model is refused before start.
+The dashboard shows the same choice as **Suggested setup** when you pick a model under **Start inference**, and fills it in. On the command line, `./submit.sh recommend <model folder> --serve` prints it.
+
+If the chosen engine is not installed or cannot run the model, the next best is used; if none fits, nothing is submitted. An adapter trained on a different base model is refused before start.
 
 Qwen3-14B, 2 GPUs, vLLM vs two Ray Serve copies:
 

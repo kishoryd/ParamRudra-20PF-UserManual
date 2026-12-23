@@ -19,7 +19,7 @@ ExaAI fine-tunes pre-trained models on an HPC GPU cluster. You provide a **model
 
 Terms are defined in the [Glossary](glossary.md).
 
-Source: <https://github.com/kishoryd/Bhaskera>
+Source: <https://github.com/CDACIndia/ExaAI>
 
 ## How it works
 
