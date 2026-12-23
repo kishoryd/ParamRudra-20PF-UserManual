@@ -109,6 +109,25 @@ All five models on 8 nodes (16 GPUs), with LoRA rank 16, 1 row per GPU and 8 acc
 - **The FSDP models lose MFU per GPU across nodes** (Sarvam-M 16.8% to 7.7%, Param2 2.5% to 1.1%, Sarvam-30B 2.5%
   to 2.0%), but the whole job still runs 3.7 to 6.2 times faster than on 1 node.
 
+### Indian models on 128 nodes
+
+![Indian models on 8 and 128 nodes](assets/chart-indic-scale-light.svg#only-light)
+![Indian models on 8 and 128 nodes](assets/chart-indic-scale-dark.svg#only-dark)
+
+The same settings on 128 nodes (256 GPUs). The last column compares the whole job with 8 nodes; 16 would be perfect.
+
+| Model | Strategy | Tokens/s (job) | MFU | Memory | Faster than 8 nodes |
+|---|---|---:|---:|---:|---:|
+| Sarvam-1 2B | DDP | 1,562,000 | 22.3% | 7 GiB | 15.5× |
+| Sarvam-M 24B | FSDP | 49,800 | 6.2% | 11 GiB | 12.9× |
+| Param2-17B-A2.4B (MoE) | FSDP | 13,400 | 0.2% | 24 GiB | 2.6× |
+| Sarvam-30B (MoE) | FSDP | 15,100 | 0.4% | 42 GiB | 3.1× |
+
+- **Sarvam-1 keeps almost all of its speed.** DDP sends only the small LoRA gradients between nodes.
+- **Use 8 nodes or fewer for Param2 and Sarvam-30B.** FSDP moves the model's weights over the network in every step, so
+  sixteen times the GPUs train only about three times faster.
+- Values are medians from step 4 on: seven steps for Sarvam-1 and Sarvam-M, three for Param2 and two for Sarvam-30B.
+
 ## Multimodal models: pictures, video, audio and image classes
 
 !!! info "How these numbers were measured"
