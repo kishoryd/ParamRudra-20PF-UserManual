@@ -71,27 +71,6 @@ What the results show:
 
 ## Indian models
 
-![Indian models on 1 node](assets/chart-indic-light.svg#only-light)
-![Indian models on 1 node](assets/chart-indic-dark.svg#only-dark)
-
-### Sarvam on 1 node
-
-Sarvam-30B and Sarvam-105B were run on 1 node (2 × A100 80 GB) with the recipes in `slurm/recipes/`: LoRA rank 16,
-1 row per GPU and no accumulation. Sarvam-30B uses sequence length 4096. Sarvam-105B uses 2048, because its attention
-has no flash-attention version and the full score matrix at 4096 does not fit. Step time is the median of the later
-steps.
-
-| Model | Strategy | Step time | Memory | MFU |
-|---|---|---|---|---|
-| Sarvam-30B (MoE) | FSDP | 10.5 s (39.7 s native) | 52 GiB | 2.5% |
-| Sarvam-105B (MoE) | QLoRA + DDP | 7.2 s | 73 GiB | 9.4% |
-
-- **Sarvam-30B is almost four times faster with stacked experts** than with the model's own expert loop ("native",
-  `moe.expert_backend: native`). The model brings its own code, and ExaAI works out how its router picks experts
-  before running the experts in one go.
-- **Sarvam-105B is trained with QLoRA**: the 4-bit weights fit on two GPUs.
-- **Sarvam-30B is stored in fp32** (128 GB), so loading it takes about 35 minutes. A bf16 copy loads in half the time.
-
 ### Indian models on 8 nodes
 
 All five models on 8 nodes (16 GPUs), with LoRA rank 16, 1 row per GPU and 8 accumulation steps. Sequence length
@@ -104,10 +83,6 @@ All five models on 8 nodes (16 GPUs), with LoRA rank 16, 1 row per GPU and 8 acc
 | Param2-17B-A2.4B (MoE) | FSDP | 5,050 | 105 s | 1.1% | 17 GiB |
 | Sarvam-30B (MoE) | FSDP | 4,870 | 109 s | 2.0% | 34 GiB |
 | Sarvam-105B (MoE) | QLoRA + DDP | 4,310 | 45 s | 5.9% | 68 GiB |
-
-- **Sarvam-1 runs at 101,000 tokens/s**, nine times its 1-node speed on eight times the GPUs.
-- **The FSDP models lose MFU per GPU across nodes** (Sarvam-M 16.8% to 7.7%, Param2 2.5% to 1.1%, Sarvam-30B 2.5%
-  to 2.0%), but the whole job still runs 3.7 to 6.2 times faster than on 1 node.
 
 ### Indian models on 128 nodes
 
