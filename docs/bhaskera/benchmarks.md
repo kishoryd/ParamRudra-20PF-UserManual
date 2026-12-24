@@ -122,11 +122,12 @@ The same settings on 128 nodes (256 GPUs). The last column compares the whole jo
 | Sarvam-M 24B | FSDP | 49,800 | 6.2% | 11 GiB | 12.9× |
 | Param2-17B-A2.4B (MoE) | FSDP | 13,400 | 0.2% | 24 GiB | 2.6× |
 | Sarvam-30B (MoE) | FSDP | 15,100 | 0.4% | 42 GiB | 3.1× |
+| Sarvam-105B (MoE) | QLoRA + DDP | 58,600 | 5.6% | 68 GiB | 13.6× |
 
-- **Sarvam-1 keeps almost all of its speed.** DDP sends only the small LoRA gradients between nodes.
+- **Sarvam-1 and Sarvam-105B keep almost all of their speed.** DDP sends only the small LoRA gradients between nodes.
 - **Use 8 nodes or fewer for Param2 and Sarvam-30B.** FSDP moves the model's weights over the network in every step, so
   sixteen times the GPUs train only about three times faster.
-- Values are medians from step 4 on: seven steps for Sarvam-1 and Sarvam-M, three for Param2 and two for Sarvam-30B.
+- Values are medians from step 4 on: seven steps for Sarvam-1, Sarvam-M and Sarvam-105B, three for Param2 and two for Sarvam-30B.
 
 ## Multimodal models: pictures, video, audio and image classes
 
