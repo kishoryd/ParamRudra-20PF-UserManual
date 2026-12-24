@@ -4,7 +4,7 @@ icon: material/speedometer
 
 # Benchmarks
 
-Measured on PARAM Rudra (2 × A100 80 GB per node): five language models with five strategies on 8–128 nodes, Indian models on 1 and 8 nodes, and multimodal models with three strategies on 5–128 nodes. MFU is the share of the GPUs' peak speed that is used.
+Measured on PARAM Rudra (2 × A100 80 GB per node): five language models with five strategies on 8–128 nodes, Indian models on 1, 8 and 128 nodes, multimodal models with three strategies on 5–128 nodes, and the speed of shared models. MFU is the share of the GPUs' peak speed that is used.
 
 ![MFU and throughput, 8 vs 128 nodes](assets/chart-mfu-light.svg#only-light)
 ![MFU and throughput, 8 vs 128 nodes](assets/chart-mfu-dark.svg#only-dark)
@@ -128,6 +128,25 @@ The same settings on 128 nodes (256 GPUs). The last column compares the whole jo
 - **Use 8 nodes or fewer for Param2 and Sarvam-30B.** FSDP moves the model's weights over the network in every step, so
   sixteen times the GPUs train only about three times faster.
 - Values are medians from step 4 on: seven steps for Sarvam-1, Sarvam-M and Sarvam-105B, three for Param2 and two for Sarvam-30B.
+
+## Serving
+
+How fast shared models answer when 32 people ask at the same moment. Each model runs on one node (2 × A100 80 GB) with vLLM 0.35.
+
+| Model | On the 2 GPUs | Tokens/s, all people | Tokens/s, each person |
+|---|---|---:|---:|
+| Nemotron-Cascade-3-30B-A3B (MoE) | split over both | 1,850 | 58 |
+| Qwen3-30B-A3B (MoE) | split over both | 1,710 | 54 |
+| Param2-17B-A2.4B (MoE) | split over both | 1,490 | 47 |
+| Qwen3-14B | one copy on each | 1,410 | 44 |
+| Muse-Glimmer-1.5-30B | split over both | 1,000 | 31 |
+| Qwen3.8-27B | split over both | 910 | 28 |
+| Gemma-4-31B | split over both | 850 | 27 |
+
+- Measured through the gateway with API keys: 128 short writing tasks, answers up to 200 tokens, context length 16,384.
+- **MoE models answer fastest for their size**, because each token uses only a few of the experts.
+- For more people, start the model again under the same name: two servers with Qwen3-14B, one GPU each, gave 2,580 tokens/s
+  with 64 people. See [Sharing a model](sharing.md).
 
 ## Multimodal models: pictures, video, audio and image classes
 
