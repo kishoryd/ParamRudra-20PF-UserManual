@@ -106,22 +106,34 @@ The same settings on 128 nodes (256 GPUs). The last column compares the whole jo
 
 ## Serving
 
-How fast shared models answer when 32 people ask at the same moment. Each model runs on one node (2 × A100 80 GB) with vLLM 0.35.
+How fast shared models answer when 1 to 256 people ask at the same moment: tokens per second for everybody together. The
+last column is the usual wait for the first word. Each model runs on one node (2 × A100 80 GB) unless the table says otherwise.
 
-| Model | On the 2 GPUs | Tokens/s, all people | Tokens/s, each person |
-|---|---|---:|---:|
-| Nemotron-Cascade-3-30B-A3B (MoE) | split over both | 1,850 | 58 |
-| Qwen3-30B-A3B (MoE) | split over both | 1,710 | 54 |
-| Param2-17B-A2.4B (MoE) | split over both | 1,490 | 47 |
-| Qwen3-14B | one copy on each | 1,410 | 44 |
-| Muse-Glimmer-1.5-30B | split over both | 1,000 | 31 |
-| Qwen3.8-27B | split over both | 910 | 28 |
-| Gemma-4-31B | split over both | 850 | 27 |
+| Model | GPUs | 1 person | 32 people | 128 people | 256 people | First word, 256 people |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen3-VL-2B | 1 | 258 | 6,230 | 14,400 | 14,300 | 1.9 s |
+| Qwen2.5-Omni-3B | 1 | 149 | 3,080 | 7,140 | 8,260 | 0.9 s |
+| Qwen3-14B | 2, one copy on each | 52 | 1,400 | 4,320 | 6,490 | 0.2 s |
+| Qwen3-VL-8B | 1 | 89 | 2,400 | 6,350 | 6,110 | 4.0 s |
+| Param2-17B-A2.4B (MoE) | 2, split over both | 167 | 1,580 | 5,240 | 5,170 | 5.2 s |
+| Sarvam-30B (MoE) | 2, one copy on each | 21 | 607 | 2,350 | 4,580 | 0.3 s |
+| Qwen3-30B-A3B (MoE) | 2, split over both | 151 | 1,720 | 3,740 | 3,800 | 5.0 s |
+| Nemotron-Cascade-3-30B-A3B (MoE) | 2, split over both | 214 | 1,830 | 3,720 | 3,740 | 6.2 s |
+| Muse-Glimmer-1.5-30B | 2, split over both | 45 | 992 | 1,870 | 1,870 | 15.5 s |
+| Gemma-4-31B | 2, split over both | 41 | 860 | 1,760 | 1,740 | 13.9 s |
+| Qwen3.8-27B | 2, split over both | 47 | 908 | 1,630 | 1,610 | 15.8 s |
+| Qwen2.5-72B | 4 on 2 nodes, split | 20 | 418 | 1,100 | 1,110 | 21.8 s |
 
-- Measured through the gateway with API keys: 128 short writing tasks, answers up to 200 tokens, context length 16,384.
-- **MoE models answer fastest for their size**, because each token uses only a few of the experts.
-- For more people, start the model again under the same name: two servers with Qwen3-14B, one GPU each, gave 2,580 tokens/s
-  with 64 people. See [Sharing a model](sharing.md).
+- **How it was measured:** vLLM 0.35, through the gateway with API keys. The questions are short writing tasks with answers up to
+  200 tokens, and the context length is 16,384. Every question was answered.
+- **Each copy of a model works on 128 answers at a time.** More people wait in line, so the wait for the first word grows
+  from 128 to 256 people. Qwen3-14B and Sarvam-30B run two copies, and 256 people fit.
+- **MoE models are fast for their size**, because each token uses only a few of the experts.
+- **Long questions are slower.** When 32 people each send a text of about 6,000 tokens, the models give 76 to 702 tokens/s
+  together, because reading the texts takes most of the time.
+- **More nodes serve more people.** Qwen3.8-27B gives 1,610 tokens/s on one node, 3,190 on two and 6,190 on four, and
+  Qwen3-14B reaches 10,400 on four. Start the model again under the same name to add a node: see [Sharing a model](sharing.md).
+- Qwen2.5-Omni gave short answers, about 50 tokens. Sarvam-30B ran with `BHASKERA_VLLM_ARGS=--enforce-eager`.
 
 ## Multimodal models: pictures, video, audio and image classes
 
