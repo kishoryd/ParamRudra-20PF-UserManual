@@ -2257,6 +2257,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#indian-models-on-128-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indian models on 128 nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3260,6 +3271,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#indian-models-on-128-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indian models on 128 nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3689,6 +3711,70 @@ steps.</p>
 <li><strong>Sarvam-1 runs at 101,000 tokens/s</strong>, nine times its 1-node speed on eight times the GPUs.</li>
 <li><strong>The FSDP models lose MFU per GPU across nodes</strong> (Sarvam-M 16.8% to 7.7%, Param2 2.5% to 1.1%, Sarvam-30B 2.5%
   to 2.0%), but the whole job still runs 3.7 to 6.2 times faster than on 1 node.</li>
+</ul>
+<h3 id="indian-models-on-128-nodes">Indian models on 128 nodes<a class="headerlink" href="#indian-models-on-128-nodes" title="Permanent link">&para;</a></h3>
+<p><img alt="Indian models on 8 and 128 nodes" src="../assets/chart-indic-scale-light.svg#only-light" />
+<img alt="Indian models on 8 and 128 nodes" src="../assets/chart-indic-scale-dark.svg#only-dark" /></p>
+<p>The same settings on 128 nodes (256 GPUs). The last column compares the whole job with 8 nodes; 16 would be perfect.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Strategy</th>
+<th style="text-align: right;">Tokens/s (job)</th>
+<th style="text-align: right;">MFU</th>
+<th style="text-align: right;">Memory</th>
+<th style="text-align: right;">Faster than 8 nodes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sarvam-1 2B</td>
+<td>DDP</td>
+<td style="text-align: right;">1,562,000</td>
+<td style="text-align: right;">22.3%</td>
+<td style="text-align: right;">7 GiB</td>
+<td style="text-align: right;">15.5×</td>
+</tr>
+<tr>
+<td>Sarvam-M 24B</td>
+<td>FSDP</td>
+<td style="text-align: right;">49,800</td>
+<td style="text-align: right;">6.2%</td>
+<td style="text-align: right;">11 GiB</td>
+<td style="text-align: right;">12.9×</td>
+</tr>
+<tr>
+<td>Param2-17B-A2.4B (MoE)</td>
+<td>FSDP</td>
+<td style="text-align: right;">13,400</td>
+<td style="text-align: right;">0.2%</td>
+<td style="text-align: right;">24 GiB</td>
+<td style="text-align: right;">2.6×</td>
+</tr>
+<tr>
+<td>Sarvam-30B (MoE)</td>
+<td>FSDP</td>
+<td style="text-align: right;">15,100</td>
+<td style="text-align: right;">0.4%</td>
+<td style="text-align: right;">42 GiB</td>
+<td style="text-align: right;">3.1×</td>
+</tr>
+<tr>
+<td>Sarvam-105B (MoE)</td>
+<td>QLoRA + DDP</td>
+<td style="text-align: right;">58,600</td>
+<td style="text-align: right;">5.6%</td>
+<td style="text-align: right;">68 GiB</td>
+<td style="text-align: right;">13.6×</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Sarvam-1 and Sarvam-105B keep almost all of their speed.</strong> DDP sends only the small LoRA gradients between nodes.</li>
+<li><strong>Use 8 nodes or fewer for Param2 and Sarvam-30B.</strong> FSDP moves the model's weights over the network in every step, so
+  sixteen times the GPUs train only about three times faster.</li>
+<li>Values are medians from step 4 on: seven steps for Sarvam-1, Sarvam-M and Sarvam-105B, three for Param2 and two for Sarvam-30B.</li>
 </ul>
 <h2 id="multimodal-models-pictures-video-audio-and-image-classes">Multimodal models: pictures, video, audio and image classes<a class="headerlink" href="#multimodal-models-pictures-video-audio-and-image-classes" title="Permanent link">&para;</a></h2>
 <div class="admonition info">
