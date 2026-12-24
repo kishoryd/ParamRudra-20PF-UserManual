@@ -2236,17 +2236,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#sarvam-on-1-node" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sarvam on 1 node
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#indian-models-on-8-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3261,17 +3250,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#sarvam-on-1-node" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sarvam on 1 node
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#indian-models-on-8-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3631,47 +3609,6 @@ Qwen3-235B HSDP after 3, FSDP after 2). The figure is the average of the steps t
   strategies and node counts, so the choice of strategy is about speed and memory, not quality.</li>
 </ul>
 <h2 id="indian-models">Indian models<a class="headerlink" href="#indian-models" title="Permanent link">&para;</a></h2>
-<p><img alt="Indian models on 1 node" src="../assets/chart-indic-light.svg#only-light" />
-<img alt="Indian models on 1 node" src="../assets/chart-indic-dark.svg#only-dark" /></p>
-<h3 id="sarvam-on-1-node">Sarvam on 1 node<a class="headerlink" href="#sarvam-on-1-node" title="Permanent link">&para;</a></h3>
-<p>Sarvam-30B and Sarvam-105B were run on 1 node (2 × A100 80 GB) with the recipes in <code>slurm/recipes/</code>: LoRA rank 16,
-1 row per GPU and no accumulation. Sarvam-30B uses sequence length 4096. Sarvam-105B uses 2048, because its attention
-has no flash-attention version and the full score matrix at 4096 does not fit. Step time is the median of the later
-steps.</p>
-<table>
-<thead>
-<tr>
-<th>Model</th>
-<th>Strategy</th>
-<th>Step time</th>
-<th>Memory</th>
-<th>MFU</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Sarvam-30B (MoE)</td>
-<td>FSDP</td>
-<td>10.5 s (39.7 s native)</td>
-<td>52 GiB</td>
-<td>2.5%</td>
-</tr>
-<tr>
-<td>Sarvam-105B (MoE)</td>
-<td>QLoRA + DDP</td>
-<td>7.2 s</td>
-<td>73 GiB</td>
-<td>9.4%</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li><strong>Sarvam-30B is almost four times faster with stacked experts</strong> than with the model's own expert loop ("native",
-  <code>moe.expert_backend: native</code>). The model brings its own code, and ExaAI works out how its router picks experts
-  before running the experts in one go.</li>
-<li><strong>Sarvam-105B is trained with QLoRA</strong>: the 4-bit weights fit on two GPUs.</li>
-<li><strong>Sarvam-30B is stored in fp32</strong> (128 GB), so loading it takes about 35 minutes. A bf16 copy loads in half the time.</li>
-</ul>
 <h3 id="indian-models-on-8-nodes">Indian models on 8 nodes<a class="headerlink" href="#indian-models-on-8-nodes" title="Permanent link">&para;</a></h3>
 <p>All five models on 8 nodes (16 GPUs), with LoRA rank 16, 1 row per GPU and 8 accumulation steps. Sequence length
 4096, except Sarvam-105B at 2048. Each value is the median of steps 4 to 10; memory is the peak per GPU.</p>
@@ -3729,11 +3666,6 @@ steps.</p>
 </tr>
 </tbody>
 </table>
-<ul>
-<li><strong>Sarvam-1 runs at 101,000 tokens/s</strong>, nine times its 1-node speed on eight times the GPUs.</li>
-<li><strong>The FSDP models lose MFU per GPU across nodes</strong> (Sarvam-M 16.8% to 7.7%, Param2 2.5% to 1.1%, Sarvam-30B 2.5%
-  to 2.0%), but the whole job still runs 3.7 to 6.2 times faster than on 1 node.</li>
-</ul>
 <h3 id="indian-models-on-128-nodes">Indian models on 128 nodes<a class="headerlink" href="#indian-models-on-128-nodes" title="Permanent link">&para;</a></h3>
 <p><img alt="Indian models on 8 and 128 nodes" src="../assets/chart-indic-scale-light.svg#only-light" />
 <img alt="Indian models on 8 and 128 nodes" src="../assets/chart-indic-scale-dark.svg#only-dark" /></p>
