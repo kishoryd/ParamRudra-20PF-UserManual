@@ -50,6 +50,7 @@ The menu is on the left. Click a row in any table to open its details and action
 | Evaluation | **New evaluation**: benchmark, LLM judge. **More**: add a test of your own |
 | Inference | **Start inference**: chat with a trained or base model |
 | API access | **Add person**: give someone an API key for a model you share. **Share a model**: start one under a name |
+| Monitoring | Speed, load, failures and the last requests of shared models, by model and by person |
 
 | Top-right control | Purpose |
 |---|---|
@@ -203,7 +204,7 @@ A key is shown once, when it is created.
 
 ![Evaluation page: benchmark scores per model, change against the base model, and model comparison](assets/dashboard-evaluation-light.png)
 
-**Benchmark** runs lm-evaluation-harness tasks (ARC, HellaSwag, MMLU, GSM8K, …) on base and tuned models. Changes under twice the standard error read "no clear change". Tick several models to run one job each. **Compare** in the panel of a benchmarked model (Evaluation) puts models side by side.
+**Benchmark** runs lm-evaluation-harness tasks (ARC, HellaSwag, MMLU, GSM8K, …) on base and tuned models. Changes under twice the standard error read "no clear change". For Indian languages, pick a language under the standard tests and tick Belebele, Global PIQA, Global MMLU or IndicParam. GSM8K shows the score that finds the final number anywhere in the answer. Tick several models to run one job each. **Compare** in the panel of a benchmarked model (Evaluation) puts models side by side.
 
 ### Test the model on your own questions and find what to correct
 

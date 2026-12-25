@@ -62,6 +62,9 @@ Run the command that `bhaskera-dashboard ray --info` prints. It opens the dashbo
 Several people can share one cluster account. They all run the same command and get the same dashboard, which stays open when the
 person who started it leaves. Give each person their own API key.
 
+People with their own cluster account run `bhaskera-gateway tunnel --node <login node> --port <port>` on the cluster, with the node
+and port shown on the API access page. It prints the ssh command for their laptop; their programs then use `http://localhost:8443/v1`.
+
 | What happens | Effect |
 |---|---|
 | You close the tunnel, or the laptop sleeps | The model and gateway keep running. Run the same command again to reconnect |
@@ -72,6 +75,12 @@ person who started it leaves. Give each person their own API key.
 
 Select a person to change their limits, switch them off, or create, replace and revoke their keys. The page also shows which
 servers are answering, how much each person has used, example code for connecting, and recent changes.
+
+## Watch the shared models
+
+The **Monitoring** page shows, for each shared model and each person: answer speed, time to the first word, load, failures, warnings
+and the last requests. `bhaskera-gateway monitor` prints the same in a terminal; `--model <name>` keeps one model and `--requests 20`
+adds the last 20 requests.
 
 ## Use it
 

@@ -45,7 +45,7 @@ cp -r $BHASKERA_KIT/. /scratch/<project>/<username>/bhaskera-runs/
 | All commands and the Python environment | `PATH` |
 | Job scripts, recipes, starter configs, cluster profile, vLLM install script | `$BHASKERA_KIT` |
 | Source | `$BHASKERA_DIR` |
-| vLLM 0.11, Prometheus, Grafana | found automatically |
+| vLLM 0.35, Prometheus, Grafana | found automatically |
 
 Run folder contents:
 

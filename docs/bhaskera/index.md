@@ -71,7 +71,7 @@ Everything is available from the command line ([Command reference](cli.md)) and 
 | Tested multimodal models | Qwen3-VL 2B, 8B, 32B, 30B-A3B; Qwen2.5-Omni 3B, 7B |
 | Tested image classifiers | ViT Base, Large, Huge; DINOv2-giant |
 | Scale tested | 1 to 128 nodes (256 A100 GPUs) |
-| Serving | Ray Serve, vLLM 0.11 |
+| Serving | Ray Serve, vLLM 0.35 |
 
 ## Quick start
 

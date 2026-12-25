@@ -63,7 +63,7 @@ A change counts as better or worse only above twice its standard error. Own ques
 ./submit.sh judge --run <run id> --mode code
 ```
 
-One node, two GPUs: your model on one, the judge on the other. Report in `results/judge_<job id>/`; scores also go to MLflow. Without `--file`, a bundled sample is used.
+One node, two GPUs: your model on one, the judge on the other. A judge too big for one GPU waits until your model has answered, then runs on all GPUs of the node; one too big for the node (a 72B model on two 80 GB GPUs) is refused at the start: use a 32B judge or a quantised copy. Report in `results/judge_<job id>/`; scores also go to MLflow. Without `--file`, a bundled sample is used.
 
 | Mode | Output |
 |---|---|
@@ -94,7 +94,7 @@ python -m bhaskera.launcher.export adapter --checkpoint <save_dir> --config <rec
 | `adapter` | LoRA checkpoint → PEFT adapter, also for the pipeline method |
 | `--check` | Compares base + adapter with the merged folder on a prompt (small models) |
 
-A QLoRA adapter is merged into the bf16 original, so it differs slightly from training. A 72B merge took 7.5 minutes using about 2 GB of memory. Dashboard: **Models › More › Save as full model**, or **Save as full model** in a run's side panel.
+A QLoRA adapter is merged into the bf16 original, so it differs slightly from training. A 72B merge took 7.5 minutes using about 2 GB of memory. Dashboard: **Models › More › Save as full model**, or **Save as full model** in a run's side panel. It runs as a CPU job of at most an hour. A merge that stopped half way does not block its name: starting it again moves the unfinished folder to `<name>.unfinished-<time>`.
 
 ## Serve
 
@@ -106,13 +106,15 @@ A QLoRA adapter is merged into the bf16 original, so it differs slightly from tr
 ./submit.sh serve --run <run id> --engine vllm --gpus 2 --auto-restart
 ```
 
-`--gpus 2` runs a copy of the model on each of 2 GPUs. `--auto-restart` starts the server again, for the time it had left, if it crashes or its node fails.
+`--gpus 2` runs a copy of the model on each of 2 GPUs. With vLLM on one node and no `--gpus`, a copy runs on every GPU of the node. `--auto-restart` starts the server again, for the time it had left, if it crashes or its node fails.
 
 | Engine | Best for | Notes |
 |---|---|---|
-| `ray` (default) | Few users, short chats, images/video/audio, tuned/base/compare | One question per copy at a time |
+| `ray` (default on the command line) | Few users, short chats, images/video/audio, tuned/base/compare | One question per copy at a time |
 | `vllm` | Many users, long chats, media, multi-node models | vLLM ≥ 0.11 for Qwen3-VL |
 | `transformers` | Debugging | One answer at a time |
+
+Ray Serve and Transformers refuse OpenAI options they cannot carry out, such as `stop`, `seed`, `logprobs` and the penalties, and name them. vLLM supports them. vLLM 0.35 also fits the context length to the GPU memory when you do not set one.
 
 `--engine auto` chooses:
 
@@ -121,14 +123,12 @@ flowchart TD
     A{Reads media?} -->|yes| RAY[Ray Serve]
     A -->|no| B{Fits one node?}
     B -->|no| V[vLLM multi-node]
-    B -->|yes| C{≥ 32k context or<br/>≥ 8 users?}
-    C -->|yes| V2[vLLM]
-    C -->|no| RAY
+    B -->|yes| V2[vLLM, one copy per GPU]
 ```
 
 The dashboard shows the same choice as **Suggested setup** when you pick a model under **Start inference**, and fills it in. On the command line, `./submit.sh recommend <model folder> --serve` prints it.
 
-If the chosen engine is not installed or cannot run the model, the next best is used; if none fits, nothing is submitted. An adapter trained on a different base model is refused before start.
+A model type that Transformers does not know is served with vLLM when vLLM knows it. If the chosen engine is not installed or cannot run the model, the next best is used; if none fits, nothing is submitted. An adapter trained on a different base model is refused before start.
 
 Qwen3-14B, 2 GPUs, vLLM vs two Ray Serve copies:
 

@@ -30,7 +30,8 @@ A checkpoint holds the adapter, the optimizer state and the schedule position. A
 python -m bhaskera.launcher.resume show --run <run id>   # list checkpoints, submit nothing
 ```
 
-Dashboard: **Resume** in the run's side panel.
+Dashboard: **Resume** in the run's side panel. **Restart** in a job's panel starts the run over from step 0 instead; its old
+checkpoints are moved to `<folder>.before-restart-<time>`, not deleted.
 
 | Restored | Not restored |
 |---|---|
