@@ -104,9 +104,18 @@ A QLoRA adapter is merged into the bf16 original, so it differs slightly from tr
 ./submit.sh serve --run <run id> --engine auto --context-len 32000 --users 20
 ./submit.sh serve --model <merged folder> --engine vllm --nodes 4
 ./submit.sh serve --run <run id> --engine vllm --gpus 2 --auto-restart
+./submit.sh serve --model <merged folder> --engine vllm --fp8
+./submit.sh serve --run <run id> --engine vllm --speculative ngram       # or: --speculative mtp
 ```
 
 `--gpus 2` runs a copy of the model on each of 2 GPUs. With vLLM on one node and no `--gpus`, a copy runs on every GPU of the node. `--auto-restart` starts the server again, for the time it had left, if it crashes or its node fails.
+
+`--fp8` loads the weights in 8 bits: half the memory, so a model often needs half the GPUs, with almost no change in the
+answers. `--speculative ngram` guesses the next words from the question; it is much faster when answers repeat the
+question, as in editing, and slower for free writing with many people. `--speculative mtp` uses the draft layer some
+models are trained with, such as Qwen3.8-27B, and is offered only for them. Both need vLLM, and speculative decoding
+works for a model on one node. Under **Start inference** they are **Quantization** and **Speculative decoding**. The
+numbers are in [Benchmarks](benchmarks.md#options-that-change-the-speed).
 
 | Engine | Best for | Notes |
 |---|---|---|
