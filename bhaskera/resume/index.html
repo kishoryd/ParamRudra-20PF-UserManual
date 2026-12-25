@@ -3353,7 +3353,8 @@
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>./submit.sh<span class="w"> </span>resume<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--nodes<span class="w"> </span><span class="m">8</span><span class="w"> </span>--hours<span class="w"> </span><span class="m">6</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.resume<span class="w"> </span>show<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w">   </span><span class="c1"># list checkpoints, submit nothing</span>
 </code></pre></div>
-<p>Dashboard: <strong>Resume</strong> in the run's side panel.</p>
+<p>Dashboard: <strong>Resume</strong> in the run's side panel. <strong>Restart</strong> in a job's panel starts the run over from step 0 instead; its old
+checkpoints are moved to <code>&lt;folder&gt;.before-restart-&lt;time&gt;</code>, not deleted.</p>
 <table>
 <thead>
 <tr>

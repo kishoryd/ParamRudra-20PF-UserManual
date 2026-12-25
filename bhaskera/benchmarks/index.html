@@ -2271,6 +2271,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Serving">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-that-change-the-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options that change the speed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3285,6 +3302,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Serving">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-that-change-the-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options that change the speed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3866,7 +3900,23 @@ last column is the usual wait for the first word. Each model runs on one node (2
   together, because reading the texts takes most of the time.</li>
 <li><strong>More nodes serve more people.</strong> Qwen3.8-27B gives 1,610 tokens/s on one node, 3,190 on two and 6,190 on four, and
   Qwen3-14B reaches 10,400 on four. Start the model again under the same name to add a node: see <a href="../sharing/">Sharing a model</a>.</li>
-<li>Qwen2.5-Omni gave short answers, about 50 tokens. Sarvam-30B ran with <code>BHASKERA_VLLM_ARGS=--enforce-eager</code>.</li>
+<li>Qwen2.5-Omni gave short answers, about 50 tokens. Sarvam-30B runs without compiling (its own model code cannot be
+  compiled); ExaAI does this by itself.</li>
+</ul>
+<h3 id="options-that-change-the-speed">Options that change the speed<a class="headerlink" href="#options-that-change-the-speed" title="Permanent link">&para;</a></h3>
+<p>Measured on one node straight against the server, with short writing tasks and with editing tasks whose answers repeat
+much of the question.</p>
+<ul>
+<li><strong>Two copies or one split copy.</strong> Two copies serve more people (Qwen3-14B: 4,470 tokens/s for 128 people, 3,550
+  split); one copy split over both GPUs answers one person faster (85 tokens/s, against 52).</li>
+<li><strong>8-bit weights</strong> (<code>--fp8</code>) halve the GPUs a model needs at about the same speed. Qwen3-30B-A3B on one GPU gives 4,700
+  tokens/s for 128 people (3,910 split over two), and Qwen2.5-72B fits on the two GPUs of one node (950, against 1,100
+  on four GPUs over two nodes).</li>
+<li><strong>Speculative decoding from the prompt</strong> (<code>--speculative ngram</code>) is 3 to 4 times faster for one person when the answer
+  repeats the question, as in editing (Qwen3-14B: 188 tokens/s, against 51), and about 3 times slower for free writing
+  with many people (1,190 against 3,780 for 128). Use it for editing and summarising with few people.</li>
+<li><strong>MTP</strong> (<code>--speculative mtp</code>), for models trained with a draft layer such as Qwen3.8-27B, about doubles the speed for
+  one person (86 tokens/s, against 47) and costs a little with 128 people (1,460 against 1,630).</li>
 </ul>
 <h2 id="multimodal-models-pictures-video-audio-and-image-classes">Multimodal models: pictures, video, audio and image classes<a class="headerlink" href="#multimodal-models-pictures-video-audio-and-image-classes" title="Permanent link">&para;</a></h2>
 <div class="admonition info">

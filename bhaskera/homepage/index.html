@@ -3583,6 +3583,10 @@
 <td>API access</td>
 <td><strong>Add person</strong>: give someone an API key for a model you share. <strong>Share a model</strong>: start one under a name</td>
 </tr>
+<tr>
+<td>Monitoring</td>
+<td>Speed, load, failures and the last requests of shared models, by model and by person</td>
+</tr>
 </tbody>
 </table>
 <table>
@@ -3957,7 +3961,7 @@
 <p>A key is shown once, when it is created.</p>
 <h2 id="benchmark-and-compare">Benchmark and compare<a class="headerlink" href="#benchmark-and-compare" title="Permanent link">&para;</a></h2>
 <p><img alt="Evaluation page: benchmark scores per model, change against the base model, and model comparison" src="../assets/dashboard-evaluation-light.png" /></p>
-<p><strong>Benchmark</strong> runs lm-evaluation-harness tasks (ARC, HellaSwag, MMLU, GSM8K, …) on base and tuned models. Changes under twice the standard error read "no clear change". Tick several models to run one job each. <strong>Compare</strong> in the panel of a benchmarked model (Evaluation) puts models side by side.</p>
+<p><strong>Benchmark</strong> runs lm-evaluation-harness tasks (ARC, HellaSwag, MMLU, GSM8K, …) on base and tuned models. Changes under twice the standard error read "no clear change". For Indian languages, pick a language under the standard tests and tick Belebele, Global PIQA, Global MMLU or IndicParam. GSM8K shows the score that finds the final number anywhere in the answer. Tick several models to run one job each. <strong>Compare</strong> in the panel of a benchmarked model (Evaluation) puts models side by side.</p>
 <h3 id="test-the-model-on-your-own-questions-and-find-what-to-correct">Test the model on your own questions and find what to correct<a class="headerlink" href="#test-the-model-on-your-own-questions-and-find-what-to-correct" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Write <code>{"question": "...", "answer": "..."}</code> per line.</li>

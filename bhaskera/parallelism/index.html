@@ -3344,6 +3344,10 @@
 <p class="admonition-title">Why LoRA strategies scale best</p>
 <p>DDP, QLoRA and Pipeline send only small adapter updates between nodes. FSDP and HSDP move weights every step; without GPUDirect RDMA this goes through host memory, so MFU drops to 5–7% at 128 nodes.</p>
 </div>
+<div class="admonition note">
+<p class="admonition-title">Training all weights</p>
+<p>The guide above is for LoRA. Training all weights (<code>lora: enabled: false</code>, or <strong>The whole model</strong> in the form) needs about 16 bytes per parameter for the weights, gradients and optimizer state, so a model over about 4B does not fit one 80 GB GPU under DDP. Use <code>strategy: fsdp</code>, which shares that state over the GPUs. The check before submitting counts it and says how many GPUs are needed.</p>
+</div>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">DDP</label><label for="__tabbed_1_2">QLoRA + DDP</label><label for="__tabbed_1_3">Pipeline</label><label for="__tabbed_1_4">FSDP / HSDP</label></div>
 <div class="tabbed-content">

@@ -3428,7 +3428,7 @@
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./submit.sh<span class="w"> </span>judge<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--judge-model<span class="w"> </span>&lt;folder&gt;<span class="w"> </span>--mode<span class="w"> </span>rubric<span class="w"> </span>--file<span class="w"> </span>my_questions.jsonl<span class="w"> </span>--limit<span class="w"> </span><span class="m">50</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>./submit.sh<span class="w"> </span>judge<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--mode<span class="w"> </span>code
 </code></pre></div>
-<p>One node, two GPUs: your model on one, the judge on the other. Report in <code>results/judge_&lt;job id&gt;/</code>; scores also go to MLflow. Without <code>--file</code>, a bundled sample is used.</p>
+<p>One node, two GPUs: your model on one, the judge on the other. A judge too big for one GPU waits until your model has answered, then runs on all GPUs of the node; one too big for the node (a 72B model on two 80 GB GPUs) is refused at the start: use a 32B judge or a quantised copy. Report in <code>results/judge_&lt;job id&gt;/</code>; scores also go to MLflow. Without <code>--file</code>, a bundled sample is used.</p>
 <table>
 <thead>
 <tr>
@@ -3489,15 +3489,23 @@
 </tr>
 </tbody>
 </table>
-<p>A QLoRA adapter is merged into the bf16 original, so it differs slightly from training. A 72B merge took 7.5 minutes using about 2 GB of memory. Dashboard: <strong>Models › More › Save as full model</strong>, or <strong>Save as full model</strong> in a run's side panel.</p>
+<p>A QLoRA adapter is merged into the bf16 original, so it differs slightly from training. A 72B merge took 7.5 minutes using about 2 GB of memory. Dashboard: <strong>Models › More › Save as full model</strong>, or <strong>Save as full model</strong> in a run's side panel. It runs as a CPU job of at most an hour. A merge that stopped half way does not block its name: starting it again moves the unfinished folder to <code>&lt;name&gt;.unfinished-&lt;time&gt;</code>.</p>
 <h2 id="serve">Serve<a class="headerlink" href="#serve" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w">                                        </span><span class="c1"># Ray Serve</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--engine<span class="w"> </span>vllm<span class="w"> </span><span class="o">[</span>--tensor-parallel<span class="w"> </span><span class="m">2</span><span class="o">]</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--engine<span class="w"> </span>auto<span class="w"> </span>--context-len<span class="w"> </span><span class="m">32000</span><span class="w"> </span>--users<span class="w"> </span><span class="m">20</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--model<span class="w"> </span>&lt;merged<span class="w"> </span>folder&gt;<span class="w"> </span>--engine<span class="w"> </span>vllm<span class="w"> </span>--nodes<span class="w"> </span><span class="m">4</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--engine<span class="w"> </span>vllm<span class="w"> </span>--gpus<span class="w"> </span><span class="m">2</span><span class="w"> </span>--auto-restart
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--model<span class="w"> </span>&lt;merged<span class="w"> </span>folder&gt;<span class="w"> </span>--engine<span class="w"> </span>vllm<span class="w"> </span>--fp8
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>./submit.sh<span class="w"> </span>serve<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id&gt;<span class="w"> </span>--engine<span class="w"> </span>vllm<span class="w"> </span>--speculative<span class="w"> </span>ngram<span class="w">       </span><span class="c1"># or: --speculative mtp</span>
 </code></pre></div>
-<p><code>--gpus 2</code> runs a copy of the model on each of 2 GPUs. <code>--auto-restart</code> starts the server again, for the time it had left, if it crashes or its node fails.</p>
+<p><code>--gpus 2</code> runs a copy of the model on each of 2 GPUs. With vLLM on one node and no <code>--gpus</code>, a copy runs on every GPU of the node. <code>--auto-restart</code> starts the server again, for the time it had left, if it crashes or its node fails.</p>
+<p><code>--fp8</code> loads the weights in 8 bits: half the memory, so a model often needs half the GPUs, with almost no change in the
+answers. <code>--speculative ngram</code> guesses the next words from the question; it is much faster when answers repeat the
+question, as in editing, and slower for free writing with many people. <code>--speculative mtp</code> uses the draft layer some
+models are trained with, such as Qwen3.8-27B, and is offered only for them. Both need vLLM, and speculative decoding
+works for a model on one node. Under <strong>Start inference</strong> they are <strong>Quantization</strong> and <strong>Speculative decoding</strong>. The
+numbers are in <a href="../benchmarks/#options-that-change-the-speed">Benchmarks</a>.</p>
 <table>
 <thead>
 <tr>
@@ -3508,7 +3516,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>ray</code> (default)</td>
+<td><code>ray</code> (default on the command line)</td>
 <td>Few users, short chats, images/video/audio, tuned/base/compare</td>
 <td>One question per copy at a time</td>
 </tr>
@@ -3524,16 +3532,15 @@
 </tr>
 </tbody>
 </table>
+<p>Ray Serve and Transformers refuse OpenAI options they cannot carry out, such as <code>stop</code>, <code>seed</code>, <code>logprobs</code> and the penalties, and name them. vLLM supports them. vLLM 0.35 also fits the context length to the GPU memory when you do not set one.</p>
 <p><code>--engine auto</code> chooses:</p>
 <pre class="mermaid"><code>flowchart TD
     A{Reads media?} --&gt;|yes| RAY[Ray Serve]
     A --&gt;|no| B{Fits one node?}
     B --&gt;|no| V[vLLM multi-node]
-    B --&gt;|yes| C{≥ 32k context or&lt;br/&gt;≥ 8 users?}
-    C --&gt;|yes| V2[vLLM]
-    C --&gt;|no| RAY</code></pre>
+    B --&gt;|yes| V2[vLLM, one copy per GPU]</code></pre>
 <p>The dashboard shows the same choice as <strong>Suggested setup</strong> when you pick a model under <strong>Start inference</strong>, and fills it in. On the command line, <code>./submit.sh recommend &lt;model folder&gt; --serve</code> prints it.</p>
-<p>If the chosen engine is not installed or cannot run the model, the next best is used; if none fits, nothing is submitted. An adapter trained on a different base model is refused before start.</p>
+<p>A model type that Transformers does not know is served with vLLM when vLLM knows it. If the chosen engine is not installed or cannot run the model, the next best is used; if none fits, nothing is submitted. An adapter trained on a different base model is refused before start.</p>
 <p>Qwen3-14B, 2 GPUs, vLLM vs two Ray Serve copies:</p>
 <table>
 <thead>

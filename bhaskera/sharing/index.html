@@ -2045,6 +2045,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#watch-the-shared-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Watch the shared models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#use-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3332,6 +3343,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#watch-the-shared-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Watch the shared models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#use-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3494,6 +3516,8 @@ because it counts the limits in its own memory.</p>
 <code>http://localhost:8443/v1</code> with their API key. The gateway may run on any login node. <strong>Stop gateway</strong> on the page, or <code>bhaskera-gateway stop</code>, stops it from whichever one you are on.</p>
 <p>Several people can share one cluster account. They all run the same command and get the same dashboard, which stays open when the
 person who started it leaves. Give each person their own API key.</p>
+<p>People with their own cluster account run <code>bhaskera-gateway tunnel --node &lt;login node&gt; --port &lt;port&gt;</code> on the cluster, with the node
+and port shown on the API access page. It prints the ssh command for their laptop; their programs then use <code>http://localhost:8443/v1</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3519,6 +3543,10 @@ person who started it leaves. Give each person their own API key.</p>
 <h3 id="manage-people">Manage people<a class="headerlink" href="#manage-people" title="Permanent link">&para;</a></h3>
 <p>Select a person to change their limits, switch them off, or create, replace and revoke their keys. The page also shows which
 servers are answering, how much each person has used, example code for connecting, and recent changes.</p>
+<h2 id="watch-the-shared-models">Watch the shared models<a class="headerlink" href="#watch-the-shared-models" title="Permanent link">&para;</a></h2>
+<p>The <strong>Monitoring</strong> page shows, for each shared model and each person: answer speed, time to the first word, load, failures, warnings
+and the last requests. <code>bhaskera-gateway monitor</code> prints the same in a terminal; <code>--model &lt;name&gt;</code> keeps one model and <code>--requests 20</code>
+adds the last 20 requests.</p>
 <h2 id="use-it">Use it<a class="headerlink" href="#use-it" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
