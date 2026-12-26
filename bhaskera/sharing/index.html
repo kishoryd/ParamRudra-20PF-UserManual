@@ -2122,6 +2122,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#copies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3420,6 +3431,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#copies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3544,9 +3566,11 @@ and port shown on the API access page. It prints the ssh command for their lapto
 <p>Select a person to change their limits, switch them off, or create, replace and revoke their keys. The page also shows which
 servers are answering, how much each person has used, example code for connecting, and recent changes.</p>
 <h2 id="watch-the-shared-models">Watch the shared models<a class="headerlink" href="#watch-the-shared-models" title="Permanent link">&para;</a></h2>
-<p>The <strong>Monitoring</strong> page shows, for each shared model and each person: answer speed, time to the first word, load, failures, warnings
-and the last requests. <code>bhaskera-gateway monitor</code> prints the same in a terminal; <code>--model &lt;name&gt;</code> keeps one model and <code>--requests 20</code>
-adds the last 20 requests.</p>
+<p>The <strong>Monitoring</strong> page shows, for each shared model and each person: time to the first word, time per token once the answer has
+begun, time for the whole answer, how many people are asking, load, failures, warnings and the last requests. Pick
+<strong>Last 15 minutes, live</strong> to follow traffic minute by minute. Each time shows the typical value and the slowest 5%.</p>
+<p><code>bhaskera-gateway monitor</code> prints the same in a terminal. <code>--model &lt;name&gt;</code> keeps one model, <code>--requests 20</code> adds the last 20
+requests, <code>--period live</code> shows the last 15 minutes and <code>--watch 10</code> refreshes every 10 seconds.</p>
 <h2 id="use-it">Use it<a class="headerlink" href="#use-it" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
@@ -3697,6 +3721,46 @@ decides which one answers. A person can use every shared model unless you limit 
 <li>A job in its last five minutes gets no new requests while another server is running. Start the next job before the last one ends.</li>
 </ul>
 <p><code>bhaskera-gateway servers</code> lists the servers running now.</p>
+<h2 id="copies">Copies<a class="headerlink" href="#copies" title="Permanent link">&para;</a></h2>
+<p>When many people ask at once, requests wait. Another copy of the model on another node takes half the load. Copies are listed on
+the <strong>Inference</strong> and <strong>API access</strong> pages, under <strong>Copies</strong>, and with <code>bhaskera-gateway scale</code>.</p>
+<table>
+<thead>
+<tr>
+<th>To</th>
+<th>Dashboard</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a copy now</td>
+<td><strong>Add copy</strong></td>
+<td><code>bhaskera-gateway scale &lt;name&gt; --add</code></td>
+</tr>
+<tr>
+<td>Stop the newest added copy</td>
+<td><strong>Remove copy</strong></td>
+<td><code>bhaskera-gateway scale &lt;name&gt; --remove</code></td>
+</tr>
+<tr>
+<td>Let the gateway decide</td>
+<td><strong>Scaling</strong> › <strong>Scale by itself</strong></td>
+<td><code>bhaskera-gateway scale &lt;name&gt; --auto on --min 1 --max 4</code></td>
+</tr>
+</tbody>
+</table>
+<p>A copy is a new Slurm job with the same model, settings and partition as the server you started. It loads the model, which takes a
+few minutes, and then gets requests. Copies you started yourself are never stopped by the gateway, and <strong>Remove copy</strong> stops only
+copies that were added here.</p>
+<p>With <strong>Scale by itself</strong>, the gateway looks every 30 seconds:</p>
+<ul>
+<li>It adds a copy when 4 or more requests have waited for a minute, or the first word has taken more than 10 seconds for a minute.</li>
+<li>It removes an added copy after 15 minutes with nothing waiting.</li>
+<li>It waits 10 minutes after each change, keeps between the fewest and most copies you set, and does not add while a copy is still loading.</li>
+</ul>
+<p>Automatic scaling needs the gateway to be running. A copy can only start when Slurm has a free node; until then it shows as starting.
+Each shared name is scaled on its own.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

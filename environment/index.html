@@ -3720,20 +3720,20 @@ Users are advised to keep a copy of their data once their project or research wo
 <h2 id="configuring-the-winscp-session">Configuring the WinSCP Session<a class="headerlink" href="#configuring-the-winscp-session" title="Permanent link">&para;</a></h2>
 <h3 id="step-1-open-winscp-and-start-a-new-session">Step 1: Open WinSCP and start a new session<a class="headerlink" href="#step-1-open-winscp-and-start-a-new-session" title="Permanent link">&para;</a></h3>
 <p>Launch WinSCP. The Login window opens by default. Click “New Site”, and set the File protocol to SFTP.</p>
-<p><img alt="WinSCP" loading="lazy" src="../assets/img/scp1.png" /></p>
+<p><img alt="WinSCP" loading="lazy" src="assets/img/scp1.png" /></p>
 <h3 id="step-2-open-advanced-site-settings">Step 2: Open Advanced Site Settings<a class="headerlink" href="#step-2-open-advanced-site-settings" title="Permanent link">&para;</a></h3>
 <p>Click “Advanced...” in the Login window, then go to SSH → Authentication. At this point no private key file is set.</p>
-<p><img alt="WinSCP" loading="lazy" src="../assets/img/scp2.png" /></p>
+<p><img alt="WinSCP" loading="lazy" src="assets/img/scp2.png" /></p>
 <h2 id="step-3-browse-to-the-private-key-file">Step 3: Browse to the private key file<a class="headerlink" href="#step-3-browse-to-the-private-key-file" title="Permanent link">&para;</a></h2>
 <p>Under “Authentication parameters”, click the “...” button next to “Private key file” and browse to the key on the local machine, then select it (for example id_ed25519_ood-generated) and click Open.</p>
-<p><img alt="WinSCP" loading="lazy" src="../assets/img/scp3.png" /></p>
+<p><img alt="WinSCP" loading="lazy" src="assets/img/scp3.png" /></p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>WinSCP accepts OpenSSH-format keys directly. If the key is not recognized, use WinSCP's built-in PuTTYgen (Tools → Run PuTTYgen) to convert it to .ppk format first.</p>
 </div>
 <h2 id="step-4-confirm-the-key-path">Step 4: Confirm the key path<a class="headerlink" href="#step-4-confirm-the-key-path" title="Permanent link">&para;</a></h2>
 <p>The selected private key path now appears in the “Private key file” field. Leave “Attempt ‘keyboard-interactive’ authentication” and “Respond with a password to the first prompt” enabled, then click OK to return to the Login window.</p>
-<p><img alt="WinSCP" loading="lazy" src="../assets/img/scp4.png" /></p>
+<p><img alt="WinSCP" loading="lazy" src="assets/img/scp4.png" /></p>
 <h2 id="step-5-enter-the-host-details">Step 5: Enter the host details<a class="headerlink" href="#step-5-enter-the-host-details" title="Permanent link">&para;</a></h2>
 <p>Back in the Login window, fill in the Session fields:</p>
 <ul>
@@ -3742,13 +3742,13 @@ Users are advised to keep a copy of their data once their project or research wo
 <li>User name: your system username (e.g. testuser01)</li>
 </ul>
 <p>Leave Password blank, since authentication happens through the private key. Optionally click “Save” to store the session for future use, then click “Login”.</p>
-<p><img alt="WinSCP" loading="lazy" src="../assets/img/scp5.png" /></p>
+<p><img alt="WinSCP" loading="lazy" src="assets/img/scp5.png" /></p>
 <h2 id="step-6-accept-the-host-key-on-first-connection">Step 6: Accept the host key on first connection<a class="headerlink" href="#step-6-accept-the-host-key-on-first-connection" title="Permanent link">&para;</a></h2>
 <p>On the first connection to a new host, WinSCP shows a warning that the server's host key is not yet cached, along with its fingerprint. Verify the fingerprint if possible, then click “Accept” to trust the host and continue connecting. This prompt will not appear on subsequent connections to the same host.</p>
-<p><img alt="WinSCP" loading="lazy" src="../assets/img/scp6.png" /></p>
+<p><img alt="WinSCP" loading="lazy" src="assets/img/scp6.png" /></p>
 <h2 id="step-7-transfer-files-between-local-and-remote">Step 7: Transfer files between local and remote<a class="headerlink" href="#step-7-transfer-files-between-local-and-remote" title="Permanent link">&para;</a></h2>
 <p>Once connected, WinSCP opens a dual-pane view: the local machine's file system on the left and the remote system's file system on the right. Navigate to the desired folder in each pane.</p>
-<p><img alt="WinSCP" loading="lazy" src="../assets/img/scp7.png" /></p>
+<p><img alt="WinSCP" loading="lazy" src="assets/img/scp7.png" /></p>
 <p>To copy a file from the local machine to the system:</p>
 <ul>
 <li>Select the file in the left (local) pane.</li>

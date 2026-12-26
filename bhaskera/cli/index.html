@@ -5596,7 +5596,12 @@
 </tr>
 </tbody>
 </table>
-<p>Environment: <code>SLURM_ACCOUNT</code> (optional; looked up when unset), <code>BHASKERA_EXCLUDE=node1,node2</code> (keep jobs off nodes), <code>DRY_RUN=1</code> (every check, no sbatch).</p>
+<p>Environment: <code>SLURM_ACCOUNT</code> (optional; looked up when unset), <code>BHASKERA_EXCLUDE=node1,node2</code> (keep jobs off nodes), <code>BHASKERA_RESERVATION=&lt;name&gt;</code> (run in a reservation), <code>DRY_RUN=1</code> (every check, no sbatch).</p>
+<p><strong>Reservation.</strong> If an administrator has reserved nodes for you, put <code>--reservation &lt;name&gt;</code> before any mode, for example
+<code>./submit.sh --reservation train-week recipes/qwen3_14b_lora.yaml 4</code>. Every job of that command goes into the reservation,
+training and inference alike. A name Slurm does not know is refused before anything is submitted; check it with
+<code>scontrol show reservation</code>. A job over the usual partition limits on nodes or hours is still submitted, since the
+reservation sets them.</p>
 <h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
 <h3 id="bhaskera-train">bhaskera-train<a class="headerlink" href="#bhaskera-train" title="Permanent link">&para;</a></h3>
 <p>Run a training job's Ray program (submit.sh and the dashboard call it inside the Slurm job).</p>
@@ -6770,6 +6775,22 @@ skipped). Training jobs run it by themselves when they fail.</p>
 <tr>
 <td><code>servers</code></td>
 <td>chat servers running now</td>
+</tr>
+<tr>
+<td><code>monitor [--period live\|hour\|day\|week\|month] [--model M] [--watch S]</code></td>
+<td>speed, load and failures of the shared models; <code>live</code> is the last 15 minutes by the minute, <code>--watch 10</code> refreshes every 10 s</td>
+</tr>
+<tr>
+<td><code>scale</code></td>
+<td>copies of each shared model, how many wait, and how each is scaled</td>
+</tr>
+<tr>
+<td><code>scale &lt;name&gt; --add</code>, <code>scale &lt;name&gt; --remove</code></td>
+<td>start one more copy on another node, or stop the newest added copy</td>
+</tr>
+<tr>
+<td><code>scale &lt;name&gt; --auto on\|off [--min N] [--max N]</code></td>
+<td>let the gateway add and remove copies by itself, between the fewest and most copies</td>
 </tr>
 <tr>
 <td><code>audit [--last N]</code></td>
