@@ -2,176 +2,258 @@
 icon: material/server-network
 ---
 
-# Set up another cluster
+# Set up ExaAI on another cluster
 
-For administrators installing one shared ExaAI for all users. About an hour, mostly downloads. Cluster-specific settings live in a **cluster profile** and a **modulefile**; no code changes.
+This page is for the person who installs ExaAI once, for everybody on a cluster. Users never do these steps: they only run
+`module load bhaskera/1.0.0`.
+
+Everything that is particular to your cluster goes into two small files, a **cluster profile** and a **modulefile**. The code
+itself is never changed.
+
+Plan for about an hour. Most of it is downloading.
 
 ```mermaid
 flowchart LR
-    A[1 Install<br/>install-bhaskera.sh] --> B[2 Cluster profile] --> C[3 Modulefile<br/>or exports] --> D[4 Shared models<br/>and data] --> E[5 GPU tuning] --> F[6 Test as a user]
+    A[1 Check the cluster] --> B[2 Install ExaAI] --> C[3 Install vLLM] --> D[4 Cluster profile] --> E[5 Modulefile] --> F[6 Shared models and data] --> G[7 Test as a user]
 ```
 
-!!! warning "Tested platforms"
-    End to end: PARAM Rudra (A100 80 GB, 2 GPUs/node, InfiniBand, Slurm, Lmod, offline compute nodes). Tests and short runs: H100. Other GPUs, non-x86 CPUs and non-12.x CUDA are untested; treat the first job anywhere else as a test.
+!!! warning "What has been tested"
+    Fully tested on PARAM Rudra: A100 80 GB, 2 GPUs per node, InfiniBand, Slurm, Lmod, compute nodes without internet.
+    Tests and short runs on H100. Anything else is untested, so treat your first jobs as tests.
 
-## Requirements
+## Step 1. Check the cluster
 
-| Need | Check |
+Run these on a login node. Every line must give the answer shown, or ExaAI will not work as described.
+
+| You need | Run | You should see |
+|---|---|---|
+| Slurm that hands out GPUs | `sinfo -o '%P %G %l'` | partitions with `gpu:N` |
+| NVIDIA GPUs with a CUDA 12 driver | `nvidia-smi` on a GPU node | CUDA Version 12.x or newer |
+| Linux on x86-64 | `uname -m` | `x86_64` |
+| One file system seen at the same path on login and compute nodes | `ls <folder>` on both | the same files |
+| A login node with internet (compute nodes need none) | `curl -sI https://pypi.org` | `HTTP/2 200` |
+| About 40 GB free where ExaAI will live | `df -h <folder>` | 40G or more free |
+
+Then write down these facts about your cluster. You need them in step 4.
+
+| Fact | How to find it |
 |---|---|
-| Slurm with `--gres=gpu:N` | `sinfo -o '%P %G %l'` |
-| NVIDIA GPUs, CUDA 12 driver | `nvidia-smi` |
-| Linux x86-64 | `uname -m` → `x86_64` |
-| Shared file system, same path on login and compute nodes | same `ls` on both |
-| Login node with internet (compute nodes need none) | `curl -sI https://pypi.org` |
-| `git`, about 15 GB free | `df -h <install folder>` |
-| Rights to `chmod a+rX` the install | — |
+| GPUs per node | `scontrol show node <gpu node> \| grep Gres` |
+| Memory of one GPU | `nvidia-smi --query-gpu=memory.total --format=csv` |
+| CPUs and memory to ask for on each node | `scontrol show node <gpu node>` (CPUTot, RealMemory) |
+| The fast network interface | `ip -4 addr` on a compute node (often `ib0`) |
+| The GPU partitions, their node limits and time limits | `sinfo -o '%P %D %l'` and `sacctmgr show qos` |
+| Which login nodes have internet | `curl -sI https://pypi.org` on each |
+| The address and port users ssh to from their laptops | your cluster's user guide |
 
-Optional: Lmod or Environment Modules, `sacctmgr` (job limits on the dashboard), a shared models/data folder. No Slurm: [Installation, Option C](installation.md#option-c-no-slurm).
+Choose the install folder now. It cannot be moved later. This page calls it `PREFIX`, for example `/apps/bhaskera/1.0.0`.
 
-| Decide | Find with |
-|---|---|
-| Install path (cannot move later) | — |
-| GPUs per node | `scontrol show node <node> \| grep Gres` |
-| GPU memory | `nvidia-smi --query-gpu=memory.total --format=csv` |
-| CPUs and memory per node to request | `scontrol show node <node>` |
-| Fast network interface | `ip -4 addr` on a compute node |
-| Partitions, smallest first, with limits | `sinfo -o '%P %D %l'` |
+## Step 2. Install ExaAI
 
-## 1. Install
+On a login node with internet, as the user who will own the install:
 
 ```bash
-git clone https://github.com/CDACIndia/ExaAI.git && cd ExaAI
-REF=main PREFIX=/apps/bhaskera/1.0.0 bash slurm/install-bhaskera.sh
+git clone https://github.com/CDACIndia/ExaAI.git
+cd ExaAI
+PREFIX=/apps/bhaskera/1.0.0 bash slurm/install-bhaskera.sh
 ```
 
-| Variable | Effect |
-|---|---|
-| `REF` | Branch, tag or commit (default `main`) |
-| `PREFIX` | Install folder |
-| `WITH_CHARTS=0` | Skip Prometheus and Grafana |
-| `WITH_EVAL=0` | Skip the benchmark package |
-| `WITH_ENGINES=1` | Also install vLLM |
-
-| Created under `PREFIX` | Contents |
-|---|---|
-| `src/` | Source at `REF` |
-| `python/`, `venv/` | Python 3.11; PyTorch 2.8 (CUDA 12.8), transformers 5.25, flash-attention 2.8.3, pinned Ray and others |
-| `observability/` | Prometheus, Grafana |
-| `share/kit/` | Job scripts, recipes, starter configs, cluster profiles |
-
-Expected last line (must show a CUDA build, not `cpu`):
+This takes 20 to 40 minutes. It builds its own Python, so nothing on the system is changed. The last line must name a CUDA
+build of PyTorch, like this:
 
 ```text
-OK  torch 2.8.0+cu128 (CUDA 12.8)  flash-attn 2.8.3  bitsandbytes 0.51.0  transformers 5.25.1  ray 2.56.1  peft 0.22.0
+OK  torch 2.8.0+cu128 (CUDA 12.8)  flash-attn 2.8.3  bitsandbytes 0.51.0  transformers 5.25.1  ...
 ```
 
-!!! note
-    Keep `slurm/requirements-paramrudra.lock`: newer Ray or grpcio break multi-node start-up. The installer needs `pypi.org`, `download.pytorch.org` and `github.com`; offline installs are untested.
+If it says `cpu` instead of a CUDA version, stop: the install cannot use the GPUs.
 
-## 2. Cluster profile
+What you now have in `PREFIX`:
+
+| Folder | What it is |
+|---|---|
+| `src/` | the ExaAI code |
+| `python/`, `venv/` | Python 3.11 with PyTorch, transformers, Ray and the rest, at tested versions |
+| `observability/` | Prometheus and Grafana, for the charts on the Ray Dashboard |
+| `share/kit/` | job scripts, recipes, starter configs and cluster profiles; every user gets a copy |
+
+Options, set in front of the command:
+
+| Option | What it does |
+|---|---|
+| `REF=<tag or branch>` | install another version (default `main`) |
+| `WITH_CHARTS=0` | leave out Prometheus and Grafana |
+| `WITH_EVAL=0` | leave out the benchmark package |
+
+!!! note
+    The installer uses `slurm/requirements-paramrudra.lock`. Keep it: newer Ray or grpcio versions break jobs on more
+    than one node. The installer needs `pypi.org`, `download.pytorch.org` and `github.com`.
+
+## Step 3. Install vLLM (for chat servers and sharing)
+
+ExaAI can chat with models without vLLM, using Ray Serve. vLLM is faster and is needed to share a model with other people
+through API keys. It lives in its own environment next to the main one:
+
+```bash
+cd $PREFIX/src
+bash slurm/install-vllm.sh $PREFIX/vllm
+```
+
+It installs vLLM with its own PyTorch, the FlashInfer kernels built in advance (compute nodes usually cannot build them),
+and the small plugins ExaAI needs. Users notice nothing: `--engine vllm` and the Start inference form find it in
+`$PREFIX/vllm`.
+
+## Step 4. Write the cluster profile
+
+The cluster profile tells ExaAI about your hardware and queues. Copy the example and fill in what you wrote down in step 1:
 
 ```bash
 cp $PREFIX/share/kit/clusters/example.yaml $PREFIX/share/kit/clusters/mycluster.yaml
 ```
 
+A filled-in profile looks like this:
+
 ```yaml
-name: My Cluster
-gpus_per_node: 8
-gpu_mem_gb: 80              # used by the memory-fit check
-cpus_per_node: 64
+name: My Cluster              # shown on the dashboard
+gpus_per_node: 4
+gpu_mem_gb: 80                # memory of one GPU
+gpu_name: H100 80GB
+peak_tflops: 989              # bf16 peak of one GPU (A100 312, H100 989)
+nvlink: true                  # false if the GPUs of a node are joined only by PCIe
+network: infiniband           # or ethernet
+cpus_per_node: 64             # what each job asks for on a node
 mem_per_node: 400G
-net_interface: ib0          # "" = not set
-docs_url: https://example.org/bhaskera
-download_hosts: [login01]   # login nodes with internet
-partitions:                 # smallest first
+net_interface: ib0            # the fast interface from step 1
+download_hosts: [login01, login02]   # login nodes with internet
+partitions:                   # smallest jobs first
   - {max_nodes: 2,  name: debug, max_hours: 1}
   - {max_nodes: 32, name: gpu,   max_hours: 48}
+docs_url: https://example.org/exaai   # where the dashboard's help links point
 ```
 
-A job goes to the first partition whose `max_nodes` fits. Check:
+What the less obvious lines do:
+
+- **partitions:** a job goes to the first partition whose `max_nodes` is large enough, and is refused before it is
+  submitted if it asks for more hours than `max_hours`. List them from the smallest to the largest.
+- **download_hosts:** when the dashboard runs on a login node without internet, its downloads from Hugging Face run on one
+  of these instead. Users then never need to care which login node they land on.
+- **net_interface:** a wrong name makes jobs on several nodes slow or hang. Leave it `""` if you are unsure; NCCL then
+  picks one itself.
+- **runs_folder** (optional): where new users get their run folder, for example `/scratch/{home_tail}/bhaskera-runs` when
+  home folders are small. The default is `~/bhaskera-runs`.
+- **gpu_types** (optional): for a cluster with more than one kind of GPU. See the commented example in `example.yaml`.
+
+Check it. This prints the partition, GPUs per node, CPUs, interface and memory that a 2-node job would get:
 
 ```bash
 BHASKERA_CLUSTER_PROFILE=$PREFIX/share/kit/clusters/mycluster.yaml \
   $PREFIX/venv/bin/python -m bhaskera.launcher.cluster_profile plan 2
-# debug 1 8 64 ib0 400G
 ```
 
-## 3. Modulefile or exports
+## Step 5. Make the module
 
-=== "Lmod"
-
-    ```bash
-    mkdir -p <MODULEPATH>/bhaskera
-    cp slurm/modulefiles/bhaskera/1.0.0.lua <MODULEPATH>/bhaskera/1.0.0.lua
-    ```
-
-    Edit `root`, `BHASKERA_CLUSTER_PROFILE`, `BHASKERA_LOGIN_HOST`, `BHASKERA_LOGIN_PORT` (used for the laptop tunnel command) and the `help` link.
-
-=== "No modules"
-
-    ```bash
-    export BHASKERA_DIR=$PREFIX/src
-    export BHASKERA_KIT=$PREFIX/share/kit
-    export BHASKERA_CLUSTER_PROFILE=$PREFIX/share/kit/clusters/mycluster.yaml
-    export MLFLOW_ALLOW_FILE_STORE=true
-    export PATH=$PREFIX/venv/bin:$PATH
-    ```
-
-`$PREFIX/src/bhaskera-activate.sh` loads `cuda/12.8` if present. Rename it if your module differs; a failed load is silent.
-
-## 4. Shared models and data (optional)
+The module is how users switch ExaAI on. Copy the modulefile into a folder on your `MODULEPATH`:
 
 ```bash
-mkdir -p $(dirname $PREFIX)/models $(dirname $PREFIX)/data
+mkdir -p <MODULEPATH folder>/bhaskera
+cp $PREFIX/src/slurm/modulefiles/bhaskera/1.0.0.lua <MODULEPATH folder>/bhaskera/1.0.0.lua
+```
+
+Open the copy and change these lines to your cluster:
+
+| Line | Set it to |
+|---|---|
+| `local root = ...` | your `PREFIX` |
+| `BHASKERA_CLUSTER_PROFILE` | the profile from step 4 |
+| `BHASKERA_LOGIN_HOST`, `BHASKERA_LOGIN_PORT` | the address and port users ssh to from their laptops. The dashboard builds its laptop command from these |
+| the `help` text and its link | your cluster's name and user guide |
+
+The jobs load `cuda/12.8` if that module exists. If your CUDA module has another name, change it in
+`$PREFIX/src/bhaskera-activate.sh`. A load that fails is silent.
+
+Without Lmod or Environment Modules, users put these lines in their `~/.bashrc` instead:
+
+```bash
+export BHASKERA_HOME=$PREFIX BHASKERA_DIR=$PREFIX/src BHASKERA_KIT=$PREFIX/share/kit
+export BHASKERA_CLUSTER_PROFILE=$PREFIX/share/kit/clusters/mycluster.yaml
+export BHASKERA_LOGIN_HOST=<address> BHASKERA_LOGIN_PORT=<port>
+export MLFLOW_ALLOW_FILE_STORE=true PATH=$PREFIX/venv/bin:$PATH
+```
+
+Finally let everybody read the install:
+
+```bash
+chmod -R a+rX $PREFIX
+```
+
+## Step 6. Shared models and data (optional)
+
+Models and data that everybody may use go into two folders next to the install. The dashboard lists them under
+*Shared on this cluster*:
+
+```bash
+mkdir -p $(dirname $PREFIX)/models/text $(dirname $PREFIX)/models/multimodal $(dirname $PREFIX)/data
 chmod -R a+rX $(dirname $PREFIX)/models $(dirname $PREFIX)/data
 ```
 
-The dashboard lists them under *Shared on this cluster* (or folders in `BHASKERA_MODELS`, `BHASKERA_DATA`). Name tokenised folders `<dataset>_<model>_seq<length>_train` / `_val`.
+Put each model in its own folder, as downloaded from Hugging Face. To keep them somewhere else, set `BHASKERA_MODELS` and
+`BHASKERA_DATA` in the modulefile. Tokenised data that should appear as ready to use is named
+`<dataset>_<model>_seq<length>_train` and `..._val`.
 
-## 5. GPU tuning
+## Step 7. Test as an ordinary user
 
-| Setting | Where | Default |
+Log in as a normal user, not as the install owner, and check each line before telling people about it.
+
+1. **The module loads and sees the GPUs' software:**
+   ```bash
+   module load bhaskera/1.0.0
+   python -c "import torch, flash_attn, bhaskera; print('OK', torch.__version__, torch.version.cuda)"
+   ```
+2. **The dashboard starts.** Run `bhaskera-dashboard ray`. It prints a command for the laptop. Run that on a laptop and open
+   `http://localhost:8265`. The page should show your cluster's name and partitions.
+3. **A job would be accepted:**
+   ```bash
+   cd ~/bhaskera-runs
+   DRY_RUN=1 ./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 1 1
+   ```
+   It ends with every check passed and nothing submitted.
+4. **Training runs.** Train a small model for 10 steps on 1 node, from the dashboard or with `./submit.sh`. The job log
+   ends with `training exit code: 0`, and the run appears in MLflow with a loss curve.
+5. **Training runs on 2 nodes.** Repeat on 2 nodes. Network problems only show up here.
+6. **A chat server starts.** Start inference for a small model. The chat window answers.
+
+Users set nothing themselves. Their Slurm account is looked up, and their run folder is made on first start.
+
+## When something goes wrong
+
+| What you see | Why | What to do |
 |---|---|---|
-| `gpu_mem_gb` | profile | 80 |
-| `peak_tflops_per_gpu` | recipe `monitoring.metrics` | 312 (A100 bf16); set your GPU's for correct MFU |
-| `net_interface` | profile | — (wrong value makes NCCL slow or hang) |
+| Jobs find no CUDA toolkit | the CUDA module has another name | change it in `bhaskera-activate.sh` |
+| Jobs on several nodes hang or are slow | wrong `net_interface`, or a firewall between nodes | check `ip -4 addr`; run once with `NCCL_DEBUG=INFO` |
+| `InvalidAuthToken` when a job starts | Ray or grpcio too new | reinstall; keep the lock file |
+| "invalid account" | no Slurm account found for the user | the user sets `export SLURM_ACCOUNT=<account>` |
+| Jobs refused for memory | `mem_per_node` larger than the nodes allow | lower `mem_per_node` |
+| `--exclusive` not allowed | site policy | remove that line from `share/kit/train.sbatch` |
+| The "will it fit" check is wrong | GPUs are not 80 GB | set `gpu_mem_gb` |
+| Downloads fail on the dashboard | no `download_hosts`, or none of them can be reached | list login nodes with internet in the profile |
+| The laptop command points at the wrong address | `BHASKERA_LOGIN_HOST` or `_PORT` not set | set both in the modulefile |
+| Job limits are not shown on the page | `sacctmgr` is not available | nothing to do; the checks are skipped |
 
-## 6. Test as an ordinary user
+## Updating later
+
+As the install owner, on a login node with internet:
 
 ```bash
-module load bhaskera/1.0.0
-python -c "import torch, flash_attn, bitsandbytes, bhaskera; print('OK', torch.__version__, torch.version.cuda)"
-mkdir -p ~/bhaskera-runs && cp -r $BHASKERA_KIT/. ~/bhaskera-runs/ && cd ~/bhaskera-runs
-DRY_RUN=1 ./submit.sh recipes/qwen3-14b-qlora-ddp.yaml 1 1     # RESULT: OK, or only placeholder failures
+export MODULES=<MODULEPATH folder>/bhaskera      # where you put 1.0.0.lua in step 5
+bash $PREFIX/src/scripts/update_central.sh          # the newest release
+bash $PREFIX/src/scripts/update_central.sh main     # or main
 ```
 
-- [ ] Tokenise a few hundred examples for a small model
-- [ ] Train 10 steps on 1 node; log ends with `training exit code: 0`
-- [ ] Dashboard shows the run, loss curve and GPU energy
-- [ ] Repeat on 2 nodes (network problems only show here)
+The script finds the install through the modulefile's `root` line, so `MODULES` must point at the folder that holds it.
 
-Users set nothing: the Slurm account is looked up and `~/bhaskera-runs` is created on first start. Jobs are refused below 1 GB free; the page warns below 20 GB in home. Per-user quotas are not visible, so advise run folders on the large file system.
+It installs only versions that passed every check on GitHub, keeps a dated backup and tells you how to go back, updates the
+code, job scripts, recipes and modulefile, and checks that the module still loads. It refuses while ExaAI jobs are running.
+If the new version needs different packages, it says so; then install that version with `install-bhaskera.sh` into a new
+folder and point the modulefile's `root` at it.
 
-## Troubleshooting
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| No CUDA toolkit in jobs | CUDA module name differs | Edit `bhaskera-activate.sh` |
-| Multi-node hangs or is slow | Wrong `net_interface` or firewall | Check `ip -4 addr`; `NCCL_DEBUG=INFO` |
-| `InvalidAuthToken` | Ray/grpcio too new | Reinstall with the lock file |
-| "invalid account" | No Slurm account found | `export SLURM_ACCOUNT=<account>` |
-| Rejected for memory | Small default memory | Set `mem_per_node` |
-| `--exclusive` not allowed | Site policy | Remove the line from `share/kit/train.sbatch` |
-| No job slots shown | No `sacctmgr` | Limit checks are skipped |
-| Fit check wrong | GPUs not 80 GB | Set `gpu_mem_gb` |
-| Node skipped for days | Node check found a hardware fault | Report to the hardware team |
-
-## Updating
-
-```bash
-bash scripts/update_central.sh          # as the install owner
-```
-
-Fetches the new code, checks that dependencies are unchanged, keeps a dated backup, updates source, job scripts, recipes and modulefile, and verifies the module loads. Refuses while ExaAI jobs run. If dependencies changed, rebuild with `install-bhaskera.sh` into a new folder and repoint the modulefile's `root`.
-
-Manual update: `git -C $PREFIX/src checkout <ref>`, copy `$PREFIX/src/slurm/` into `$PREFIX/share/kit/`, then `chmod -R a+rX $PREFIX`. Users' run folders pick up the new scripts automatically. Restart dashboards to load new code.
+Dashboards, gateways and chat servers that are already running keep the old code until they are started again. Users' run
+folders pick up the new job scripts by themselves.
