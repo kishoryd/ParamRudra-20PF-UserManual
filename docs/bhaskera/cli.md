@@ -48,7 +48,13 @@ Every command and flag (from each command's `--help`), every `submit.sh` mode, e
 | tool | `./submit.sh tool export merge ...`, `./submit.sh tool data_tools clean ...` | CPU jobs: export, data cleaning |
 | recommend | `./submit.sh recommend <model> [--tokens N --hours H] [--full]` | advice only; submits nothing |
 
-Environment: `SLURM_ACCOUNT` (optional; looked up when unset), `BHASKERA_EXCLUDE=node1,node2` (keep jobs off nodes), `DRY_RUN=1` (every check, no sbatch).
+Environment: `SLURM_ACCOUNT` (optional; looked up when unset), `BHASKERA_EXCLUDE=node1,node2` (keep jobs off nodes), `BHASKERA_RESERVATION=<name>` (run in a reservation), `DRY_RUN=1` (every check, no sbatch).
+
+**Reservation.** If an administrator has reserved nodes for you, put `--reservation <name>` before any mode, for example
+`./submit.sh --reservation train-week recipes/qwen3_14b_lora.yaml 4`. Every job of that command goes into the reservation,
+training and inference alike. A name Slurm does not know is refused before anything is submitted; check it with
+`scontrol show reservation`. A job over the usual partition limits on nodes or hours is still submitted, since the
+reservation sets them.
 
 ## Commands
 
@@ -603,6 +609,10 @@ Share served models with other people: API keys, limits and load balancing. See 
 | `keys create <name>`, `keys rotate\|revoke <key id>`, `keys list` | API keys |
 | `usage [--days N]` | requests and tokens per person |
 | `servers` | chat servers running now |
+| `monitor [--period live\|hour\|day\|week\|month] [--model M] [--watch S]` | speed, load and failures of the shared models; `live` is the last 15 minutes by the minute, `--watch 10` refreshes every 10 s |
+| `scale` | copies of each shared model, how many wait, and how each is scaled |
+| `scale <name> --add`, `scale <name> --remove` | start one more copy on another node, or stop the newest added copy |
+| `scale <name> --auto on\|off [--min N] [--max N]` | let the gateway add and remove copies by itself, between the fewest and most copies |
 | `audit [--last N]` | changes to people and keys |
 
 ### python -m bhaskera.launcher.register

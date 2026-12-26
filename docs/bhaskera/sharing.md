@@ -78,9 +78,12 @@ servers are answering, how much each person has used, example code for connectin
 
 ## Watch the shared models
 
-The **Monitoring** page shows, for each shared model and each person: answer speed, time to the first word, load, failures, warnings
-and the last requests. `bhaskera-gateway monitor` prints the same in a terminal; `--model <name>` keeps one model and `--requests 20`
-adds the last 20 requests.
+The **Monitoring** page shows, for each shared model and each person: time to the first word, time per token once the answer has
+begun, time for the whole answer, how many people are asking, load, failures, warnings and the last requests. Pick
+**Last 15 minutes, live** to follow traffic minute by minute. Each time shows the typical value and the slowest 5%.
+
+`bhaskera-gateway monitor` prints the same in a terminal. `--model <name>` keeps one model, `--requests 20` adds the last 20
+requests, `--period live` shows the last 15 minutes and `--watch 10` refreshes every 10 seconds.
 
 ## Use it
 
@@ -177,6 +180,30 @@ A server you stop, or whose time is up, is not started again.
 - A job in its last five minutes gets no new requests while another server is running. Start the next job before the last one ends.
 
 `bhaskera-gateway servers` lists the servers running now.
+
+## Copies
+
+When many people ask at once, requests wait. Another copy of the model on another node takes half the load. Copies are listed on
+the **Inference** and **API access** pages, under **Copies**, and with `bhaskera-gateway scale`.
+
+| To | Dashboard | Command |
+|---|---|---|
+| Add a copy now | **Add copy** | `bhaskera-gateway scale <name> --add` |
+| Stop the newest added copy | **Remove copy** | `bhaskera-gateway scale <name> --remove` |
+| Let the gateway decide | **Scaling** › **Scale by itself** | `bhaskera-gateway scale <name> --auto on --min 1 --max 4` |
+
+A copy is a new Slurm job with the same model, settings and partition as the server you started. It loads the model, which takes a
+few minutes, and then gets requests. Copies you started yourself are never stopped by the gateway, and **Remove copy** stops only
+copies that were added here.
+
+With **Scale by itself**, the gateway looks every 30 seconds:
+
+- It adds a copy when 4 or more requests have waited for a minute, or the first word has taken more than 10 seconds for a minute.
+- It removes an added copy after 15 minutes with nothing waiting.
+- It waits 10 minutes after each change, keeps between the fewest and most copies you set, and does not add while a copy is still loading.
+
+Automatic scaling needs the gateway to be running. A copy can only start when Slurm has a free node; until then it shows as starting.
+Each shared name is scaled on its own.
 
 ## Errors
 

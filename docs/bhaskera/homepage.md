@@ -87,6 +87,8 @@ The menu is on the left. Click a row in any table to open its details and action
 | Suggest a setup | Create recipe › Suggest a setup for this model | `./submit.sh recommend <model>` |
 | Cancel a job | **Cancel job** in the job's panel | `scancel <id>` |
 
+If an administrator has reserved nodes for you, type the reservation name in **Reservation** on the Start form. It applies to training, evaluation and chat servers, and the page remembers it for next time.
+
 Every dialog runs the same `submit.sh`, so all checks apply. **Start** closes the dialog and reports the job id when Slurm accepts it. Each started job keeps its exact command under **Details › Command**.
 
 ## Jobs and runs
@@ -197,6 +199,7 @@ Let other people use a model you are serving, each with their own key. The full 
 | Shared models | See which servers are answering and when their jobs end |
 | Use | Tokens per day over the last 30 days |
 | Connect | Copy an example for any app, Python or curl |
+| Copies | Add or remove a copy of a shared model on another node, or let it scale by itself. The same table is on the Inference page |
 
 A key is shown once, when it is created.
 
