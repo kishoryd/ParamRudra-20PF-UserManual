@@ -3611,6 +3611,11 @@
 <td>Wait; restart the page if it persists</td>
 </tr>
 <tr>
+<td>The page feels slow or stops updating for a while</td>
+<td>Something it asks the cluster takes long</td>
+<td>In the browser's developer tools, open Network, click <code>api/state</code> and look at Timing: each part (<code>squeue</code>, <code>runs</code>, <code>partitions</code> …) and <code>app</code> is in milliseconds. For a record over time, start the page with <code>BHASKERA_TIMING_LOG=~/dash-timing.log bhaskera-dashboard ray --here</code>; each line is one request or one start-up step</td>
+</tr>
+<tr>
 <td>Tunnel command shows a node name in screen/tmux</td>
 <td>Module not loaded in that shell</td>
 <td><code>module load bhaskera</code>, or <code>bhaskera-dashboard --login-node paramrudra.cdacb.in --login-port 4422</code> once</td>
