@@ -65,7 +65,7 @@ Everything is available from the command line ([Command reference](cli.md)) and 
 
 | | |
 |---|---|
-| Version | 1.0.0 — Python 3.11, PyTorch 2.8 (CUDA 12.8), transformers 5.25 |
+| Version | 1.0.0, released 27 December 2026 — Python 3.11, PyTorch 2.8 (CUDA 12.8), transformers 5.25 |
 | Module | `bhaskera/1.0.0` |
 | Tested text models | Qwen3-14B, Llama-3.3-70B, Mistral-Large-123B, Qwen3-30B-A3B, Qwen3-235B-A22B, BharatGen Param, Sarvam (2B–105B) |
 | Tested multimodal models | Qwen3-VL 2B, 8B, 32B, 30B-A3B; Qwen2.5-Omni 3B, 7B |

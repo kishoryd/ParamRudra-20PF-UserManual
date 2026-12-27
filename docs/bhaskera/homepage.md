@@ -137,7 +137,7 @@ flowchart LR
 | What to train | LoRA adapter (default) or whole model (lr 1e-5; no QLoRA or Pipeline) |
 | Suggest a setup | Fills method and settings measured for the model and GPU |
 | Data | Prepared data for the model's family first; data from another tokenizer is refused. **Add another dataset** trains on several, each with its share |
-| Parallelism extras | Expert and context parallelism (DDP only) |
+| Parallelism extras | Expert parallelism (DDP) and context parallelism (every method but Pipeline) |
 | Checkpoints | On/off, every N steps, keep N, folder; space is checked |
 | All settings | About 160 options, searchable; overrides the form |
 

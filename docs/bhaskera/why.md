@@ -57,7 +57,7 @@ Effect on one epoch (1.24 B tokens):
 | Job scripts | `submit.sh` checks the recipe and picks the partition; `train.sbatch` starts one Ray cluster over InfiniBand |
 | Data | Tokenised once into a Parquet cache; each GPU reads its share; packing on the fly |
 | Model | Any Hugging Face causal LM, image-text model or image classifier; layers, experts and LoRA targets found automatically |
-| Parallelism | QLoRA + DDP, DDP, Pipeline, FSDP2, HSDP; expert and context parallelism on DDP |
+| Parallelism | QLoRA + DDP, DDP, Pipeline, FSDP2, HSDP; expert parallelism on DDP; context parallelism with every method but Pipeline |
 | Training loop | LoRA or full fine-tuning, evaluation, MoE balance loss, checkpoints, one metrics line per step |
 | After training | Ray Serve, vLLM, lm-evaluation-harness, judge, registry, export |
 | Tracking | Private dashboard, MLflow, Ray Dashboard, GPU charts |

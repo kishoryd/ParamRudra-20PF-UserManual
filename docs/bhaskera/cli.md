@@ -1225,8 +1225,8 @@ The same keys are under **All settings** in the dashboard's Create recipe dialog
 | Key | Type | Default | What it does |
 |---|---|---|---|
 | `strategy` | str | `fsdp` | how the GPUs share the work: ddp, fsdp (FSDP2; HSDP with fsdp.sharding_strategy: HYBRID_SHARD) or pipeline |
-| `expert_parallel` | int | `1` | Expert parallelism (DDP, MoE, LoRA): experts shared over groups of this many GPUs. 1 = off. |
-| `context_parallel` | int | `1` | Context parallelism (DDP): each sequence split over this many GPUs. 1 = off. |
+| `expert_parallel` | int | `1` | Expert parallelism (DDP, MoE text and multimodal models, LoRA): experts shared over groups of this many GPUs. 1 = off. |
+| `context_parallel` | int | `1` | Context parallelism (ddp or fsdp, not pipeline; text models, dense or MoE; needs `BHASKERA_EXPERIMENTAL=1`): each sequence split over this many GPUs. 1 = off. |
 
 ### training.distributed.fsdp
 

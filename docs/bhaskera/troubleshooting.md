@@ -58,6 +58,7 @@ export BHASKERA_EXCLUDE=cbgpuXXXX           # comma-separated
 | vLLM: `limit_mm_per_prompt` or unknown `Qwen3VL…` | vLLM older than 0.11 | Use the shared vLLM or `install-vllm.sh` |
 | Qwen2.5-Omni on vLLM gives empty answers | vLLM without audio extras | Reinstall with `install-vllm.sh` |
 | vLLM refuses the GPU count | Attention heads must divide the GPU count | Choose a GPU count that fits |
+| vLLM on 2 GPUs stops while starting: `custom_all_reduce.cuh ... invalid argument` | Direct GPU-to-GPU copies fail on that node | Start it again on another node, or set `BHASKERA_VLLM_ARGS=--disable-custom-all-reduce` |
 
 ## Dashboard and tunnel
 

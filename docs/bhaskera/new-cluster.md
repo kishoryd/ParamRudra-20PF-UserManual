@@ -80,7 +80,7 @@ Options, set in front of the command:
 
 | Option | What it does |
 |---|---|
-| `REF=<tag or branch>` | install another version (default `main`) |
+| `REF=<tag or branch>` | install another version, for example `REF=v1.0.0` for the release (default `main`) |
 | `WITH_CHARTS=0` | leave out Prometheus and Grafana |
 | `WITH_EVAL=0` | leave out the benchmark package |
 
@@ -244,7 +244,7 @@ As the install owner, on a login node with internet:
 
 ```bash
 export MODULES=<MODULEPATH folder>/bhaskera      # where you put 1.0.0.lua in step 5
-bash $PREFIX/src/scripts/update_central.sh          # the newest release
+bash $PREFIX/src/scripts/update_central.sh          # the release (v1.0.0)
 bash $PREFIX/src/scripts/update_central.sh main     # or main
 ```
 

@@ -85,7 +85,7 @@ flowchart TD
 
 ## Expert parallelism
 
-For mixture-of-experts models on DDP. Each GPU in a group holds `1/N` of every layer's experts; tokens move to the GPU holding their expert.
+For mixture-of-experts models on DDP, text and multimodal (Qwen3-30B-A3B, Qwen3-235B-A22B, Mixtral, Qwen3-VL-30B-A3B). Each GPU in a group holds `1/N` of every layer's experts; tokens move to the GPU holding their expert.
 
 ```yaml
 training:
@@ -108,6 +108,17 @@ Qwen3-30B-A3B, LoRA, sequence 1,024, 2 × A100, 20 steps:
 
 Checkpoints, evaluation and resume work with it.
 
+Qwen3-30B-A3B, LoRA, 8 nodes (16 × A100):
+
+| | Tokens per second | Memory per GPU | Final eval loss |
+|---|---|---|---|
+| `expert_parallel: 2` | 12,352 | 42.5 GB | 0.783 |
+| `expert_parallel: 4` | 10,067 | 29.0 GB | 0.783 |
+| `expert_parallel: 8` | 6,957 | 22.2 GB | 0.784 |
+
+!!! tip
+    Use the smallest `expert_parallel` that fits. A larger group saves memory but sends more tokens between GPUs, and across nodes that costs speed.
+
 ## Context parallelism (experimental)
 
 Splits one long sequence over N GPUs with ring attention, so a sequence N times longer fits.
@@ -123,8 +134,9 @@ training:
 
 | Requirement | |
 |---|---|
-| Flag | `BHASKERA_EXPERIMENTAL=1` in the job |
-| Models | Dense text models |
+| Flag | `BHASKERA_EXPERIMENTAL=1` in the job (the dashboard sets it, with `sdpa` and no packing) |
+| Methods | DDP, QLoRA + DDP, FSDP2, HSDP, and DDP with expert parallelism; not Pipeline |
+| Models | Text models, dense and mixture-of-experts |
 | Data | `seq_len` divisible by N; no `runtime_packing` |
 | Evaluation | Loss only, no accuracy |
 | Attention path | `BHASKERA_CP_IMPL=ring` (default for pieces ≥ 32 tokens) or `allgather` |
@@ -137,6 +149,17 @@ Qwen3-14B LoRA, 8,192 tokens, 2 × A100, 12 steps:
 | `context_parallel: 2` | 40.9 GB | 12.3 s | 6.25 |
 
 Longer sequences (Qwen3-14B LoRA, 5 nodes, `context_parallel: 2`, short memory tests): 32,768 tokens at 42.7 GB per GPU; 65,536 tokens at 56.7 GB.
+
+Every method with `context_parallel: 2`, short runs on 1 or 2 nodes, final eval loss:
+
+| Method | Qwen3-14B | Qwen3-30B-A3B |
+|---|---|---|
+| DDP | trained, no eval | 0.698 |
+| QLoRA + DDP | 0.742 | 0.704 |
+| FSDP2 | 0.724 | trained, no eval |
+| HSDP | 0.725 | 0.686 |
+| DDP + `expert_parallel: 2` | | 0.698 |
+| DDP + `expert_parallel: 2`, `context_parallel: 4` (2 nodes) | | 0.688 |
 
 !!! tip
     Use context parallelism only when the sequence does not fit otherwise; plain DDP is faster per token.

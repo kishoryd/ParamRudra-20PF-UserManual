@@ -68,6 +68,8 @@ Use `{"type": "video", "video": path}` or `{"type": "audio", "audio": path}` the
 - In `llava`, a `<image>`, `<video>` or `<audio>` marker places the file; otherwise files come first.
 - `data.format_options` renames columns (`image_field`, `question_field`, `caption_field`, …) and sets `prompt` and `system`.
 - Any file type works (JSONL, JSON, CSV, TSV, Parquet, Arrow). Base64 `data:` URLs are not supported.
+- A moved or copied data folder still works: a path that is gone is looked for again in `data.media_root` and next to the data, also one folder deeper (`images/vqav2/0001.jpg`).
+- Rows in another layout without `data.format` are refused with the format they look like, for example `set data.format: llava`.
 
 ## Evaluate
 
