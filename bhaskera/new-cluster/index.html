@@ -3539,7 +3539,7 @@ build of PyTorch, like this:</p>
 <tbody>
 <tr>
 <td><code>REF=&lt;tag or branch&gt;</code></td>
-<td>install another version (default <code>main</code>)</td>
+<td>install another version, for example <code>REF=v1.0.0</code> for the release (default <code>main</code>)</td>
 </tr>
 <tr>
 <td><code>WITH_CHARTS=0</code></td>
@@ -3739,7 +3739,7 @@ and the small plugins ExaAI needs. Users notice nothing: <code>--engine vllm</co
 <h2 id="updating-later">Updating later<a class="headerlink" href="#updating-later" title="Permanent link">&para;</a></h2>
 <p>As the install owner, on a login node with internet:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">MODULES</span><span class="o">=</span>&lt;MODULEPATH<span class="w"> </span>folder&gt;/bhaskera<span class="w">      </span><span class="c1"># where you put 1.0.0.lua in step 5</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>bash<span class="w"> </span><span class="nv">$PREFIX</span>/src/scripts/update_central.sh<span class="w">          </span><span class="c1"># the newest release</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>bash<span class="w"> </span><span class="nv">$PREFIX</span>/src/scripts/update_central.sh<span class="w">          </span><span class="c1"># the release (v1.0.0)</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>bash<span class="w"> </span><span class="nv">$PREFIX</span>/src/scripts/update_central.sh<span class="w"> </span>main<span class="w">     </span><span class="c1"># or main</span>
 </code></pre></div>
 <p>The script finds the install through the modulefile's <code>root</code> line, so <code>MODULES</code> must point at the folder that holds it.</p>

@@ -3390,7 +3390,7 @@
 </div>
 </div>
 <h2 id="expert-parallelism">Expert parallelism<a class="headerlink" href="#expert-parallelism" title="Permanent link">&para;</a></h2>
-<p>For mixture-of-experts models on DDP. Each GPU in a group holds <code>1/N</code> of every layer's experts; tokens move to the GPU holding their expert.</p>
+<p>For mixture-of-experts models on DDP, text and multimodal (Qwen3-30B-A3B, Qwen3-235B-A22B, Mixtral, Qwen3-VL-30B-A3B). Each GPU in a group holds <code>1/N</code> of every layer's experts; tokens move to the GPU holding their expert.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">training</span><span class="p">:</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">distributed</span><span class="p">:</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ddp</span>
@@ -3440,6 +3440,41 @@
 </tbody>
 </table>
 <p>Checkpoints, evaluation and resume work with it.</p>
+<p>Qwen3-30B-A3B, LoRA, 8 nodes (16 × A100):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Tokens per second</th>
+<th>Memory per GPU</th>
+<th>Final eval loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expert_parallel: 2</code></td>
+<td>12,352</td>
+<td>42.5 GB</td>
+<td>0.783</td>
+</tr>
+<tr>
+<td><code>expert_parallel: 4</code></td>
+<td>10,067</td>
+<td>29.0 GB</td>
+<td>0.783</td>
+</tr>
+<tr>
+<td><code>expert_parallel: 8</code></td>
+<td>6,957</td>
+<td>22.2 GB</td>
+<td>0.784</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Use the smallest <code>expert_parallel</code> that fits. A larger group saves memory but sends more tokens between GPUs, and across nodes that costs speed.</p>
+</div>
 <h2 id="context-parallelism-experimental">Context parallelism (experimental)<a class="headerlink" href="#context-parallelism-experimental" title="Permanent link">&para;</a></h2>
 <p>Splits one long sequence over N GPUs with ring attention, so a sequence N times longer fits.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">model</span><span class="p">:</span>
@@ -3459,11 +3494,15 @@
 <tbody>
 <tr>
 <td>Flag</td>
-<td><code>BHASKERA_EXPERIMENTAL=1</code> in the job</td>
+<td><code>BHASKERA_EXPERIMENTAL=1</code> in the job (the dashboard sets it, with <code>sdpa</code> and no packing)</td>
+</tr>
+<tr>
+<td>Methods</td>
+<td>DDP, QLoRA + DDP, FSDP2, HSDP, and DDP with expert parallelism; not Pipeline</td>
 </tr>
 <tr>
 <td>Models</td>
-<td>Dense text models</td>
+<td>Text models, dense and mixture-of-experts</td>
 </tr>
 <tr>
 <td>Data</td>
@@ -3505,6 +3544,48 @@
 </tbody>
 </table>
 <p>Longer sequences (Qwen3-14B LoRA, 5 nodes, <code>context_parallel: 2</code>, short memory tests): 32,768 tokens at 42.7 GB per GPU; 65,536 tokens at 56.7 GB.</p>
+<p>Every method with <code>context_parallel: 2</code>, short runs on 1 or 2 nodes, final eval loss:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Qwen3-14B</th>
+<th>Qwen3-30B-A3B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DDP</td>
+<td>trained, no eval</td>
+<td>0.698</td>
+</tr>
+<tr>
+<td>QLoRA + DDP</td>
+<td>0.742</td>
+<td>0.704</td>
+</tr>
+<tr>
+<td>FSDP2</td>
+<td>0.724</td>
+<td>trained, no eval</td>
+</tr>
+<tr>
+<td>HSDP</td>
+<td>0.725</td>
+<td>0.686</td>
+</tr>
+<tr>
+<td>DDP + <code>expert_parallel: 2</code></td>
+<td></td>
+<td>0.698</td>
+</tr>
+<tr>
+<td>DDP + <code>expert_parallel: 2</code>, <code>context_parallel: 4</code> (2 nodes)</td>
+<td></td>
+<td>0.688</td>
+</tr>
+</tbody>
+</table>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>Use context parallelism only when the sequence does not fit otherwise; plain DDP is faster per token.</p>

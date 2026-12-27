@@ -3563,6 +3563,11 @@
 <td>Attention heads must divide the GPU count</td>
 <td>Choose a GPU count that fits</td>
 </tr>
+<tr>
+<td>vLLM on 2 GPUs stops while starting: <code>custom_all_reduce.cuh ... invalid argument</code></td>
+<td>Direct GPU-to-GPU copies fail on that node</td>
+<td>Start it again on another node, or set <code>BHASKERA_VLLM_ARGS=--disable-custom-all-reduce</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="dashboard-and-tunnel">Dashboard and tunnel<a class="headerlink" href="#dashboard-and-tunnel" title="Permanent link">&para;</a></h2>

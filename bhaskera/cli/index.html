@@ -8316,13 +8316,13 @@ it writes that model as it is. <code>adapter</code> also reads the checkpoints o
 <td><code>expert_parallel</code></td>
 <td>int</td>
 <td><code>1</code></td>
-<td>Expert parallelism (DDP, MoE, LoRA): experts shared over groups of this many GPUs. 1 = off.</td>
+<td>Expert parallelism (DDP, MoE text and multimodal models, LoRA): experts shared over groups of this many GPUs. 1 = off.</td>
 </tr>
 <tr>
 <td><code>context_parallel</code></td>
 <td>int</td>
 <td><code>1</code></td>
-<td>Context parallelism (DDP): each sequence split over this many GPUs. 1 = off.</td>
+<td>Context parallelism (ddp or fsdp, not pipeline; text models, dense or MoE; needs <code>BHASKERA_EXPERIMENTAL=1</code>): each sequence split over this many GPUs. 1 = off.</td>
 </tr>
 </tbody>
 </table>

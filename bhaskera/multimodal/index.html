@@ -3436,6 +3436,8 @@
 <li>In <code>llava</code>, a <code>&lt;image&gt;</code>, <code>&lt;video&gt;</code> or <code>&lt;audio&gt;</code> marker places the file; otherwise files come first.</li>
 <li><code>data.format_options</code> renames columns (<code>image_field</code>, <code>question_field</code>, <code>caption_field</code>, …) and sets <code>prompt</code> and <code>system</code>.</li>
 <li>Any file type works (JSONL, JSON, CSV, TSV, Parquet, Arrow). Base64 <code>data:</code> URLs are not supported.</li>
+<li>A moved or copied data folder still works: a path that is gone is looked for again in <code>data.media_root</code> and next to the data, also one folder deeper (<code>images/vqav2/0001.jpg</code>).</li>
+<li>Rows in another layout without <code>data.format</code> are refused with the format they look like, for example <code>set data.format: llava</code>.</li>
 </ul>
 <h2 id="evaluate">Evaluate<a class="headerlink" href="#evaluate" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>-m<span class="w"> </span>bhaskera.launcher.evaluate<span class="w"> </span>media<span class="w"> </span>--run<span class="w"> </span>&lt;run<span class="w"> </span>id<span class="w"> </span>or<span class="w"> </span>name&gt;<span class="w"> </span>--data<span class="w"> </span>val.jsonl<span class="w"> </span><span class="o">[</span>--format<span class="w"> </span>vqa<span class="o">]</span><span class="w"> </span><span class="o">[</span>--limit<span class="w"> </span><span class="m">200</span><span class="o">]</span>
