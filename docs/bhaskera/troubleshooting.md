@@ -70,6 +70,7 @@ export BHASKERA_EXCLUDE=cbgpuXXXX           # comma-separated
 | `timed out during banner exchange` | Too many SSH connections at once | Wait a minute |
 | `mlflow.localhost` refused | Browser uses IPv6 `::1` | Add `-L [::1]:8265:localhost:<port>`, or use Chrome/Firefox |
 | MLflow entries greyed out | MLflow still starting | Wait; restart the page if it persists |
+| The page feels slow or stops updating for a while | Something it asks the cluster takes long | In the browser's developer tools, open Network, click `api/state` and look at Timing: each part (`squeue`, `runs`, `partitions` …) and `app` is in milliseconds. For a record over time, start the page with `BHASKERA_TIMING_LOG=~/dash-timing.log bhaskera-dashboard ray --here`; each line is one request or one start-up step |
 | Tunnel command shows a node name in screen/tmux | Module not loaded in that shell | `module load bhaskera`, or `bhaskera-dashboard --login-node paramrudra.cdacb.in --login-port 4422` once |
 | Many python processes on a login node | Leftover MLflow from pages that did not close cleanly | Opening the page clears them; or run the command below |
 
