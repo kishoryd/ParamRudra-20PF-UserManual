@@ -28,7 +28,7 @@ Then browse to <http://localhost:8265>. The same command lets programs on your l
 | Several people on one account | Everyone runs the same command and gets the same dashboard |
 | Stopping | Stops after 30 minutes without use, or with `bhaskera-dashboard ray --stop`. **Log out** also stops it, for everyone on the account |
 | Privacy | Answers only you; MLflow, Ray Dashboards and chat servers sit behind sockets in `~/.bhaskera/sockets` |
-| MLflow | Starts the first time you open it (10 to 30 seconds) and stops after 20 minutes without use |
+| MLflow | Starts the first time you open it (about 5 seconds, longer on a busy login node) and stops after 20 minutes without use |
 | No internet on this node | Downloads run on a login node that has it |
 | Old copy holding the port | Stopped automatically |
 | `channel … open failed` right after start | Harmless; the browser asked before the page was listening |
